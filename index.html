@@ -649,10 +649,15 @@ body[data-view="pools"] .ticker{display:none}
   #view-swap #topCard{grid-column:2;grid-row:1;margin-top:0}
 }
 /* Laptop widths: "Not connected" says the same as the Connect wallet button, so drop it to keep the header on one line. */
-@media (min-width:761px) and (max-width:1180px){
+/* Desktop header keeps inside the page width: the RPC pill shows its dot and "RPC" (the full name is in its panel), and
+   "Not connected" / "BlockDAG" are dropped because the wallet button says the same (29 Nov 2026). */
+@media (min-width:761px){
+  header.top .topwrap .rpcbtn .rpcname{display:none}
   #netBadge:not(.bad){display:none}
-  header.top .topwrap{gap:10px}
   #netBadge.bad{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+}
+@media (min-width:761px) and (max-width:1180px){
+  header.top .topwrap{gap:10px}
 }
 /* Tablets (iPad portrait and similar): smaller logo and tabs, no Beta pill (Safety is in the logo menu). */
 @media (min-width:761px) and (max-width:980px){
