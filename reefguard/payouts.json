@@ -1,0 +1,4 @@
+{
+  "note": "ReefGuard payouts. Add one entry per reward: date (YYYY-MM-DD, Bangkok), finding (e.g. Honeypot, Bug), what (token or app, one line), shark (number), tx (0x... hash of the SHARK transfer).",
+  "payouts": []
+}
