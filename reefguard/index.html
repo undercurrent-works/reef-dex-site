@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ReefGuard: bounties for scams and bugs, paid in SHARK</title>
+<meta name="description" content="ReefGuard pays SHARK to people who find scam tokens on BlockDAG (chain 1404) or bugs in Reef, Nodal, Handshake, the Kitchen and Reef Lock.">
+<link rel="canonical" href="https://reefdex.fyi/reefguard/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://reefdex.fyi/reefguard/">
+<meta property="og:title" content="ReefGuard">
+<meta property="og:description" content="Find a scam token on chain 1404 or a bug in a Reef app, get paid in SHARK.">
+<meta property="og:image" content="https://reefdex.fyi/assets/og-image.jpg?v=5">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ReefGuard">
+<meta name="twitter:description" content="Find a scam token on chain 1404 or a bug in a Reef app, get paid in SHARK.">
+<meta name="twitter:image" content="https://reefdex.fyi/assets/og-image.jpg?v=5">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+/* Titles: Reef sky in dark mode, normal text colour in light mode. Page rules that colour a heading still win. */
+:root{--head:#b9e4f8}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--head:var(--text)}}
+/* theme switch: light by choice */
+:root[data-theme="light"]{--head:var(--text)}
+
+:root[data-theme="light"]{--head:var(--text)}
+h1,h2,h3,h4{color:var(--head)}
+
+:root{
+  --ink:#050f14;--raised:#12262c;--card:#0e1f24;--line:rgba(150,210,225,.12);--line2:rgba(150,210,225,.22);
+  --text:#e7f3f5;--muted:#a6c4ca;--coral-text:#e79bab;--tide:#0a71a1;--polyp:#7fd0f7;--amber:#c5966c;--ember:#e5624a;--good:#3fbf83;
+  --coral:#c23a5e;--coral-soft:rgba(194,58,94,.4);--glow1:rgba(10,113,161,.22);--glow2:rgba(127,208,247,.16);
+  --bg:var(--ink);--link:#7fd0f7;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]) .logo-mark{filter:invert(1) hue-rotate(180deg)}
+  :root:not([data-theme="dark"]){--bg:#e6f4f6;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
+}
+/* theme switch: light by choice */
+:root[data-theme="light"] .logo-mark{filter:invert(1) hue-rotate(180deg)}
+  :root[data-theme="light"]{--bg:#e6f4f6;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
+
+:root[data-theme="dark"]{--bg:var(--ink)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;color:var(--text);font:400 16px/1.65 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background-color:var(--bg);
+  background-image:radial-gradient(46% 30% at 88% 0%, var(--glow1), transparent 60%), radial-gradient(40% 26% at 4% 100%, var(--glow2), transparent 65%);
+  background-repeat:no-repeat;background-attachment:fixed}
+a{color:var(--link)}
+header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top::before{content:"";display:block;height:3px;background:linear-gradient(90deg,transparent,var(--coral) 15%,var(--polyp) 50%,var(--tide) 85%,transparent)}
+.topwrap{max-width:1160px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+.logo-mark{height:30px;width:auto;display:block;filter:drop-shadow(0 0 10px rgba(235,240,255,.22))}
+.brand span{font:700 15px "Bricolage Grotesque",sans-serif;color:var(--muted);border-left:1px solid var(--line2);padding-left:10px}
+.topwrap .spacer{flex:1}
+.openapp{background:var(--tide);color:#fff;text-decoration:none;font:600 14px "Instrument Sans",sans-serif;padding:9px 15px;border-radius:11px;white-space:nowrap}
+.betabar{background:var(--raised);border-bottom:1px solid var(--coral-soft);color:var(--muted);font-size:12px;text-align:center;padding:7px 12px}
+
+.layout{max-width:1160px;margin:0 auto;padding:28px 16px 64px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto}
+nav.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px;border-left:2px solid transparent}
+nav.toc a:hover{color:var(--text);background:var(--raised)}
+nav.toc a.on{color:var(--text);border-left-color:var(--coral);background:var(--raised)}
+nav.toc .grp{font:600 11px "Instrument Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);opacity:.75;margin:14px 10px 4px}
+nav.toc .grp:first-child{margin-top:0}
+
+main{min-width:0;max-width:760px}
+h1{font:800 clamp(32px,5vw,46px)/1.08 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin:0 0 12px}
+.lede{font-size:18px;color:var(--muted);margin:0 0 22px;max-width:640px}
+section{padding-top:30px;margin-top:30px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0;margin-top:0;padding-top:0}
+h2{font:700 26px/1.2 "Bricolage Grotesque",sans-serif;letter-spacing:-.01em;margin:0 0 12px}
+h3{font:600 17px/1.3 "Instrument Sans",sans-serif;margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol.steps{margin:0 0 16px;padding-left:22px}
+li{margin:4px 0}
+code,.mono{font:400 13.5px "JetBrains Mono",ui-monospace,monospace}
+code{background:var(--raised);border:1px solid var(--line);padding:1px 6px;border-radius:6px;word-break:break-all}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font:400 13px/1.6 "JetBrains Mono",ui-monospace,monospace;margin:0 0 16px}
+pre code{background:none;border:0;padding:0;word-break:normal}
+.note,.warn{border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px;border:1px solid var(--line2);background:var(--raised)}
+.warn{border-color:var(--coral-soft)}
+.note b,.warn b{color:var(--text)}
+.warn b:first-child{color:var(--coral-text)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--text);display:block}
+.card:hover{border-color:var(--line2)}
+.card b{display:block;font:700 16px "Bricolage Grotesque",sans-serif;margin-bottom:2px}
+.card span{color:var(--muted);font-size:14px}
+
+.tbl{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+.tbl th,.tbl td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-weight:600;color:var(--muted);font-size:13px}
+.tbl td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto;margin:0 0 16px}
+.scroll .tbl{margin:0}
+
+.addr{display:flex;flex-direction:column;gap:10px;margin:0 0 16px}
+.arow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.arow .lbl{font-weight:600;font-size:14px}
+.arow .lbl small{font-weight:400;color:var(--muted);margin-left:6px}
+.arow .val{grid-column:1;font:400 13px "JetBrains Mono",ui-monospace,monospace;color:var(--muted);word-break:break-all}
+.arow .acts{grid-row:1 / span 2;grid-column:2;display:flex;gap:6px}
+.arow button,.arow a.btn{border:1px solid var(--line2);background:var(--raised);color:var(--text);font:600 12px "Instrument Sans",sans-serif;padding:6px 10px;border-radius:8px;cursor:pointer;text-decoration:none;white-space:nowrap}
+
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:0 0 16px}
+.sw{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.sw i{display:block;height:46px}
+.sw div{padding:7px 10px;font-size:13px}
+.sw code{font-size:12px;border:0;background:none;padding:0}
+.brandbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;align-items:center;justify-content:center;margin:0 0 12px}
+.brandbox img{max-width:260px;width:100%;height:auto}
+
+details{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:0 0 10px;background:var(--card)}
+details summary{cursor:pointer;font-weight:600;padding:12px 0;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";float:right;color:var(--muted)}
+details[open] summary::after{content:"\2013"}
+details p{margin:0 0 12px;color:var(--text)}
+
+footer{max-width:1160px;margin:0 auto;padding:0 16px 48px;color:var(--muted);font-size:13px}
+footer p{margin:0 0 6px}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr;gap:18px;padding-top:16px}
+  nav.toc{position:sticky;top:57px;z-index:5;max-height:none;overflow-x:auto;overflow-y:hidden;margin:0 -16px;padding:8px 16px;background:color-mix(in srgb, var(--bg) 92%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav.toc ol{flex-direction:row;gap:6px;width:max-content}
+  nav.toc .grp{display:none}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap}
+  nav.toc a.on{border-color:var(--coral-soft)}
+  html{scroll-padding-top:116px}
+  .brand span{display:none}
+}
+@media (max-width:420px){
+  .arow{grid-template-columns:1fr}
+  .arow .acts{grid-row:auto;grid-column:1;margin-top:6px}
+}
+
+/* ReefGuard (29 Nov 2026) */
+.tbl td.reward{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.tbl tr.top td.reward{color:var(--coral-text)}
+.report{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 16px}
+.report .card{display:flex;flex-direction:column;gap:6px}
+.report .card p{margin:0;font-size:14px;color:var(--muted)}
+.report .card .mail{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.report .card .mail code{font-size:13px}
+.report .card button,.report .card a.btn{border:1px solid var(--line2);background:var(--raised);color:var(--text);font:600 12px "Instrument Sans",sans-serif;padding:6px 10px;border-radius:8px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.empty{border:1px dashed var(--line2);border-radius:12px;padding:16px;color:var(--muted);font-size:15px;margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.stat b{font:700 22px "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+@media (max-width:560px){
+  .stats{gap:8px}
+  .stat{padding:10px}
+  .stat small{font-size:10.5px;letter-spacing:.04em}
+  .stat b{font-size:17px}
+  .tbl.cards-sm thead{display:none}
+  .tbl.cards-sm,.tbl.cards-sm tbody,.tbl.cards-sm tr,.tbl.cards-sm td{display:block;width:100%}
+  .tbl.cards-sm tr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+  .tbl.cards-sm td{border:0;padding:2px 0}
+  .tbl.cards-sm td.reward{margin-top:4px}
+  .tbl.cards-sm td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="topwrap">
+    <a class="brand" href="/"><img class="logo-mark" src="/assets/reef-dex-wordmark.png?v=2" alt="Reef"><span>ReefGuard</span></a>
+    <div class="spacer"></div>
+    <a class="openapp" href="/">Open Reef</a>
+  </div>
+</header>
+<div class="betabar">ReefGuard rewards are paid by hand in SHARK. A reward is a thank-you, not a contract or a promise of value. Not for US/UK persons.</div>
+
+<div class="layout">
+  <nav class="toc" aria-label="Contents">
+    <ol>
+      <li><a href="#about">What ReefGuard is</a></li>
+      <li><a href="#rewards">Rewards</a></li>
+      <li><a href="#report">How to report</a></li>
+      <li><a href="#rules">Rules</a></li>
+      <li><a href="#payouts">Payouts</a></li>
+      <li><a href="#shark">About SHARK</a></li>
+      <li><a href="#drop">SHARK for REEF holders</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section id="about">
+      <h1>ReefGuard</h1>
+      <p class="lede">Find a scam token on BlockDAG (chain 1404), or a bug in one of the Undercurrent Works apps, and get paid in SHARK.</p>
+      <p>ReefGuard covers <b>any token on chain 1404</b>, not only the ones trading on Reef, and <b>every app</b>: <a href="/">Reef</a>, <a href="https://nodaldex.fyi" target="_blank" rel="noopener">Nodal</a>, <a href="https://handshakeotc.fyi" target="_blank" rel="noopener">Handshake</a>, <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">the Kitchen</a> and <a href="/lock/">Reef Lock</a>. Each finding is checked by hand before anything is paid.</p>
+      <div class="stats" id="rgStats">
+        <div class="stat"><small>Reports paid</small><b id="rgCount">0</b></div>
+        <div class="stat"><small>SHARK paid</small><b id="rgPaid">0</b></div>
+        <div class="stat"><small>Last payout</small><b id="rgLast">None yet</b></div>
+      </div>
+    </section>
+
+    <section id="rewards">
+      <h2>Rewards</h2>
+      <p>Rewards are graded by severity, like an audit. The first person to report a finding, with the evidence below, gets the reward once it&rsquo;s confirmed.</p>
+      <div class="scroll">
+        <table class="tbl cards-sm">
+          <thead><tr><th>Severity</th><th>What counts</th><th>Reward</th></tr></thead>
+          <tbody>
+            <tr class="top"><td><b>Critical</b></td><td>A bug in any app or contract that lets someone take, lock or mis-send users&rsquo; funds. Steps to reproduce it, reported privately.</td><td class="reward">25,000,000 SHARK</td></tr>
+            <tr><td><b>High</b></td><td>A 1404 token taking people&rsquo;s money right now: a honeypot (buys work, sells fail or are taxed near 100%) or a rug in progress, shown with transactions. Or a bug that loses users money in some conditions.</td><td class="reward">10,000,000 SHARK</td></tr>
+            <tr><td><b>Moderate</b></td><td>A 1404 token whose owner can still mint, drain or pull unlocked liquidity, with the function that does it. A wrong price, quote or balance in one of the apps. A safety report that hides a real risk.</td><td class="reward">5,000,000 SHARK</td></tr>
+            <tr><td><b>Low</b></td><td>A fake or copycat token using another project&rsquo;s name or logo. A broken flow or display bug with no risk to funds. A minor wrong label on a safety report.</td><td class="reward">1,000,000 SHARK</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Reef decides the severity. If a finding fits two levels, it&rsquo;s paid at the higher one.</p>
+      <p>A confirmed scam token gets a red warning on Reef and the Kitchen. A bug is fixed first and made public after.</p>
+    </section>
+
+    <section id="report">
+      <h2>How to report</h2>
+      <div class="report">
+        <div class="card">
+          <b>A scam token</b>
+          <p>Open the token&rsquo;s safety report on Reef (it works for any 1404 token address), then email the token address, what&rsquo;s wrong, your evidence and the wallet to pay.</p>
+          <div class="mail"><code>benjamin@chordotc.com</code><button type="button" data-copy="benjamin@chordotc.com">Copy</button><a class="btn" href="mailto:benjamin@chordotc.com?subject=ReefGuard%3A%20token%20report">Email</a></div>
+          <p><a href="/token/">Open a token&rsquo;s safety report</a></p>
+        </div>
+        <div class="card">
+          <b>A bug</b>
+          <p>Email it privately: which app, what happens, the steps to reproduce it and the wallet to pay. Please don&rsquo;t post bugs in public until they&rsquo;re fixed.</p>
+          <div class="mail"><code>benjamin@chordotc.com</code><button type="button" data-copy="benjamin@chordotc.com">Copy</button><a class="btn" href="mailto:benjamin@chordotc.com?subject=ReefGuard%3A%20bug%20report%20(private)">Email</a></div>
+        </div>
+      </div>
+      <p>You&rsquo;ll get a reply when your report has been checked. Rewards are paid once a week.</p>
+    </section>
+
+    <section id="rules">
+      <h2>Rules</h2>
+      <ul>
+        <li>First valid report only. A repeat of a finding already reported gets a thank-you, not SHARK.</li>
+        <li>No reward for tokens launched by your own wallets, or by wallets funded from them.</li>
+        <li>Report bugs privately and don&rsquo;t use them. Taking funds, even to prove a point, means no reward.</li>
+        <li>Tokens launched by Reef&rsquo;s team can be reported, but the team can&rsquo;t claim.</li>
+        <li>Reef has the final say on what counts and what is paid. A reward is a thank-you, not a contract or a promise of value.</li>
+        <li>Not for US/UK persons.</li>
+      </ul>
+    </section>
+
+    <section id="payouts">
+      <h2>Payouts</h2>
+      <p>Every reward is listed here with its transaction.</p>
+      <div id="rgList"><div class="empty">No rewards paid yet. The first one will be listed here.</div></div>
+    </section>
+
+    <section id="shark">
+      <h2>About SHARK</h2>
+      <img src="/assets/shark-256.png" alt="SHARK logo" width="96" height="96" style="float:right;margin:0 0 10px 16px;border-radius:50%">
+      <p>SHARK (ReefShark) is the community token that pays ReefGuard: the people who keep Reef and the other apps safe. It trades on Reef against BDAG.</p>
+      <div class="addr">
+        <div class="arow"><div class="lbl">ReefGuard wallet <small>every reward is paid from here</small></div><div class="val">0xA13d0843E518dfF29422139A0293a60fDc860803</div><div class="acts"><button type="button" data-copy="0xA13d0843E518dfF29422139A0293a60fDc860803">Copy</button><a class="btn" href="https://explorer.east.bdag-us.org/address/0xA13d0843E518dfF29422139A0293a60fDc860803" target="_blank" rel="noopener">Explorer</a></div></div>
+        <div class="arow"><div class="lbl">SHARK token <small>chain 1404</small></div><div class="val">0xa5021123782541ba1963b64fc1d27c3d7a7ae3ec</div><div class="acts"><button type="button" data-copy="0xa5021123782541ba1963b64fc1d27c3d7a7ae3ec">Copy</button><a class="btn" href="/token/?a=0xa5021123782541ba1963b64fc1d27c3d7a7ae3ec">Safety report</a></div></div>
+      </div>
+      <p>SHARK has no promised value and pays holders nothing. Its price on Reef moves with the market.</p>
+    </section>
+
+    <section id="drop">
+      <h2>SHARK for REEF holders</h2>
+      <p>To launch ReefGuard, wallets that hold REEF through a two-week window get a one-off share of a fixed SHARK pot. There&rsquo;s nothing to stake or sign up for.</p>
+      <ul>
+        <li>Two snapshots, 14 days apart. Your eligible REEF is the lower of your two balances.</li>
+        <li>At least 1,000 REEF held through both snapshots.</li>
+        <li>Shares are in proportion to eligible REEF, with a cap per wallet.</li>
+        <li>Project wallets, vesting and sale contracts and the REEF/BDAG pool are left out.</li>
+        <li>The list of wallets and amounts is published before anything is sent.</li>
+      </ul>
+      <div class="addr">
+        <div class="arow"><div class="lbl">Snapshot A</div><div class="val" style="word-break:normal">Tuesday 1 December 2026, 09:00 Bangkok time</div></div>
+        <div class="arow"><div class="lbl">Snapshot B</div><div class="val" style="word-break:normal">Tuesday 15 December 2026, 09:00 Bangkok time</div></div>
+      </div>
+      <p id="dropDates">Hold at least 1,000 REEF in your own wallet from snapshot A to snapshot B. The pot size and the per-wallet cap are announced on X before snapshot B, and the list is published here before anything is sent.</p>
+      <p>This is a one-off thank-you, not staking, interest or a regular payment.</p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <p>ReefGuard rewards are paid at Reef&rsquo;s discretion. Nothing here is financial, investment, legal or tax advice.</p>
+  <p><a href="/">reefdex.fyi</a> · <a href="/docs/">Docs</a> · <a href="/security/">Security</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code</a> · built by <a href="https://benjiprojects1404-services.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p>
+</footer>
+
+<script>
+(function () {
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copy]"); if (!b) return;
+    var t = b.getAttribute("data-copy"), done = function () { var o = b.textContent; b.textContent = "Copied"; setTimeout(function () { b.textContent = o; }, 1400); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () {}); 
+  });
+  var fmt = function (n) { return Number(n).toLocaleString("en-US"); };
+  fetch("/reefguard/payouts.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !Array.isArray(j.payouts) || !j.payouts.length) return;
+    var list = j.payouts.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    var total = list.reduce(function (s, p) { return s + Number(p.shark || 0); }, 0);
+    document.getElementById("rgCount").textContent = fmt(list.length);
+    document.getElementById("rgPaid").textContent = fmt(total);
+    document.getElementById("rgLast").textContent = new Date(list[0].date + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var rows = list.map(function (p) {
+      var tx = /^0x[0-9a-fA-F]{64}$/.test(p.tx || "") ? '<a href="https://explorer.east.bdag-us.org/tx/' + p.tx + '" target="_blank" rel="noopener">' + p.tx.slice(0, 10) + "…</a>" : "";
+      return '<tr><td data-l="Date">' + esc(p.date) + "</td><td><b>" + esc(p.finding) + "</b></td><td>" + esc(p.what) + '</td><td class="reward">' + fmt(p.shark) + ' SHARK</td><td data-l="Transaction">' + tx + "</td></tr>";
+    }).join("");
+    document.getElementById("rgList").innerHTML = '<div class="scroll"><table class="tbl cards-sm"><thead><tr><th>Date</th><th>Finding</th><th>What</th><th>SHARK</th><th>Transaction</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+  }).catch(function () {});
+  var links = document.querySelectorAll("nav.toc a"), secs = [].map.call(links, function (a) { return document.querySelector(a.getAttribute("href")); });
+  var mark = function () { var y = window.scrollY + 120, on = 0; secs.forEach(function (s, i) { if (s && s.offsetTop <= y) on = i; }); links.forEach(function (a, i) { a.classList.toggle("on", i === on); }); };
+  window.addEventListener("scroll", mark, { passive: true }); mark();
+})();
+</script>
+</body>
+</html>

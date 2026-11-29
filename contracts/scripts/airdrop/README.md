@@ -70,3 +70,19 @@ After the window closes:
 2. Review `out-lp/airdrop.json`: `excluded`, `capped`, `droppedUnderMinimum`.
 3. `node scripts/airdrop/deploy-args.js --file scripts/airdrop/out-lp/airdrop.json`.
 4. Deploy `ReefAirdrop` with the printed arguments, then send exactly `totalAllocated` from the marketing wallet.
+
+## SHARK drop for REEF holders (ReefGuard launch)
+
+`shark-drop.js` works out the one-off SHARK drop published on https://reefdex.fyi/reefguard/#drop. It rebuilds every
+wallet's REEF balance from Transfer events at two snapshots, takes the lower of the two, leaves out every wallet in
+`config.json` and every contract (the REEF/BDAG pool, vesting, presale, airdrop, locks), drops anyone under 1,000 REEF,
+then splits the pot in proportion with a per-wallet cap. It only reads the chain and writes a CSV and JSON list; the SHARK
+is sent by hand after the list has been published.
+
+```
+npm install   # once
+node scripts/airdrop/shark-drop.js --a "2026-12-07 09:00" --b "2026-12-21 09:00" --pot 25000000 --cap 2500000
+node --test scripts/airdrop/shark-drop.test.js
+```
+
+Times are Bangkok time. Run it with each RPC (`--rpc <url>`) and check the totals match before publishing.
