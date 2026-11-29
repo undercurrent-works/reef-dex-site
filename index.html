@@ -641,6 +641,28 @@ body[data-view="pools"] .ticker{display:none}
 #topCard .toplist .sf{font-size:10px;padding:2px 5px}
 #topCard .toplist .v b{font-size:12.5px}
 #topCard .hint{font-size:11px;margin:8px 0 0}
+
+/* Desktop: swap card and Top 5 side by side, as wide as the TVL bar (29 Nov 2026). Phones keep them stacked. */
+@media (min-width:960px){
+  #view-swap .swapwrap{max-width:1080px;display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:16px;align-items:start}
+  #view-swap #swapCard,#view-swap #limitCard{grid-column:1;grid-row:1}
+  #view-swap #topCard{grid-column:2;grid-row:1;margin-top:0}
+}
+/* Laptop widths: "Not connected" says the same as the Connect wallet button, so drop it to keep the header on one line. */
+@media (min-width:761px) and (max-width:1180px){
+  #netBadge:not(.bad){display:none}
+  header.top .topwrap{gap:10px}
+  #netBadge.bad{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+}
+/* Tablets (iPad portrait and similar): smaller logo and tabs, no Beta pill (Safety is in the logo menu). */
+@media (min-width:761px) and (max-width:980px){
+  header.top .topwrap{gap:8px;padding-left:14px;padding-right:14px}
+  .brand .logo-mark{height:26px;width:auto}
+  .brand .betapill{display:none}
+  nav.tabs{margin-left:0;gap:2px;padding:3px}
+  nav.tabs a{padding:7px 10px;font-size:13px}
+  header.top .topwrap button.wallet{padding-left:12px;padding-right:12px}
+}
 </style>
 </head>
 <body>
