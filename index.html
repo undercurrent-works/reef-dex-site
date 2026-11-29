@@ -663,6 +663,15 @@ body[data-view="pools"] .ticker{display:none}
   nav.tabs a{padding:7px 10px;font-size:13px}
   header.top .topwrap button.wallet{padding-left:12px;padding-right:12px}
 }
+
+/* Pools tab, desktop: the Pools list card is exactly as tall as the Pool card, with the list scrolling inside it (29 Nov 2026). */
+@media (min-width:861px){
+  #view-pools .poolsgrid{align-items:stretch}
+  #view-pools .poolsgrid>.col:last-child{position:relative;min-height:320px}
+  #view-pools .poolsgrid>.col:last-child>.card{position:absolute;inset:0;display:flex;flex-direction:column;margin:0}
+  #view-pools .poolsgrid>.col:last-child .poollist{flex:1;min-height:0;max-height:none;padding-bottom:2px;
+    -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent)}
+}
 </style>
 </head>
 <body>
