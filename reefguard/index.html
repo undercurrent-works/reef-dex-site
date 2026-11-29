@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8"><script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ReefGuard: bounties for scams and bugs, paid in SHARK</title>
-<meta name="description" content="ReefGuard pays SHARK to people who find scam tokens on BlockDAG (chain 1404) or bugs in Reef, Nodal, Handshake, the Kitchen and Reef Lock.">
+<title>ReefGuard: bug bounties paid in SHARK</title>
+<meta name="description" content="ReefGuard pays SHARK to people who find bugs in Reef, Nodal, Handshake, the Kitchen and Reef Lock on BlockDAG (chain 1404).">
 <link rel="canonical" href="https://reefdex.fyi/reefguard/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://reefdex.fyi/reefguard/">
 <meta property="og:title" content="ReefGuard">
-<meta property="og:description" content="Find a scam token on chain 1404 or a bug in a Reef app, get paid in SHARK.">
+<meta property="og:description" content="Find a bug in a Reef app, get paid in SHARK.">
 <meta property="og:image" content="https://reefdex.fyi/assets/og-image.jpg?v=5">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ReefGuard">
-<meta name="twitter:description" content="Find a scam token on chain 1404 or a bug in a Reef app, get paid in SHARK.">
+<meta name="twitter:description" content="Find a bug in a Reef app, get paid in SHARK.">
 <meta name="twitter:image" content="https://reefdex.fyi/assets/og-image.jpg?v=5">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
@@ -199,8 +199,8 @@ footer p{margin:0 0 6px}
   <main>
     <section id="about">
       <h1>ReefGuard</h1>
-      <p class="lede">Find a scam token on BlockDAG (chain 1404), or a bug in one of the Undercurrent Works apps, and get paid in SHARK.</p>
-      <p>ReefGuard covers <b>any token on chain 1404</b>, not only the ones trading on Reef, and <b>every app</b>: <a href="/">Reef</a>, <a href="https://nodaldex.fyi" target="_blank" rel="noopener">Nodal</a>, <a href="https://handshakeotc.fyi" target="_blank" rel="noopener">Handshake</a>, <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">the Kitchen</a> and <a href="/lock/">Reef Lock</a>. Each finding is checked by hand before anything is paid.</p>
+      <p class="lede">Find a bug, get paid in SHARK.</p>
+      <p>ReefGuard is the bug bounty for <b>every Undercurrent Works app on BlockDAG (chain 1404)</b>: <a href="/">Reef</a>, <a href="https://nodaldex.fyi" target="_blank" rel="noopener">Nodal</a>, <a href="https://handshakeotc.fyi" target="_blank" rel="noopener">Handshake</a>, <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">the Kitchen</a> and <a href="/lock/">Reef Lock</a>. Each report is checked by hand before anything is paid.</p>
       <div class="stats" id="rgStats">
         <div class="stat"><small>Reports paid</small><b id="rgCount">0</b></div>
         <div class="stat"><small>SHARK paid</small><b id="rgPaid">0</b></div>
@@ -210,33 +210,27 @@ footer p{margin:0 0 6px}
 
     <section id="rewards">
       <h2>Rewards</h2>
-      <p>Rewards are graded by severity, like an audit. The first person to report a finding, with the evidence below, gets the reward once it&rsquo;s confirmed.</p>
+      <p>Rewards are graded by severity, like an audit. The first person to report a bug, with the evidence below, gets the reward once it&rsquo;s confirmed and fixed.</p>
       <div class="scroll">
         <table class="tbl cards-sm">
           <thead><tr><th>Severity</th><th>What counts</th><th>Reward</th></tr></thead>
           <tbody>
-            <tr class="top"><td><b>Critical</b></td><td>A bug in any app or contract that lets someone take, lock or mis-send users&rsquo; funds. Steps to reproduce it, reported privately.</td><td class="reward">25,000,000 SHARK</td></tr>
-            <tr><td><b>High</b></td><td>A 1404 token taking people&rsquo;s money right now: a honeypot (buys work, sells fail or are taxed near 100%) or a rug in progress, shown with transactions. Or a bug that loses users money in some conditions.</td><td class="reward">10,000,000 SHARK</td></tr>
-            <tr><td><b>Moderate</b></td><td>A 1404 token whose owner can still mint, drain or pull unlocked liquidity, with the function that does it. A wrong price, quote or balance in one of the apps. A safety report that hides a real risk.</td><td class="reward">5,000,000 SHARK</td></tr>
-            <tr><td><b>Low</b></td><td>A fake or copycat token using another project&rsquo;s name or logo. A broken flow or display bug with no risk to funds. A minor wrong label on a safety report.</td><td class="reward">1,000,000 SHARK</td></tr>
+            <tr class="top"><td><b>Critical</b></td><td>A bug in any app or contract that lets someone take, lock or mis-send users&rsquo; funds.</td><td class="reward">25,000,000 SHARK</td></tr>
+            <tr><td><b>High</b></td><td>A bug that can lose users money in some conditions, or a safety control (such as a limit or a pause) that doesn&rsquo;t work.</td><td class="reward">10,000,000 SHARK</td></tr>
+            <tr><td><b>Moderate</b></td><td>A wrong price, quote, balance or safety label that could mislead users, or a broken trade, claim or lock flow.</td><td class="reward">5,000,000 SHARK</td></tr>
+            <tr><td><b>Low</b></td><td>A display bug, broken link or other problem with no risk to funds.</td><td class="reward">1,000,000 SHARK</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Reef decides the severity. If a finding fits two levels, it&rsquo;s paid at the higher one.</p>
-      <p>A confirmed scam token gets a red warning on Reef and the Kitchen. A bug is fixed first and made public after.</p>
+      <p>Reef decides the severity. If a bug fits two levels, it&rsquo;s paid at the higher one. Every report needs the app, what happens and the steps to reproduce it.</p>
+      <p>A bug is fixed first and made public after.</p>
     </section>
 
     <section id="report">
       <h2>How to report</h2>
       <div class="report">
         <div class="card">
-          <b>A scam token</b>
-          <p>Open the token&rsquo;s safety report on Reef (it works for any 1404 token address), then email the token address, what&rsquo;s wrong, your evidence and the wallet to pay.</p>
-          <div class="mail"><code>benjamin@chordotc.com</code><button type="button" data-copy="benjamin@chordotc.com">Copy</button><a class="btn" href="mailto:benjamin@chordotc.com?subject=ReefGuard%3A%20token%20report">Email</a></div>
-          <p><a href="/token/">Open a token&rsquo;s safety report</a></p>
-        </div>
-        <div class="card">
-          <b>A bug</b>
+          <b>Report a bug</b>
           <p>Email it privately: which app, what happens, the steps to reproduce it and the wallet to pay. Please don&rsquo;t post bugs in public until they&rsquo;re fixed.</p>
           <div class="mail"><code>benjamin@chordotc.com</code><button type="button" data-copy="benjamin@chordotc.com">Copy</button><a class="btn" href="mailto:benjamin@chordotc.com?subject=ReefGuard%3A%20bug%20report%20(private)">Email</a></div>
         </div>
@@ -247,10 +241,9 @@ footer p{margin:0 0 6px}
     <section id="rules">
       <h2>Rules</h2>
       <ul>
-        <li>First valid report only. A repeat of a finding already reported gets a thank-you, not SHARK.</li>
-        <li>No reward for tokens launched by your own wallets, or by wallets funded from them.</li>
+        <li>First valid report only. A repeat of a bug already reported gets a thank-you, not SHARK.</li>
         <li>Report bugs privately and don&rsquo;t use them. Taking funds, even to prove a point, means no reward.</li>
-        <li>Tokens launched by Reef&rsquo;s team can be reported, but the team can&rsquo;t claim.</li>
+        <li>Reef&rsquo;s own team can&rsquo;t claim.</li>
         <li>Reef has the final say on what counts and what is paid. A reward is a thank-you, not a contract or a promise of value.</li>
         <li>Not for US/UK persons.</li>
       </ul>
