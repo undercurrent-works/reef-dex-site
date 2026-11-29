@@ -206,6 +206,7 @@ footer p{margin:0 0 6px}
         <div class="stat"><small>SHARK paid</small><b id="rgPaid">0</b></div>
         <div class="stat"><small>Last payout</small><b id="rgLast">None yet</b></div>
       </div>
+      <p class="note" id="rgFunded"><b>Funded 29 Nov 2026:</b> 69,015,066 SHARK bought from the SHARK pool on Reef (four swaps of 250 BDAG) and held in the <a href="https://explorer.east.bdag-us.org/address/0xA13d0843E518dfF29422139A0293a60fDc860803" target="_blank" rel="noopener">ReefGuard wallet</a>. <span id="rgBal"></span></p>
     </section>
 
     <section id="rewards">
@@ -232,7 +233,7 @@ footer p{margin:0 0 6px}
         <div class="card">
           <b>Report a bug</b>
           <p>Email it privately: which app, what happens, the steps to reproduce it and the wallet to pay. Please don&rsquo;t post bugs in public until they&rsquo;re fixed.</p>
-          <div class="mail"><code>benjamin@chordotc.com</code><button type="button" data-copy="benjamin@chordotc.com">Copy</button><a class="btn" href="mailto:benjamin@chordotc.com?subject=ReefGuard%3A%20bug%20report%20(private)">Email</a></div>
+          <div class="mail"><code>security@reefdex.fyi</code><button type="button" data-copy="security@reefdex.fyi">Copy</button><a class="btn" href="mailto:security@reefdex.fyi?subject=ReefGuard%3A%20bug%20report%20(private)">Email</a></div>
         </div>
       </div>
       <p>You&rsquo;ll get a reply when your report has been checked. Rewards are paid once a week.</p>
@@ -313,6 +314,12 @@ footer p{margin:0 0 6px}
     }).join("");
     document.getElementById("rgList").innerHTML = '<div class="scroll"><table class="tbl cards-sm"><thead><tr><th>Date</th><th>Finding</th><th>What</th><th>SHARK</th><th>Transaction</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
   }).catch(function () {});
+  fetch("https://explorer.east.bdag-us.org/api?module=account&action=tokenbalance&contractaddress=0xa5021123782541ba1963b64fc1d27c3d7a7ae3ec&address=0xA13d0843E518dfF29422139A0293a60fDc860803")
+    .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || j.status !== "1" || !/^[0-9]+$/.test(j.result || "")) return;
+      var whole = j.result.length > 18 ? j.result.slice(0, -18) : "0";
+      document.getElementById("rgBal").textContent = "Balance now: " + fmt(whole) + " SHARK.";
+    }).catch(function () {});
   var links = document.querySelectorAll("nav.toc a"), secs = [].map.call(links, function (a) { return document.querySelector(a.getAttribute("href")); });
   var mark = function () { var y = window.scrollY + 120, on = 0; secs.forEach(function (s, i) { if (s && s.offsetTop <= y) on = i; }); links.forEach(function (a, i) { a.classList.toggle("on", i === on); }); };
   window.addEventListener("scroll", mark, { passive: true }); mark();
