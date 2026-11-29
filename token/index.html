@@ -286,6 +286,7 @@ async function run(id) {
     <a class="cta" href="/?from=bdag&to=${token}">Trade ${esc(sym)} on Reef</a>
     <a class="cta alt" id="shareX" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(share)}&url=${encodeURIComponent("https://reefdex.fyi/token/?a=" + token)}">Share this report on X</a>
   </div>
+  <p class="note" style="margin-top:10px">Think ${esc(sym)} is a scam, or this report is wrong? <a href="mailto:benjamin@chordotc.com?subject=${encodeURIComponent("ReefGuard: token report " + token)}">Report it to ReefGuard</a> and get paid in SHARK if you're right. <a href="/reefguard/">How ReefGuard works</a></p>
   <h2>Top holders</h2>
   ${rows.length ? `<table><thead><tr><th>Holder</th><th class="hm">Type</th><th>${esc(sym)}</th><th>Share</th></tr></thead><tbody>${rows.map((r) => `<tr><td><a href="${EXP}/address/${r.a}" target="_blank" rel="noopener"><code>${short(r.a)}</code></a><span class="tag">${esc(r.label)}</span></td><td class="hm">${r.kind}</td><td>${compact(r.amt)}</td><td>${r.share !== null ? pct(r.share) : "–"}</td></tr>`).join("")}</tbody></table>
   <p class="note">From the explorer's holder list. "Contract" can be a lock, vesting, presale or another app; open it to see which.</p>` : '<p class="muted">The explorer didn\'t return the holder list just now.</p>'}`;
