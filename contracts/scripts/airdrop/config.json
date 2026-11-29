@@ -38,7 +38,8 @@
     "0x6524E89E094a0646C7e35BF18eA530C4967F80d8": "Nodal_Arb_Bot",
     "0x2226d86703BDCdf1029C4a9fb0a0851A999A3E94": "Reef_Dev",
     "0x6dA9bdb6522678Ee7FD7eea184B3744CFD9e91C8": "Reef_Treasury",
-    "0xB2CDb0f34e192450fB1525c0932aEc326a597367": "Bless"
+    "0xB2CDb0f34e192450fB1525c0932aEc326a597367": "Bless",
+    "0xA13d0843E518dfF29422139A0293a60fDc860803": "SHARK_Token (ReefGuard wallet)"
   },
   "deployerOverrides": {
     "_note": "token address -> deployer wallet, only for tokens whose deployer the explorer can't report. Each entry needs a creation tx link in the published notes."
