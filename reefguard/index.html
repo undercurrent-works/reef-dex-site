@@ -210,20 +210,19 @@ footer p{margin:0 0 6px}
 
     <section id="rewards">
       <h2>Rewards</h2>
-      <p>The first person to report a finding, with the evidence below, gets the reward once it&rsquo;s confirmed.</p>
+      <p>Rewards are graded by severity, like an audit. The first person to report a finding, with the evidence below, gets the reward once it&rsquo;s confirmed.</p>
       <div class="scroll">
         <table class="tbl cards-sm">
-          <thead><tr><th>Finding</th><th>What you need to show</th><th>Reward</th></tr></thead>
+          <thead><tr><th>Severity</th><th>What counts</th><th>Reward</th></tr></thead>
           <tbody>
-            <tr class="top"><td><b>Bug that puts funds at risk</b></td><td>In any app or contract: a way to take, lock or mis-send users&rsquo; funds, with steps to reproduce it. Report it privately.</td><td class="reward">5,000,000 SHARK</td></tr>
-            <tr><td><b>Honeypot</b></td><td>A 1404 token you can buy but not sell (or only at a tax near 100%), shown with a transaction or a simulated sell.</td><td class="reward">2,000,000 SHARK</td></tr>
-            <tr><td><b>Rug in progress</b></td><td>A 1404 token whose owner can still mint, drain or pull unlocked liquidity, with the function that does it.</td><td class="reward">1,000,000 SHARK</td></tr>
-            <tr><td><b>Other bug</b></td><td>A wrong price, quote, balance or a broken flow in one of the apps, with steps to reproduce it.</td><td class="reward">500,000 SHARK</td></tr>
-            <tr><td><b>Fake or copycat token</b></td><td>A token using another project&rsquo;s name or logo, with a link to the real one.</td><td class="reward">500,000 SHARK</td></tr>
-            <tr><td><b>Wrong safety label</b></td><td>Reef&rsquo;s safety report shows something untrue, such as liquidity shown as locked that isn&rsquo;t.</td><td class="reward">250,000 SHARK</td></tr>
+            <tr class="top"><td><b>Critical</b></td><td>A bug in any app or contract that lets someone take, lock or mis-send users&rsquo; funds. Steps to reproduce it, reported privately.</td><td class="reward">25,000,000 SHARK</td></tr>
+            <tr><td><b>High</b></td><td>A 1404 token taking people&rsquo;s money right now: a honeypot (buys work, sells fail or are taxed near 100%) or a rug in progress, shown with transactions. Or a bug that loses users money in some conditions.</td><td class="reward">10,000,000 SHARK</td></tr>
+            <tr><td><b>Moderate</b></td><td>A 1404 token whose owner can still mint, drain or pull unlocked liquidity, with the function that does it. A wrong price, quote or balance in one of the apps. A safety report that hides a real risk.</td><td class="reward">5,000,000 SHARK</td></tr>
+            <tr><td><b>Low</b></td><td>A fake or copycat token using another project&rsquo;s name or logo. A broken flow or display bug with no risk to funds. A minor wrong label on a safety report.</td><td class="reward">1,000,000 SHARK</td></tr>
           </tbody>
         </table>
       </div>
+      <p>Reef decides the severity. If a finding fits two levels, it&rsquo;s paid at the higher one.</p>
       <p>A confirmed scam token gets a red warning on Reef and the Kitchen. A bug is fixed first and made public after.</p>
     </section>
 
@@ -265,6 +264,7 @@ footer p{margin:0 0 6px}
 
     <section id="shark">
       <h2>About SHARK</h2>
+      <img src="/assets/shark-256.png" alt="SHARK logo" width="96" height="96" style="float:right;margin:0 0 10px 16px;border-radius:50%">
       <p>SHARK (ReefShark) is the community token that pays ReefGuard: the people who keep Reef and the other apps safe. It trades on Reef against BDAG.</p>
       <div class="addr">
         <div class="arow"><div class="lbl">SHARK token <small>chain 1404</small></div><div class="val">0xa5021123782541ba1963b64fc1d27c3d7a7ae3ec</div><div class="acts"><button type="button" data-copy="0xa5021123782541ba1963b64fc1d27c3d7a7ae3ec">Copy</button><a class="btn" href="/token/?a=0xa5021123782541ba1963b64fc1d27c3d7a7ae3ec">Safety report</a></div></div>
@@ -282,7 +282,11 @@ footer p{margin:0 0 6px}
         <li>Project wallets, vesting and sale contracts and the REEF/BDAG pool are left out.</li>
         <li>The list of wallets and amounts is published before anything is sent.</li>
       </ul>
-      <p id="dropDates"><b>Dates and the pot size will be announced on X before the first snapshot.</b></p>
+      <div class="addr">
+        <div class="arow"><div class="lbl">Snapshot A</div><div class="val" style="word-break:normal">Tuesday 1 December 2026, 09:00 Bangkok time</div></div>
+        <div class="arow"><div class="lbl">Snapshot B</div><div class="val" style="word-break:normal">Tuesday 15 December 2026, 09:00 Bangkok time</div></div>
+      </div>
+      <p id="dropDates">Hold at least 1,000 REEF in your own wallet from snapshot A to snapshot B. The pot size and the per-wallet cap are announced on X before snapshot B, and the list is published here before anything is sent.</p>
       <p>This is a one-off thank-you, not staking, interest or a regular payment.</p>
     </section>
   </main>
