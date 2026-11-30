@@ -1,4 +1,12 @@
 {
-  "note": "ReefGuard payouts. Add one entry per reward: date (YYYY-MM-DD, Bangkok), finding (Critical, High, Moderate or Low), what (token or app, one line), shark (number), tx (0x... hash of the SHARK transfer).",
-  "payouts": []
+  "note": "ReefGuard payouts. Add one entry per reward: date (YYYY-MM-DD, Bangkok), finding (Critical, High, Moderate, Low, or Thank-you for a goodwill payment on a report that didn't qualify), what (token or app, one line), shark (number), tx (0x... hash of the SHARK transfer).",
+  "payouts": [
+    {
+      "date": "2026-11-30",
+      "finding": "Thank-you",
+      "what": "Admin multisig: approvals from a removed owner still count (already known as M-1, fixed in V2)",
+      "shark": 500000,
+      "tx": "0x1d05b0d5ac31cf544e819d62fda92fb883e4ac0ccd90e53b68941b9701a7feb2"
+    }
+  ]
 }
