@@ -1944,6 +1944,8 @@ function setPoolSub(s) {
   $("#poolAdd").style.display = s === "add" ? "" : "none";
   $("#poolRemove").style.display = s === "remove" ? "" : "none";
   document.querySelectorAll(".pooltoggle button").forEach((b) => b.classList.toggle("on", b.dataset.sub === s));
+  clearMsg("pool");
+  if (typeof refreshPool === "function") refreshPool();
 }
 
 // ---------- Slippage ----------
@@ -3282,16 +3284,21 @@ async function doAddLiquidity() {
 
 // ---------- Liquidity: remove ----------
 let removePair = null, removeLpBal = 0n, removePct = 100;
+function setRemoveBtn(label, enabled) { const b = $("#removeBtn"); b.textContent = label; b.disabled = !enabled; }
 async function refreshRemove() {
-  if (!liqTokA || !liqTokB || !account) { $("#removeBox").style.display = "none"; return; }
+  removeLpBal = 0n;
+  if (!liqTokA || !liqTokB) { $("#removeBox").style.display = "none"; setRemoveBtn("Select a pool", false); return; }
+  if (!account) { $("#removeBox").style.display = "none"; setRemoveBtn("Connect wallet", false); return; }
   const pair = await pairFor(liqTokA, liqTokB);
-  if (!pair) { $("#removeBox").style.display = "none"; showMsg("pool", "No pool for this pair yet.", "err"); return; }
+  if (!pair) { $("#removeBox").style.display = "none"; showMsg("pool", "No pool for this pair yet.", "err"); setRemoveBtn("No pool for this pair", false); return; }
   removePair = pair;
   const p = new ethers.Contract(pair, PAIR_ABI, ro);
   removeLpBal = await p.balanceOf(account);
   $("#removeBox").style.display = removeLpBal > 0n ? "" : "none";
-  if (removeLpBal === 0n) { showMsg("pool", "You have no liquidity in this pool.", "err"); return; }
+  if (removeLpBal === 0n) { showMsg("pool", "You have no liquidity in this pool.", "err"); setRemoveBtn("No liquidity to remove", false); return; }
   clearMsg("pool");
+  if (!isReef1404) setRemoveBtn("Switch to BlockDAG (1404)", false);
+  else setRemoveBtn("Remove liquidity", true);
   updateRemovePct(removePct);
 }
 function updateRemovePct(p) {
@@ -3334,7 +3341,8 @@ async function doRemoveLiquidity() {
   } catch (e) {
     showMsg("pool", walletErr(e), "err");
   } finally {
-    $("#removeBtn").textContent = "Remove liquidity";
+    // Put the button back in the right state (it stayed disabled after a cancelled wallet prompt).
+    refreshRemove();
   }
 }
 
@@ -3562,12 +3570,16 @@ async function tokenInfoWrappedOrLabel(addr) {
   return tokenInfoOrLabel(addr);
 }
 function selectPoolPair(a, b) {
-  tokFrom = a.native ? a : a; tokTo = b;
   liqTokA = a; liqTokB = b;
+  $("#liqAAmt").value = ""; $("#liqBAmt").value = "";
+  clearMsg("pool");
   renderTokButtons();
-  setMode("swap");
-  clearAmounts();
-  refreshSwapQuote();
+  if (mode !== "pool") setMode("pool");
+  refreshBalances();
+  refreshPool();
+  // On phones the form sits above the list: bring it back into view.
+  const card = $("#poolAdd").closest("section");
+  if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 // ---------- Refresh ----------
