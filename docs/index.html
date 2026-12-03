@@ -332,7 +332,7 @@ footer p{margin:0 0 6px}
       </div>
       <p>Pool (pair) addresses are created by the Factory. Read any pool's address with <code>getPair(tokenA, tokenB)</code> on the Factory.</p>
       <h3>Source code and tests</h3>
-      <p>The full source for these contracts, with the test suite, is on <a href="https://github.com/benjiprojects1404-maker/reef-dex-site/tree/main/contracts" target="_blank" rel="noopener">GitHub</a>. On 2 October 2026 every address above was checked against it: the code on chain is exactly what the published files compile to. The <a href="https://benjiprojects1404-services.pages.dev/security-review/" target="_blank" rel="noopener">security review</a> lists every finding and what was done about it.</p>
+      <p>The full source for these contracts, with the test suite, is on <a href="https://github.com/undercurrent-works/reef-dex-site/tree/main/contracts" target="_blank" rel="noopener">GitHub</a>. On 2 October 2026 every address above was checked against it: the code on chain is exactly what the published files compile to. The <a href="https://benjiprojects1404-services.pages.dev/security-review/" target="_blank" rel="noopener">security review</a> lists every finding and what was done about it.</p>
       <p>On 4 November 2026 Reef's contracts also passed stateful fuzz tests written with Foundry.</p>
       <p><b>Pools and router.</b> The test runs random actions against four pools at once, three token pairs and one native BDAG pool: adding and removing liquidity, swaps in both directions (including exact-output BDAG buys that overpay, so the refund runs), tokens sent straight to a pool, and time passing, with the protocol fee switched on. After every action it checks eight rules:</p>
       <ul>
@@ -374,7 +374,7 @@ footer p{margin:0 0 6px}
 
     <section id="launchpad">
       <h2>Reef Launchpad</h2>
-      <p><a href="/launchpad/">Reef Launchpad</a> runs fixed-price token sales that launch straight into locked pools on Reef. It is an <b>unaudited, capped beta</b>: each sale can raise at most 5,000,000 BDAG until the contract has an independent review. The builder's <a href="https://github.com/benjiprojects1404-maker/reef-dex-site/blob/main/contracts/contracts/reef/ReefLaunchSale.REVIEW.md" target="_blank" rel="noopener">self-review and test results</a> are public.</p>
+      <p><a href="/launchpad/">Reef Launchpad</a> runs fixed-price token sales that launch straight into locked pools on Reef. It is an <b>unaudited, capped beta</b>: each sale can raise at most 5,000,000 BDAG until the contract has an independent review. The builder's <a href="https://github.com/undercurrent-works/reef-dex-site/blob/main/contracts/contracts/reef/ReefLaunchSale.REVIEW.md" target="_blank" rel="noopener">self-review and test results</a> are public.</p>
       <h3>How a sale runs</h3>
       <ol>
         <li>The project deposits every token buyers will claim, the tokens for the pools, and a 1,000 REEF bond. Buying stays off until all of it is in.</li>
