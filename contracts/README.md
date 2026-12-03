@@ -114,7 +114,7 @@ than hard-coded, and the router leaves out the fee-on-transfer and `removeLiquid
 
 ## Reporting a vulnerability
 
-Please report privately rather than in a public issue: DM [@benji107](https://x.com/benji107) on X, or for Handshake
+Please report privately rather than in a public issue: DM [@undercurrent107](https://x.com/undercurrent107) on X, or for Handshake
 email security@handshakeotc.fyi.
 
 ## License
