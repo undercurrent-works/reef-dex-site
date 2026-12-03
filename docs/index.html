@@ -332,7 +332,7 @@ footer p{margin:0 0 6px}
       </div>
       <p>Pool (pair) addresses are created by the Factory. Read any pool's address with <code>getPair(tokenA, tokenB)</code> on the Factory.</p>
       <h3>Source code and tests</h3>
-      <p>The full source for these contracts, with the test suite, is on <a href="https://github.com/undercurrent-works/reef-dex-site/tree/main/contracts" target="_blank" rel="noopener">GitHub</a>. On 2 October 2026 every address above was checked against it: the code on chain is exactly what the published files compile to. The <a href="https://benjiprojects1404-services.pages.dev/security-review/" target="_blank" rel="noopener">security review</a> lists every finding and what was done about it.</p>
+      <p>The full source for these contracts, with the test suite, is on <a href="https://github.com/undercurrent-works/reef-dex-site/tree/main/contracts" target="_blank" rel="noopener">GitHub</a>. On 2 October 2026 every address above was checked against it: the code on chain is exactly what the published files compile to. The <a href="https://undercurrent-works.pages.dev/security-review/" target="_blank" rel="noopener">security review</a> lists every finding and what was done about it.</p>
       <p>On 4 November 2026 Reef's contracts also passed stateful fuzz tests written with Foundry.</p>
       <p><b>Pools and router.</b> The test runs random actions against four pools at once, three token pairs and one native BDAG pool: adding and removing liquidity, swaps in both directions (including exact-output BDAG buys that overpay, so the refund runs), tokens sent straight to a pool, and time passing, with the protocol fee switched on. After every action it checks eight rules:</p>
       <ul>
@@ -387,7 +387,7 @@ footer p{margin:0 0 6px}
       <p>The 1,000 REEF bond goes back to the project when the LP lock ends after a good launch, or straight away if the soft cap is missed. It is burned (sent to the dead address) only if buyers reached the soft cap but the pool couldn't open, for example because the project created the token's pool first.</p>
       <h3>Partners</h3>
       <p>Reef Launchpad credits three kinds of partner. <b>Audit partners</b> review the sale contract at a discount or for credit, and get an &ldquo;Audited by&rdquo; credit on every sale page. <b>Launch partners</b> introduce projects and get 25% of the 2% fee (0.5% of the BDAG raised) on each introduced sale that launches, paid in BDAG within 7 days. <b>Infrastructure partners</b> (RPC, explorer, wallet, mining pool) get a &ldquo;Built with&rdquo; listing. Nobody can buy a token placement or a say over the contracts, listings or fees. Details and contact: <a href="/launchpad/#partners">Reef Launchpad partners</a>.</p>
-      <p>Only sales Reef has listed run on the sale pages, and a sale page switches buying off if the contract's terms differ from the standard ones above. During the beta, launches are set up through <a href="https://benjiprojects1404-services.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a>. Projects and buyers in the US and UK can't take part. Launching your own token with no sale and no fee is still free with the <a href="/launch/">launch guide</a>.</p>
+      <p>Only sales Reef has listed run on the sale pages, and a sale page switches buying off if the contract's terms differ from the standard ones above. During the beta, launches are set up through <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a>. Projects and buyers in the US and UK can't take part. Launching your own token with no sale and no fee is still free with the <a href="/launch/">launch guide</a>.</p>
     </section>
 
     <section id="builders">
@@ -463,7 +463,7 @@ console.log("1 BDAG buys", ethers.formatUnits(amounts[1], TOKEN_DECIMALS));</cod
 
     <section id="faq">
       <h2>FAQ</h2>
-      <details><summary>Has Reef been audited?</summary><p>Not by an independent auditor yet; that's the first step to <a href="#beta">leaving beta</a>. On 2 October 2026 every contract had an AI-assisted security review, with no critical or high-severity findings: <a href="https://benjiprojects1404-services.pages.dev/security-review/" target="_blank" rel="noopener">read the review</a>. Reef's contracts also passed Foundry fuzz tests on 4 November 2026 (<a href="#contracts">details</a>). None of this is an audit, so only use amounts you're comfortable losing.</p></details>
+      <details><summary>Has Reef been audited?</summary><p>Not by an independent auditor yet; that's the first step to <a href="#beta">leaving beta</a>. On 2 October 2026 every contract had an AI-assisted security review, with no critical or high-severity findings: <a href="https://undercurrent-works.pages.dev/security-review/" target="_blank" rel="noopener">read the review</a>. Reef's contracts also passed Foundry fuzz tests on 4 November 2026 (<a href="#contracts">details</a>). None of this is an audit, so only use amounts you're comfortable losing.</p></details>
       <details><summary>Why did my swap fail?</summary><p>Usually the price moved more than your slippage tolerance before it landed, or the 20-minute deadline passed. Nothing is spent except the network fee. Try again, or raise slippage slightly for a fast-moving token. If you're selling a token that takes a tax on every transfer, see the next question.</p></details>
       <details><summary>Can I trade tokens that take a tax on transfers?</summary><p>You can buy them, but you can't sell them through Reef: the sale always fails, whatever slippage you set. Reef's router doesn't include Uniswap's special functions for taxed tokens. Check whether a token has a transfer tax before you buy it on Reef.</p></details>
       <details><summary>Why is my approval for a specific amount?</summary><p>Reef asks for exactly what each trade needs, rather than unlimited spending. It means one extra click for repeat trades, but a token approval can never be used for more than you intended.</p></details>
@@ -476,7 +476,7 @@ console.log("1 BDAG buys", ethers.formatUnits(amounts[1], TOKEN_DECIMALS));</cod
 
 <footer>
   <p>Reef is unaudited beta software. Nothing here is financial, investment, legal or tax advice. The software is provided as-is, without warranty.</p>
-  <p><a href="/">reefdex.fyi</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview &amp; testing brief (PDF)</a> · built by <a href="https://benjiprojects1404-services.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p>
+  <p><a href="/">reefdex.fyi</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview &amp; testing brief (PDF)</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p>
 </footer>
 
 <script>
