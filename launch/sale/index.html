@@ -151,7 +151,7 @@ footer a{text-decoration:underline}
 </head>
 <body>
 
-<div class="betabar">BETA &mdash; unaudited, capped launchpad (<a href="https://github.com/benjiprojects1404-maker/reef-dex-site/blob/main/contracts/contracts/reef/ReefLaunchSale.REVIEW.md" target="_blank" rel="noopener" style="color:inherit">self-review</a>) on an early-stage chain. US and UK persons may not take part.</div>
+<div class="betabar">BETA &mdash; unaudited, capped launchpad (<a href="https://github.com/undercurrent-works/reef-dex-site/blob/main/contracts/contracts/reef/ReefLaunchSale.REVIEW.md" target="_blank" rel="noopener" style="color:inherit">self-review</a>) on an early-stage chain. US and UK persons may not take part.</div>
 
 <header class="top">
   <div class="topwrap">
@@ -253,7 +253,7 @@ footer a{text-decoration:underline}
   <section class="block" id="contracts">
     <div class="sechead"><h2>Contracts</h2><p>Chain ID 1404, the community chain. Always check the address, not the name.</p></div>
     <div class="addrs" id="addrList"></div>
-    <p class="muted small" style="margin:10px 0 0">The sale contract is Reef Launchpad's sale contract (<a href="https://github.com/benjiprojects1404-maker/reef-dex-site/blob/main/contracts/contracts/reef/ReefLaunchSale.sol" target="_blank" rel="noopener">source</a>). It has no owner and no admin function, and BDAG can only leave it into the pools, as the fee, or back to buyers.</p>
+    <p class="muted small" style="margin:10px 0 0">The sale contract is Reef Launchpad's sale contract (<a href="https://github.com/undercurrent-works/reef-dex-site/blob/main/contracts/contracts/reef/ReefLaunchSale.sol" target="_blank" rel="noopener">source</a>). It has no owner and no admin function, and BDAG can only leave it into the pools, as the fee, or back to buyers.</p>
   </section>
   </div>
 
@@ -460,7 +460,7 @@ const STANDARD = {
 
     $("riskBox").innerHTML = `<b>Read this before buying.</b> The pool opening at ${fmtB(t.listingPrice, 6)} BDAG is <b>not</b> a promise that ${sym} will trade there or anywhere near the sale price. The first people who sell will move the price, possibly a long way below what you paid. ` +
       (slice ? `Part of the liquidity is a ${sym}/REEF pool, so that part moves with REEF's price as well as ${sym}'s. ` : "") +
-      `Reef lists a sale after basic checks on the project; that is not an endorsement, and Reef does not run the project. There is no dollar value here. Only use BDAG you are fully prepared to lose. <b>Reef Launchpad is an unaudited beta</b>: each sale is capped at ${fmtB(BETA_MAX_HARDCAP, 0)} BDAG until an independent review, and the builder's own <a href="https://github.com/benjiprojects1404-maker/reef-dex-site/blob/main/contracts/contracts/reef/ReefLaunchSale.REVIEW.md" target="_blank" rel="noopener">self-review and test results</a> are public.`;
+      `Reef lists a sale after basic checks on the project; that is not an endorsement, and Reef does not run the project. There is no dollar value here. Only use BDAG you are fully prepared to lose. <b>Reef Launchpad is an unaudited beta</b>: each sale is capped at ${fmtB(BETA_MAX_HARDCAP, 0)} BDAG until an independent review, and the builder's own <a href="https://github.com/undercurrent-works/reef-dex-site/blob/main/contracts/contracts/reef/ReefLaunchSale.REVIEW.md" target="_blank" rel="noopener">self-review and test results</a> are public.`;
 
     const addrs = [
       ["Sale contract", "Buy, claim and refund here only", SALE],
