@@ -545,11 +545,11 @@ a.cta[aria-disabled="true"]{background:var(--raised);color:var(--coral-text);poi
 .appfoot{max-width:1080px;margin:0 auto;padding:6px 16px 40px;color:var(--muted)}
 .appfoot .footlinks{font-size:13px;margin:0}
 .bottomnav{display:none}
-/* Glass (4 Dec 2026, dark mode): outer boxes are see-through with a blur so the reef shows; anything you type into or
-   read numbers from (inputs, token and pool rows, swap details, the stats strip) stays solid. Light mode is unchanged. */
+/* Glass (4 Dec 2026, both modes): outer boxes are see-through with a blur so the reef shows; anything you type into or
+   read numbers from (inputs, token and pool rows, swap details, the stats strip) stays solid. */
 :root{--shell:color-mix(in srgb,var(--card) 50%,transparent)}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--shell:var(--card)}}
-:root[data-theme="light"]{--shell:var(--card)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--shell:color-mix(in srgb,var(--card) 62%,transparent)}}
+:root[data-theme="light"]{--shell:color-mix(in srgb,var(--card) 62%,transparent)}
 .card,.lp .card,.ticker .tk{background:var(--shell);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .toplist li,.poollist li{background:var(--card)}
 .rows:not(:empty){background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
@@ -572,6 +572,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 :root[data-theme="light"]{--bg:#e6f4f6}
   :root[data-theme="light"] body{background-image:radial-gradient(46% 30% at 88% 0%, var(--glow1), transparent 60%), radial-gradient(40% 26% at 4% 100%, var(--glow2), transparent 65%)}
   :root[data-theme="light"] body::before{display:none}
+/* Light mode backdrop (4 Dec 2026): the same reef photo as a pale, faded print, so both modes match. */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) body::before{display:block;opacity:1;
+  background:linear-gradient(180deg,rgba(230,244,246,.2) 0%,rgba(230,244,246,.1) 30%,rgba(230,244,246,.6) 68%,var(--bg) 96%),url("/assets/reef-backdrop-light.webp") 30% 0/cover no-repeat}}
+:root[data-theme="light"] body::before{display:block;opacity:1;
+  background:linear-gradient(180deg,rgba(230,244,246,.2) 0%,rgba(230,244,246,.1) 30%,rgba(230,244,246,.6) 68%,var(--bg) 96%),url("/assets/reef-backdrop-light.webp") 30% 0/cover no-repeat}
+@media (max-width:700px){
+  @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) body::before{background:linear-gradient(180deg,rgba(230,244,246,.25) 0%,rgba(230,244,246,.2) 30%,rgba(230,244,246,.7) 70%,var(--bg) 100%),url("/assets/reef-backdrop-light-sm.webp") 22% 0/auto 100vh no-repeat}}
+  :root[data-theme="light"] body::before{background:linear-gradient(180deg,rgba(230,244,246,.25) 0%,rgba(230,244,246,.2) 30%,rgba(230,244,246,.7) 70%,var(--bg) 100%),url("/assets/reef-backdrop-light-sm.webp") 22% 0/auto 100vh no-repeat}
+}
 
 
 /* RPC badge: health dot, and on phones it sits next to the logo (27 Nov 2026) */
