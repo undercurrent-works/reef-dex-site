@@ -293,6 +293,9 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .tokoption:hover{background:var(--raised)}
 .tokoption .dot{width:30px;height:30px;border-radius:50%;flex:none;background:radial-gradient(circle at 50% 22%,#dfe3e9,#6f7680 65%,#141518)}
 .tokoption .dot.native{background:radial-gradient(circle at 50% 22%,#f3e8ff,#a855f7 62%,#3b0764)}
+/* Token logos (Dec 2026): set by each token's maker through the Kitchen, served from logos.reefdex.fyi */
+.dot.img,.tdot.img,.toplist .tlg{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.toplist .tlg{width:28px;height:28px;border-radius:50%;flex:none;border:1px solid var(--line)}
 .tokoption small{display:block;color:var(--muted);font-weight:400}
 .tokoption .addr{display:block;color:var(--muted);font:400 11px "JetBrains Mono",ui-monospace,monospace;word-break:break-all;margin-top:2px}
 .pickwarn{font-size:12.5px;line-height:1.5;color:var(--muted);background:var(--raised);border:1px solid var(--line2);border-radius:12px;padding:9px 11px;margin:10px 0 0}
@@ -1845,7 +1848,7 @@ async function renderPickerList(q) {
   const make = (t) => {
     const b = el("button", "tokoption");
     const addr = t.native ? "Native coin of chain 1404" : t.address;
-    b.innerHTML = `<span class="dot${t.native ? " native" : ""}"></span><span>${escHtml(t.symbol)}<small>${escHtml(t.name)}</small><span class="addr">${escHtml(addr)}</span></span>`;
+    b.innerHTML = `${dotHtml(t)}<span>${escHtml(t.symbol)}<small>${escHtml(t.name)}</small><span class="addr">${escHtml(addr)}</span></span>`;
     b.onclick = () => choosePicked(t);
     return b;
   };
@@ -1905,7 +1908,7 @@ function renderTokButtons() {
     const b = $(id);
     if (!b) return;
     if (!t) { b.innerHTML = `<span class="dot empty"></span><span>${placeholder}</span>`; return; }
-    b.innerHTML = `<span class="dot${t.native ? " native" : ""}"></span><span>${t.symbol}</span>`;
+    b.innerHTML = `${dotHtml(t)}<span>${t.symbol}</span>`;
   };
   set("#fromTokBtn", tokFrom, "Select");
   set("#toTokBtn", tokTo, "Select token");
@@ -3526,7 +3529,8 @@ async function loadTopTokens() {
       const mainLabel = rows.byVol ? "BDAG 24h" : "BDAG liquidity";
       const f = fdvFrom(x.rB, x.rT, supplies[i]);
       const fdvHtml = f ? `<span class="fdv${f.thin ? " thin" : ""}" title="Fully diluted value: total supply x price in its BDAG pool. A theoretical value, not what the tokens could be sold for: selling moves the price. Pool liquidity ${fmtCompact(ethers.formatUnits(f.liq, 18))} BDAG (both sides).${f.thin ? " Thin liquidity: a rough guide only." : ""}">FDV ${fmtCompact(ethers.formatUnits(f.fdv, 18))}${f.thin ? " · thin" : ""}</span>` : "";
-      li.innerHTML = `<div class="tk"><b></b><span></span><div class="safety"></div></div><div class="v"><b>${fmt(ethers.formatUnits(main, 18), 0)}</b>${mainLabel}${fdvHtml}</div>`;
+      li.dataset.token = String(x.token).toLowerCase();
+      li.innerHTML = `${logoUrl(x.token) ? `<span class="tlg" style="background-image:url('${logoUrl(x.token)}')"></span>` : ""}<div class="tk"><b></b><span></span><div class="safety"></div></div><div class="v"><b>${fmt(ethers.formatUnits(main, 18), 0)}</b>${mainLabel}${fdvHtml}</div>`;
       li.querySelector(".tk b").textContent = t.symbol;
       li.querySelector(".tk span").textContent = t.name;
       renderSafety(li.querySelector(".safety"), safety[i]);
@@ -3701,6 +3705,24 @@ async function loadTvl() {
     document.getElementById("tvlBar").hidden = false;
   } catch (e) {}
 }
+// Token logos: one small list of which tokens have one, then images straight from logos.reefdex.fyi.
+// Only Kitchen creators or a token's owner can set them (signed message, checked by the logo service).
+const LOGO_API = "https://logos.reefdex.fyi";
+let LOGOS = {};
+function logoUrl(addr) { const a = String(addr || "").toLowerCase(); return /^0x[0-9a-f]{40}$/.test(a) && LOGOS[a] ? `${LOGO_API}/logo/1404/${a}?v=${encodeURIComponent(LOGOS[a])}` : null; }
+function dotHtml(t) { const u = !t.native && logoUrl(t.address); return u ? `<span class="dot img" style="background-image:url('${u}')"></span>` : `<span class="dot${t.native ? " native" : ""}"></span>`; }
+async function loadLogos() {
+  try {
+    const j = await (await fetch(LOGO_API + "/logos/1404", { signal: AbortSignal.timeout(6000) })).json();
+    const next = {}; for (const [a, v] of Object.entries(j.tokens || {})) if (/^0x[0-9a-f]{40}$/.test(a) && /^[0-9a-f]{1,64}$/.test(v)) next[a] = v;
+    LOGOS = next;
+  } catch (e) { return; }
+  try { renderTokButtons(); } catch (e) {}
+  document.querySelectorAll(".ticker .chip[data-token]").forEach((c) => { const u = logoUrl(c.dataset.token), d = c.querySelector(".tdot"); if (u && d) { d.className = "tdot img"; d.textContent = ""; d.style.background = ""; d.style.backgroundImage = `url('${u}')`; } });
+  document.querySelectorAll(".toplist li[data-token]").forEach((li) => { const u = logoUrl(li.dataset.token); if (u && !li.querySelector(".tlg")) { const s = document.createElement("span"); s.className = "tlg"; s.style.backgroundImage = `url('${u}')`; li.querySelector(".tk").before(s); } });
+}
+document.addEventListener("DOMContentLoaded", loadLogos);
+
 // Ticker: /api/v1/tickers (each pool's price now and 24h ago, from its own events; no price feed).
 const tickerHue = (addr) => parseInt(String(addr).slice(2, 8), 16) % 360;
 function fmtTickPrice(v) {
@@ -3717,7 +3739,7 @@ function tickerChip(t) {
   const chg = c === null ? "–" : (cls === "up" ? "▲ " : cls === "down" ? "▼ " : "") + Math.abs(c).toFixed(Math.abs(c) >= 100 ? 0 : 2) + "%";
   const sym = escHtml(t.symbol || "?");
   return `<a class="chip" href="/?from=BDAG&to=${encodeURIComponent(t.token)}" data-token="${escHtml(t.token)}" title="${escHtml(t.name || t.symbol)}: ${t.swaps24h} swaps, ${fmtCompact(Number(t.volume24hBDAG))} BDAG traded in 24h">`
-    + `<span class="tdot" style="background:radial-gradient(circle at 50% 22%,hsl(${h} 85% 85%),hsl(${h} 62% 48%) 62%,hsl(${h} 70% 16%))">${sym.slice(0, 1)}</span>`
+    + (logoUrl(t.token) ? `<span class="tdot img" style="background-image:url('${logoUrl(t.token)}')"></span>` : `<span class="tdot" style="background:radial-gradient(circle at 50% 22%,hsl(${h} 85% 85%),hsl(${h} 62% 48%) 62%,hsl(${h} 70% 16%))">${sym.slice(0, 1)}</span>`)
     + `<span class="sym">${sym}</span>${t.newPool ? '<span class="new">NEW</span>' : ""}<span class="px">${fmtTickPrice(t.priceBDAG)}</span><span class="chg ${cls}">${chg}</span></a>`;
 }
 let tickerAnim = null, tickerHold = 0;
