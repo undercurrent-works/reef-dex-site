@@ -562,7 +562,7 @@ a.cta[aria-disabled="true"]{background:var(--raised);color:var(--coral-text);poi
 :root{--bg:#07090b}
 :root[data-theme="dark"]{--bg:#07090b}
 body{background-image:radial-gradient(45% 40% at 100% 100%, rgba(194,58,94,.14), transparent 70%)}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg, rgba(7,9,11,.35) 0%, rgba(7,9,11,.15) 30%, rgba(7,9,11,.55) 68%, var(--bg) 96%),
     url("/assets/reef-backdrop.webp") 30% 0 / cover no-repeat}
 @media (max-width:700px){body::before{background:linear-gradient(180deg, rgba(7,9,11,.4) 0%, rgba(7,9,11,.25) 30%, rgba(7,9,11,.7) 70%, var(--bg) 100%),
