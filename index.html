@@ -296,6 +296,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 /* Token logos (Dec 2026): set by each token's maker through the Kitchen, served from logos.reefdex.fyi */
 .dot.img,.tdot.img,.toplist .tlg{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
 .toplist .tlg{width:28px;height:28px;border-radius:50%;flex:none;border:1px solid var(--line)}
+.toplist .tlg.letter{display:grid;place-items:center;font:800 12px/1 "Bricolage Grotesque",system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .tokoption small{display:block;color:var(--muted);font-weight:400}
 .tokoption .addr{display:block;color:var(--muted);font:400 11px "JetBrains Mono",ui-monospace,monospace;word-break:break-all;margin-top:2px}
 .pickwarn{font-size:12.5px;line-height:1.5;color:var(--muted);background:var(--raised);border:1px solid var(--line2);border-radius:12px;padding:9px 11px;margin:10px 0 0}
@@ -3530,7 +3531,8 @@ async function loadTopTokens() {
       const f = fdvFrom(x.rB, x.rT, supplies[i]);
       const fdvHtml = f ? `<span class="fdv${f.thin ? " thin" : ""}" title="Fully diluted value: total supply x price in its BDAG pool. A theoretical value, not what the tokens could be sold for: selling moves the price. Pool liquidity ${fmtCompact(ethers.formatUnits(f.liq, 18))} BDAG (both sides).${f.thin ? " Thin liquidity: a rough guide only." : ""}">FDV ${fmtCompact(ethers.formatUnits(f.fdv, 18))}${f.thin ? " · thin" : ""}</span>` : "";
       li.dataset.token = String(x.token).toLowerCase();
-      li.innerHTML = `${logoUrl(x.token) ? `<span class="tlg" style="background-image:url('${logoUrl(x.token)}')"></span>` : ""}<div class="tk"><b></b><span></span><div class="safety"></div></div><div class="v"><b>${fmt(ethers.formatUnits(main, 18), 0)}</b>${mainLabel}${fdvHtml}</div>`;
+      const hh = tickerHue(x.token), ini = escHtml(String(t.symbol || "?").slice(0, 1));
+      li.innerHTML = `${logoUrl(x.token) ? `<span class="tlg" style="background-image:url('${logoUrl(x.token)}')"></span>` : `<span class="tlg letter" style="background:radial-gradient(circle at 50% 22%,hsl(${hh} 85% 85%),hsl(${hh} 62% 48%) 62%,hsl(${hh} 70% 16%))">${ini}</span>`}<div class="tk"><b></b><span></span><div class="safety"></div></div><div class="v"><b>${fmt(ethers.formatUnits(main, 18), 0)}</b>${mainLabel}${fdvHtml}</div>`;
       li.querySelector(".tk b").textContent = t.symbol;
       li.querySelector(".tk span").textContent = t.name;
       renderSafety(li.querySelector(".safety"), safety[i]);
@@ -3719,7 +3721,7 @@ async function loadLogos() {
   } catch (e) { return; }
   try { renderTokButtons(); } catch (e) {}
   document.querySelectorAll(".ticker .chip[data-token]").forEach((c) => { const u = logoUrl(c.dataset.token), d = c.querySelector(".tdot"); if (u && d) { d.className = "tdot img"; d.textContent = ""; d.style.background = ""; d.style.backgroundImage = `url('${u}')`; } });
-  document.querySelectorAll(".toplist li[data-token]").forEach((li) => { const u = logoUrl(li.dataset.token); if (u && !li.querySelector(".tlg")) { const s = document.createElement("span"); s.className = "tlg"; s.style.backgroundImage = `url('${u}')`; li.querySelector(".tk").before(s); } });
+  document.querySelectorAll(".toplist li[data-token]").forEach((li) => { const u = logoUrl(li.dataset.token), d = li.querySelector(".tlg"); if (u && d && d.classList.contains("letter")) { d.className = "tlg"; d.textContent = ""; d.style.background = ""; d.style.backgroundImage = `url('${u}')`; } });
 }
 document.addEventListener("DOMContentLoaded", loadLogos);
 
