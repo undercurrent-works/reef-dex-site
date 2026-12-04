@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reef MCP</title>
+<meta name="description" content="Reef MCP: a free MCP server that lets AI assistants read BlockDAG chain 1404: Reef quotes, pools, depth, wallet positions, token safety checks, Nodal routes and Handshake OTC offers. It never signs or sends.">
+<link rel="canonical" href="https://reefdex.fyi/mcp/">
+<meta property="og:title" content="Reef MCP"><meta property="og:description" content="Let AI assistants read Reef, Nodal and Handshake on BlockDAG chain 1404. Free, read-only, never signs."><meta property="og:image" content="https://reefdex.fyi/assets/og-image.jpg?v=5">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+/* Titles: Reef sky in dark mode, normal text colour in light mode. Page rules that colour a heading still win. */
+:root{--head:#b9e4f8}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--head:var(--text)}}
+/* theme switch: light by choice */
+:root[data-theme="light"]{--head:var(--text)}
+
+:root[data-theme="light"]{--head:var(--text)}
+h1,h2,h3,h4{color:var(--head)}
+:root{
+  --ink:#050f14;--raised:#12262c;--card:#0e1f24;--line:rgba(150,210,225,.12);--line2:rgba(150,210,225,.22);
+  --text:#e7f3f5;--muted:#a6c4ca;--coral-text:#e79bab;--tide:#0a71a1;--polyp:#7fd0f7;--amber:#c5966c;--ember:#e5624a;--good:#3fbf83;
+  --coral:#c23a5e;--coral-soft:rgba(194,58,94,.4);--glow1:rgba(10,113,161,.22);--glow2:rgba(127,208,247,.16);
+  --bg:var(--ink);--link:#7fd0f7;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]) .logo-mark{filter:invert(1) hue-rotate(180deg)}
+  :root:not([data-theme="dark"]){--bg:#e6f4f6;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
+}
+/* theme switch: light by choice */
+:root[data-theme="light"] .logo-mark{filter:invert(1) hue-rotate(180deg)}
+  :root[data-theme="light"]{--bg:#e6f4f6;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
+
+:root[data-theme="dark"]{--bg:var(--ink)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;color:var(--text);font:400 16px/1.65 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background-color:var(--bg);
+  background-image:radial-gradient(46% 30% at 88% 0%, var(--glow1), transparent 60%), radial-gradient(40% 26% at 4% 100%, var(--glow2), transparent 65%);
+  background-repeat:no-repeat;background-attachment:fixed}
+a{color:var(--link)}
+header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top::before{content:"";display:block;height:3px;background:linear-gradient(90deg,transparent,var(--coral) 15%,var(--polyp) 50%,var(--tide) 85%,transparent)}
+.topwrap{max-width:1160px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+.logo-mark{height:30px;width:auto;display:block;filter:drop-shadow(0 0 10px rgba(235,240,255,.22))}
+.brand span{font:700 15px "Bricolage Grotesque",sans-serif;color:var(--muted);border-left:1px solid var(--line2);padding-left:10px}
+.topwrap .spacer{flex:1}
+.openapp{background:var(--tide);color:#fff;text-decoration:none;font:600 14px "Instrument Sans",sans-serif;padding:9px 15px;border-radius:11px;white-space:nowrap}
+.betabar{background:var(--raised);border-bottom:1px solid var(--coral-soft);color:var(--muted);font-size:12px;text-align:center;padding:7px 12px}
+
+
+html{overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font:800 clamp(30px,6vw,46px)/1.05 "Bricolage Grotesque",sans-serif;margin:10px 0 8px}
+h2{font:700 22px "Bricolage Grotesque",sans-serif;margin:30px 0 10px}
+.lede{color:var(--muted);max-width:680px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow:auto;font:400 13px/1.5 "JetBrains Mono",monospace}
+code{font-family:"JetBrains Mono",monospace;font-size:.92em}
+table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top} th{color:var(--muted);font-weight:500;font-size:12px}
+.note{font-size:13px;color:var(--muted)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+</style></head><body>
+<header class="top"><div class="topwrap"><a class="brand" href="/"><img class="logo-mark" src="/assets/reef-dex-wordmark.png?v=2" alt="Reef"><span>MCP</span></a><div class="spacer"></div><a class="openapp" href="/">Open Reef</a></div></header>
+<div class="betabar">BETA: not independently audited, on an early-stage chain. Reef MCP is read-only and free. It never signs or sends anything.</div>
+<main>
+<h1>Reef MCP</h1>
+<p class="lede">An MCP server that lets AI assistants (Claude, ChatGPT, Cursor and other MCP clients) read BlockDAG chain 1404: Reef quotes and pools, wallet positions, token safety checks, Nodal's best route and Handshake OTC offers. Free, no key, no sign-up.</p>
+<div class="box"><b>It never signs or sends.</b> When you want to act, the assistant gets a link that opens Reef, Nodal or Handshake with the form filled in. You check it and confirm in your own wallet, the same as always.</div>
+
+<h2>Connect</h2>
+<p>Add a remote MCP server (streamable HTTP) with this address:</p>
+<pre>https://mcp.reefdex.fyi/mcp</pre>
+<p><b>Claude:</b> Settings → Connectors → Add custom connector, and paste the address. <b>Claude Code:</b></p>
+<pre>claude mcp add --transport http reef https://mcp.reefdex.fyi/mcp</pre>
+<p><b>Cursor, Windsurf and other clients</b> that use a JSON config:</p>
+<pre>{ "mcpServers": { "reef": { "url": "https://mcp.reefdex.fyi/mcp" } } }</pre>
+
+<h2>Tools</h2>
+<table>
+<tr><th>Tool</th><th>What it does</th></tr>
+<tr><td><code>reef_quote</code></td><td>Live swap quote on Reef: amount out, minimum at 0.5% slippage, price impact and route (direct or through WBDAG), with a pre-filled swap link.</td></tr>
+<tr><td><code>reef_top_pools</code></td><td>Reef's BDAG pools ranked by liquidity, 24h volume or 24h change.</td></tr>
+<tr><td><code>reef_pool_depth</code></td><td>How big a trade moves a pool's price by 1%, 2%, 5% and 10%, each way.</td></tr>
+<tr><td><code>reef_positions</code></td><td>One wallet in one call: BDAG and token balances, liquidity positions, open Handshake offers and Reef Lock locks.</td></tr>
+<tr><td><code>reef_token_safety</code></td><td>The checks Reef and Nodal run before a swap: verified code or made by The Kitchen, owner powers, transfer tax, and how much LP is locked or burned.</td></tr>
+<tr><td><code>nodal_route</code></td><td>Best route across every exchange Nodal aggregates, ranked by what you'd receive.</td></tr>
+<tr><td><code>handshake_offers</code></td><td>Open Handshake OTC offers, or one offer by number, with a fill link.</td></tr>
+<tr><td><code>chain_status</code></td><td>Is chain 1404 healthy? Latest block and its age, which public nodes answer, gas price.</td></tr>
+<tr><td><code>reef_prepare</code></td><td>Turns an action (swap, Nodal swap, add or remove liquidity, fill or create an offer, lock) into a pre-filled link, the steps and a rough gas cost.</td></tr>
+</table>
+
+<h2>Try asking</h2>
+<ul>
+<li>"What would 10,000 BDAG get me in REEF on Reef, and how much does it move the price?"</li>
+<li>"Is this token safe to trade? 0x…"</li>
+<li>"What does my wallet 0x… hold on Reef, including liquidity and locks?"</li>
+<li>"Is BlockDAG chain 1404 running normally right now?"</li>
+</ul>
+
+<h2>Good to know</h2>
+<p class="note">Data comes from public chain-1404 nodes, Reef's <a href="/developers/">public API</a> and the block explorer, so it is only as fresh as they are; prices move every block. Safety checks are automated and can miss things: they are not an audit. Nothing returned is financial advice. Reef MCP keeps no logs of wallets you ask about beyond Cloudflare's standard request logs. Source: <a href="https://github.com/undercurrent-works/benjiprojects1404-services/tree/main/reef-mcp">GitHub</a>. Questions: <a href="mailto:hello@reefdex.fyi">hello@reefdex.fyi</a>.</p>
+</main></body></html>

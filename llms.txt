@@ -1,0 +1,18 @@
+# Reef DEX
+
+> Reef is a community DEX (Uniswap v2 style, 0.30% pool fee) on BlockDAG chain 1404, the community-run side of BlockDAG. Beta and not independently audited. Built by Undercurrent Works.
+
+- [Reef app](https://reefdex.fyi/): swap, pools, add and remove liquidity. Pre-filled swap link: https://reefdex.fyi/?from=bdag&to=<token address>&amount=<n>
+- [Docs](https://reefdex.fyi/docs/): how Reef works, fees, risks
+- [Contracts](https://reefdex.fyi/reef/#contracts): router, factory and WBDAG addresses
+- [Developer API](https://reefdex.fyi/developers/): free read-only JSON at /api/v1/pairs, /api/v1/pairs/<token|pool>, /api/v1/tickers
+- [Reef Lock](https://reefdex.fyi/lock/): lock LP or tokens until a date
+
+## For AI agents
+
+- [Reef MCP](https://reefdex.fyi/mcp/): MCP server at https://mcp.reefdex.fyi/mcp (streamable HTTP, no key). Tools: reef_quote, reef_top_pools, reef_pool_depth, reef_positions, reef_token_safety, nodal_route, handshake_offers, chain_status, reef_prepare. Read-and-prepare only: it never signs or sends; actions come back as links the person confirms in their own wallet.
+
+## Related
+
+- [Nodal](https://nodaldex.fyi/): swap aggregator for chain 1404
+- [Handshake OTC](https://handshakeotc.fyi/): fixed-price peer-to-peer offers on chain 1404
