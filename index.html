@@ -545,6 +545,14 @@ a.cta[aria-disabled="true"]{background:var(--raised);color:var(--coral-text);poi
 .appfoot{max-width:1080px;margin:0 auto;padding:6px 16px 40px;color:var(--muted)}
 .appfoot .footlinks{font-size:13px;margin:0}
 .bottomnav{display:none}
+/* Glass (4 Dec 2026, dark mode): outer boxes are see-through with a blur so the reef shows; anything you type into or
+   read numbers from (inputs, token and pool rows, swap details, the stats strip) stays solid. Light mode is unchanged. */
+:root{--shell:color-mix(in srgb,var(--card) 50%,transparent)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--shell:var(--card)}}
+:root[data-theme="light"]{--shell:var(--card)}
+.card,.lp .card,.ticker .tk{background:var(--shell);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.toplist li,.poollist li{background:var(--card)}
+.rows:not(:empty){background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
 /* Backdrop (4 Dec 2026): underwater reef photo in a Reef-blue duotone, fixed behind the page and fading into the near-black
    background; the coral glow bottom-right stays. Cards stay solid so numbers stay readable. Dark only. */
 :root{--bg:#07090b}
