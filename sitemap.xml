@@ -18,5 +18,4 @@
   <url><loc>https://reefdex.fyi/reef/</loc></url>
   <url><loc>https://reefdex.fyi/security/</loc></url>
   <url><loc>https://reefdex.fyi/token/</loc></url>
-  <url><loc>https://reefdex.fyi/terminal/</loc><changefreq>hourly</changefreq><priority>0.8</priority></url>
 </urlset>
