@@ -2007,6 +2007,9 @@ function renderTokButtons() {
     else if (VIEW === "gainers") list = list.filter((p) => p.change[WIN] != null).sort((a, b) => b.change[WIN] - a.change[WIN]);
     else list.sort((a, b) => (b.txns[WIN][0] + b.txns[WIN][1]) - (a.txns[WIN][0] + a.txns[WIN][1]) || b.vol[WIN] - a.vol[WIN] || b.liquidityBDAG - a.liquidityBDAG);
     document.querySelectorAll("#view-terminal th[data-s]").forEach((th) => th.classList.toggle("sorted", th.dataset.s === SORT));
+    const wl = { m5: "5m", h1: "1h", h4: "4h", d1: "24h" }[WIN];
+    document.querySelector('#view-terminal th[data-s="vol"]').textContent = "Volume " + wl;
+    document.querySelector('#view-terminal th[data-s="txns"]').textContent = "Txns " + wl;
     $("tmRows").innerHTML = list.length ? list.map((p) => {
       const [b, s] = p.txns[WIN], lp = p.lpLockedPct;
       return `<tr data-t="${esc(p.token)}">
