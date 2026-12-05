@@ -657,7 +657,39 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:
 @media (max-width:380px){header.top .topwrap{gap:4px;padding-left:10px;padding-right:10px}}
 
 /* Swap tab: at a glance (TVL) + a compact Top 5 under the swap card. Pools tab is only pools (28 Nov 2026). */
-body[data-view="pools"] .ticker{display:none}
+body[data-view="pools"] .ticker,body[data-view="terminal"] .ticker{display:none}
+/* Terminal tab (5 Dec 2026): every Reef token from data.reefdex.fyi/api/terminal. Was its own page at /terminal/. */
+.tmwrap{max-width:1240px;margin:0 auto;padding:24px 16px 40px}
+.tmwrap h1{font:800 clamp(28px,5vw,40px)/1.1 "Bricolage Grotesque",sans-serif;margin:0 0 6px}
+.tmlede{color:var(--muted);margin:0 0 16px;max-width:680px}
+.tmbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 14px}
+.tmseg{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tmseg button{border:0;background:none;color:var(--muted);font:600 13.5px "Instrument Sans",sans-serif;padding:7px 12px;border-radius:9px;cursor:pointer}
+.tmseg button.on{background:var(--tide);color:#fff}
+.tmspace{flex:1}.tmupd{font-size:12.5px;color:var(--muted)}
+.tmtw{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tmtw table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.tmtw td,.tmtw th{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tmtw tr:last-child td{border-bottom:0}
+.tmtw th{color:var(--muted);font-weight:500;font-size:12px;cursor:pointer;user-select:none}
+.tmtw th.sorted{color:var(--text)}
+.tmtw td:first-child,.tmtw th:first-child{text-align:left}
+.tmtw tbody tr[data-t]{cursor:pointer}
+.tmtw tbody tr[data-t]:hover{background:color-mix(in srgb,var(--polyp) 6%,transparent)}
+.tmmsg{text-align:center!important;color:var(--muted)}
+.tmtok{display:flex;align-items:center;gap:10px;text-align:left}
+.tmtok img,.tmtok .tmdot{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover}
+.tmtok .tmdot{display:grid;place-items:center;background:var(--raised);border:1px solid var(--line2);font:700 12px "Bricolage Grotesque",sans-serif;color:var(--polyp)}
+.tmtok b{display:block;font-size:14.5px;color:var(--text)}.tmtok small{display:block;font-size:12px;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.tmup{color:var(--good)}.tmdn{color:var(--ember)}.tmflat{color:var(--muted)}
+.tmmono{font:400 13.5px "JetBrains Mono",monospace}
+.tmbs{font-size:12px}.tmbs .tmup,.tmbs .tmdn{font-weight:600}
+.tmlp{font-size:12px;border-radius:999px;padding:2px 8px;border:1px solid var(--line2)}
+.tmlp.ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent)}.tmlp.warn{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 45%,transparent)}
+.tmfoot{font-size:12.5px;color:var(--muted);margin-top:14px}
+@media (max-width:980px){.tmtw .h-md{display:none}}
+@media (max-width:640px){.tmwrap{padding:16px 12px 28px}.tmtw .h-sm{display:none}.tmtw td,.tmtw th{padding:10px 7px}.tmtok small{max-width:110px}.tmupd{display:none}}
+
 #topCard{margin-top:16px;padding:14px 16px}
 #topCard h3{font:700 14px "Bricolage Grotesque",system-ui,sans-serif;margin:0}
 #topCard .toplist{gap:6px;margin-top:8px}
@@ -742,7 +774,7 @@ body[data-view="pools"] .ticker{display:none}
           <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview brief (PDF)</a>
         </div>
         <div class="mgrp"><b>Tools</b>
-          <a href="/terminal/">Terminal: every token, live</a><a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar: live alerts (Telegram)</a><a href="#airdrop">REEF airdrop check</a><a href="/token/">Token safety reports</a><a href="/pairs/">Pair pages</a><a href="/lock/">Reef Lock</a><a href="/pay/">Get paid</a><a href="/portfolio/">Portfolio</a><a href="/cards/">COOKED &times; NOCAP cards</a><a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>
+          <a href="#terminal">Terminal: every token, live</a><a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar: live alerts (Telegram)</a><a href="#airdrop">REEF airdrop check</a><a href="/token/">Token safety reports</a><a href="/pairs/">Pair pages</a><a href="/lock/">Reef Lock</a><a href="/pay/">Get paid</a><a href="/portfolio/">Portfolio</a><a href="/cards/">COOKED &times; NOCAP cards</a><a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>
         </div>
         <div class="mgrp"><b>Legal</b>
           <a href="#safety">Safety, risks &amp; contracts</a><a href="#faq">Read before you trade (FAQ)</a>
@@ -757,6 +789,7 @@ body[data-view="pools"] .ticker{display:none}
     <nav class="tabs" aria-label="Sections">
       <a data-view="swap" class="on" href="#swap">Swap</a>
       <a data-view="pools" href="#pools">Pools</a>
+      <a data-view="terminal" href="#terminal">Terminal</a>
       <a data-view="launch" href="#launch">Launchpad</a>
       <a data-view="partners" href="#partners">Partners</a>
     </nav>
@@ -872,6 +905,24 @@ body[data-view="pools"] .ticker{display:none}
     </section>
 
   </div>
+</div>
+
+<div class="view" data-view="terminal" id="view-terminal" hidden>
+<section class="tmwrap" aria-labelledby="tmTitle">
+  <h1 id="tmTitle">Terminal</h1>
+  <p class="tmlede">Every token trading on Reef, live from chain 1404. Tap one for its chart, trades and safety report.</p>
+  <div class="tmbar">
+    <div class="tmseg" id="tmView"><button type="button" data-v="trending" class="on">Trending</button><button type="button" data-v="new">New</button><button type="button" data-v="gainers">Gainers</button></div>
+    <div class="tmseg" id="tmWin"><button type="button" data-w="m5">5m</button><button type="button" data-w="h1">1h</button><button type="button" data-w="h4">4h</button><button type="button" data-w="d1" class="on">24h</button></div>
+    <span class="tmspace"></span><span class="tmupd" id="tmUpd"></span>
+  </div>
+  <div class="tmtw"><table><thead><tr>
+    <th data-s="sym">Token</th><th data-s="age" class="h-sm">Age</th><th data-s="price">Price</th>
+    <th data-s="m5" class="h-md">5m</th><th data-s="h1" class="h-sm">1h</th><th data-s="h4" class="h-md">4h</th><th data-s="d1">24h</th>
+    <th data-s="vol" class="h-sm">Volume</th><th data-s="txns" class="h-md">Txns</th><th data-s="liq" class="h-sm">Liquidity</th><th data-s="fdv" class="h-md">FDV</th><th data-s="lp" class="h-md">LP locked</th>
+  </tr></thead><tbody id="tmRows"><tr><td colspan="12" class="tmmsg">Loading…</td></tr></tbody></table></div>
+  <p class="tmfoot">Prices, volume and liquidity in BDAG. Volume and txns are for the window chosen above. Change is the pool price now against the price at the start of the window. LP locked counts LP held in locks or burned. Same name or ticker as another token? Always check the address. Data API: data.reefdex.fyi.</p>
+</section>
 </div>
 
 <div class="view" data-view="pools" id="view-pools" hidden>
@@ -1172,12 +1223,13 @@ body[data-view="pools"] .ticker{display:none}
 </div>
 
 <footer class="appfoot">
-  <p class="footlinks" style="font-size:13px;margin:0 0 14px"><a href="/docs/">Docs</a> · <a href="/launch/">Launch a token</a> · <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a> · <a href="/launchpad/">Launchpad</a> · <a href="/pairs/">Pairs</a> · <a href="/lock/">Reef Lock</a> · <a href="/pay/">Get paid</a> · <a href="/developers/">Developers</a> · <a href="/terminal/">Terminal</a> · <a href="/mcp/">Reef MCP</a> · <a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar alerts</a> · <a href="/security/">Security</a> · <a href="/reefguard/">ReefGuard</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code (GitHub)</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview &amp; testing brief (PDF)</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p>
+  <p class="footlinks" style="font-size:13px;margin:0 0 14px"><a href="/docs/">Docs</a> · <a href="/launch/">Launch a token</a> · <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a> · <a href="/launchpad/">Launchpad</a> · <a href="/pairs/">Pairs</a> · <a href="/lock/">Reef Lock</a> · <a href="/pay/">Get paid</a> · <a href="/developers/">Developers</a> · <a href="#terminal">Terminal</a> · <a href="/mcp/">Reef MCP</a> · <a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar alerts</a> · <a href="/security/">Security</a> · <a href="/reefguard/">ReefGuard</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code (GitHub)</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview &amp; testing brief (PDF)</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p>
 </footer>
 
 <nav class="bottomnav" aria-label="Sections">
   <a data-view="swap" class="on" href="#swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14M7 18l-3-3M7 18l3-3M17 20V6M17 6l-3 3M17 6l3 3"/></svg><span>Swap</span></a>
   <a data-view="pools" href="#pools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c2 0 2-1.5 4.5-1.5S10 15 12 15s2-1.5 4.5-1.5S19 15 21 15M3 19c2 0 2-1.5 4.5-1.5S10 19 12 19s2-1.5 4.5-1.5S19 19 21 19M8 11V5h8v6"/></svg><span>Pools</span></a>
+  <a data-view="terminal" href="#terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v3M6 15v6M18 3v5M18 17v4M12 3v9M12 18v3M4 6h4v9H4zM16 8h4v9h-4zM10 12h4v6h-4z"/></svg><span>Terminal</span></a>
   <a data-view="launch" href="#launch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 2 5 5.5 5 9.5L15 15H9l-2-2.5C7 8.5 9 5 12 3ZM12 10.5a1.5 1.5 0 1 0 0-.01M9 15l-2 4 3.5-1.5M15 15l2 4-3.5-1.5"/></svg><span>Launchpad</span></a>
   <a data-view="partners" href="#partners"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5M14.5 14.6c.5-.1 1-.1 1.5-.1 3 0 5.4 2.1 6 5.5"/></svg><span>Partners</span></a>
 </nav>
@@ -1920,16 +1972,87 @@ function renderTokButtons() {
   syncSwapBtn();
 }
 
+
+// ---------- Terminal tab ----------
+// Every Reef pool from Reef Sonar's history (data.reefdex.fyi). Loads when the tab opens, then every minute while it's open.
+(function () {
+  const DATA = "https://data.reefdex.fyi", LOGO_API = "https://logos.reefdex.fyi";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function compact(n) {
+    const v = Number(n); if (!isFinite(v)) return "–";
+    const a = Math.abs(v), [d, s] = a >= 1e12 ? [1e12, "T"] : a >= 1e9 ? [1e9, "B"] : a >= 1e6 ? [1e6, "M"] : a >= 1e3 ? [1e3, "K"] : [1, ""];
+    if (a > 0 && a < 1) return v.toLocaleString("en-US", { maximumSignificantDigits: 4 });
+    const x = v / d;
+    return (x >= 100 || !s ? x.toLocaleString("en-US", { maximumFractionDigits: s ? 0 : 4 }) : x.toFixed(x >= 10 ? 1 : 2).replace(/\.?0+$/, "")) + s;
+  }
+  const chg = (x) => x == null ? '<span class="tmflat">–</span>' : `<span class="${x > 0 ? "tmup" : x < 0 ? "tmdn" : "tmflat"}">${x > 0 ? "+" : ""}${Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(2)}%</span>`;
+  function age(ts) {
+    if (!ts) return "–"; const s = Date.now() / 1000 - ts;
+    return s < 3600 ? Math.max(1, Math.round(s / 60)) + "m" : s < 86400 ? Math.round(s / 3600) + "h" : s < 86400 * 60 ? Math.round(s / 86400) + "d" : Math.round(s / (86400 * 30)) + "mo";
+  }
+  let ROWS = [], LOGOS = {}, VIEW = "trending", WIN = "d1", SORT = null, DIR = -1, timer = 0, logosAsked = false, loaded = false;
+  try { const s = JSON.parse(localStorage.getItem("reefTerminal") || "{}"); if (s.win) WIN = s.win; if (s.view) VIEW = s.view; } catch (e) {}
+  const keep = () => { try { localStorage.setItem("reefTerminal", JSON.stringify({ win: WIN, view: VIEW })); } catch (e) {} };
+  const logo = (p) => LOGOS[p.token] ? `<img src="${LOGO_API}/logo/1404/${p.token}?v=${encodeURIComponent(LOGOS[p.token])}" alt="" loading="lazy">` : `<span class="tmdot">${esc((p.symbol || "?").slice(0, 2))}</span>`;
+  const val = (p, k) => k === "sym" ? (p.symbol || "").toLowerCase() : k === "age" ? -(p.created || 0) : k === "price" ? p.price : k === "vol" ? p.vol[WIN] : k === "txns" ? p.txns[WIN][0] + p.txns[WIN][1]
+    : k === "liq" ? p.liquidityBDAG : k === "fdv" ? p.fdvBDAG : k === "lp" ? (p.lpLockedPct ?? -1) : (p.change[k] ?? -Infinity);
+  function render() {
+    document.querySelectorAll("#tmView button").forEach((b) => b.classList.toggle("on", b.dataset.v === VIEW));
+    document.querySelectorAll("#tmWin button").forEach((b) => b.classList.toggle("on", b.dataset.w === WIN));
+    if (!loaded) return;
+    let list = [...ROWS];
+    if (SORT) list.sort((a, b) => (val(a, SORT) > val(b, SORT) ? 1 : val(a, SORT) < val(b, SORT) ? -1 : 0) * DIR);
+    else if (VIEW === "new") list.sort((a, b) => (b.created || 0) - (a.created || 0));
+    else if (VIEW === "gainers") list = list.filter((p) => p.change[WIN] != null).sort((a, b) => b.change[WIN] - a.change[WIN]);
+    else list.sort((a, b) => (b.txns[WIN][0] + b.txns[WIN][1]) - (a.txns[WIN][0] + a.txns[WIN][1]) || b.vol[WIN] - a.vol[WIN] || b.liquidityBDAG - a.liquidityBDAG);
+    document.querySelectorAll("#view-terminal th[data-s]").forEach((th) => th.classList.toggle("sorted", th.dataset.s === SORT));
+    $("tmRows").innerHTML = list.length ? list.map((p) => {
+      const [b, s] = p.txns[WIN], lp = p.lpLockedPct;
+      return `<tr data-t="${esc(p.token)}">
+        <td><div class="tmtok">${logo(p)}<div><b>${esc(p.symbol)}</b><small>${esc(p.name || "")}</small></div></div></td>
+        <td class="h-sm">${age(p.created)}</td>
+        <td class="tmmono">${compact(p.price)}</td>
+        <td class="h-md">${chg(p.change.m5)}</td><td class="h-sm">${chg(p.change.h1)}</td><td class="h-md">${chg(p.change.h4)}</td><td>${chg(p.change.d1)}</td>
+        <td class="h-sm tmmono">${p.vol[WIN] ? compact(p.vol[WIN]) : "–"}</td>
+        <td class="h-md"><span class="tmmono">${b + s || "–"}</span>${b + s ? `<div class="tmbs"><span class="tmup">${b}</span> / <span class="tmdn">${s}</span></div>` : ""}</td>
+        <td class="h-sm tmmono">${compact(p.liquidityBDAG)}</td><td class="h-md tmmono">${p.fdvBDAG ? compact(p.fdvBDAG) : "–"}</td>
+        <td class="h-md">${lp == null ? "–" : `<span class="tmlp ${lp >= 90 ? "ok" : "warn"}">${lp >= 99.95 ? "100" : lp.toFixed(lp >= 10 ? 0 : 1)}%</span>`}</td></tr>`;
+    }).join("") : `<tr><td colspan="12" class="tmmsg">${VIEW === "gainers" ? "No trades in this window yet." : "No pools yet."}</td></tr>`;
+  }
+  async function load() {
+    try {
+      const j = await (await fetch(DATA + "/api/terminal", { signal: AbortSignal.timeout(10000) })).json();
+      ROWS = j.pools || []; loaded = true;
+      $("tmUpd").textContent = j.updated ? "Updated " + new Date(j.updated * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+      render();
+    } catch (e) { if (!loaded) $("tmRows").innerHTML = '<tr><td colspan="12" class="tmmsg err">Couldn\'t load the terminal just now. It tries again every minute.</td></tr>'; }
+  }
+  window.termActive = (on) => {
+    clearInterval(timer); timer = 0;
+    if (!on) return;
+    if (!logosAsked) { logosAsked = true; fetch(LOGO_API + "/logos/1404", { signal: AbortSignal.timeout(6000) }).then((r) => r.json()).then((j) => { LOGOS = j.tokens || {}; render(); }).catch(() => {}); }
+    load(); timer = setInterval(load, 60000);
+  };
+  $("tmView").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; VIEW = b.dataset.v; SORT = null; keep(); render(); });
+  $("tmWin").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; WIN = b.dataset.w; keep(); render(); });
+  document.querySelector("#view-terminal thead").addEventListener("click", (e) => { const th = e.target.closest("th[data-s]"); if (!th) return; const k = th.dataset.s; DIR = SORT === k ? -DIR : (k === "sym" ? 1 : -1); SORT = k; render(); });
+  $("tmRows").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-t]"); if (tr) location.href = "/token/?a=" + tr.dataset.t; });
+  render();
+  if (document.body.dataset.view === "terminal") window.termActive(true);
+})();
+
 // ---------- Tabs ----------
 // Sections (27 Nov 2026): Swap, Pools and More are views of this page (#swap, #pools, #more); Launch is /launchpad/.
 // Old links still land: #faq and #safety open More at that spot.
-const VIEWS = ["swap", "pools", "launch", "partners", "airdrop", "safety"];
+const VIEWS = ["swap", "pools", "terminal", "launch", "partners", "airdrop", "safety"];
 function setView(v, opts = {}) {
   if (!VIEWS.includes(v)) v = "swap";
   document.querySelectorAll(".view").forEach((el) => { el.hidden = el.dataset.view !== v; });
   document.body.dataset.view = v;
   document.querySelectorAll("nav.tabs a[data-view], .bottomnav a[data-view]").forEach((a) => a.classList.toggle("on", a.dataset.view === v));
   if (v === "pools") { mode = "pool"; refreshPool(); } else if (v === "swap") mode = "swap";
+  if (window.termActive) window.termActive(v === "terminal");
   if (v === "launch" && !setView.salesLoaded && window.loadSales) { setView.salesLoaded = true; window.loadSales(); }
   closeMenu();
   if (opts.hash !== false) { const h = "#" + v; if (location.hash !== h && !(v === "swap" && !location.hash)) history.replaceState(null, "", location.pathname + location.search + h); }
