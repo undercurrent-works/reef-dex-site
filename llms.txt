@@ -6,6 +6,7 @@
 - [Docs](https://reefdex.fyi/docs/): how Reef works, fees, risks
 - [Contracts](https://reefdex.fyi/reef/#contracts): router, factory and WBDAG addresses
 - [Developer API](https://reefdex.fyi/developers/): free read-only JSON at /api/v1/pairs, /api/v1/pairs/<token|pool>, /api/v1/tickers
+- [Reef Terminal](https://reefdex.fyi/terminal/): every Reef token live: price, 5m/1h/4h/24h change, volume, buys/sells, liquidity, FDV, LP locked. Trade history API at https://data.reefdex.fyi/api/terminal, /api/candles?pair=0x…&tf=1h, /api/trades?pair=0x…
 - [Reef Lock](https://reefdex.fyi/lock/): lock LP or tokens until a date
 
 ## For AI agents

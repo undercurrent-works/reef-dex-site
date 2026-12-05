@@ -85,6 +85,16 @@ td code{font:400 12.5px "JetBrains Mono",monospace}
 form.find{display:flex;gap:8px;margin:0 0 18px} form.find input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:10px 12px;font:400 14px "JetBrains Mono",monospace}
 .note{font-size:13px;color:var(--muted);margin-top:14px}
 .err{color:var(--coral-text)}
+/* chart and trades (from Reef Sonar's trade history, data.reefdex.fyi) */
+.chead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:26px 0 10px}
+.chead h2{margin:0}
+.tfs{display:inline-flex;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.tfs button{border:0;background:none;color:var(--muted);font:600 12.5px "Instrument Sans",sans-serif;padding:5px 10px;border-radius:7px;cursor:pointer}
+.tfs button.on{background:var(--tide);color:#fff}
+.chart{height:340px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
+.chart .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:20px}
+.trades td.side{font-weight:600} .trades .up{color:var(--good)} .trades .dn{color:var(--ember)}
+@media (max-width:560px){.chart{height:280px}}
 @media (max-width:560px){table .hm{display:none}}
 </style>
 </head>
@@ -95,7 +105,7 @@ form.find{display:flex;gap:8px;margin:0 0 18px} form.find input{flex:1;min-width
 </div></header>
 <div class="betabar">Facts read live from BlockDAG chain 1404 and its explorer when the page loads. Not an endorsement, a rating or financial advice.</div>
 <main>
-<div class="crumb"><a href="/">Reef</a> · <a href="/pairs/">Pairs</a> · Safety report</div>
+<div class="crumb"><a href="/">Reef</a> · <a href="/terminal/">Terminal</a> · <a href="/pairs/">Pairs</a> · Token</div>
 <h1 id="title">Token safety report</h1>
 <p class="lede" id="lede">Paste a token address (or <code>reef</code>, <code>nocap</code>, <code>cooked</code>) to see the facts traders check before buying: verified code, admin powers, transfer tax, LP lock, who holds the supply, and FDV against liquidity.</p>
 <form class="find" id="find"><input id="q" placeholder="0x… token address" autocomplete="off" spellcheck="false"><button class="cta" style="margin:0">Check</button></form>
@@ -279,6 +289,12 @@ async function run(id) {
     <div class="box"><div class="k">Liquidity</div><div class="v">${compact(liq)} <span class="s">BDAG</span></div><div class="s">both sides of the pool</div></div>
     <div class="box"><div class="k">Holders</div><div class="v">${info && (info.holders_count ?? info.holders) ? Number(info.holders_count ?? info.holders).toLocaleString("en-US") : "–"}</div><div class="s">supply ${supply ? compact(supply) : "–"} ${esc(sym)}</div></div>
   </div>
+  <div class="chead"><h2>Price</h2><div class="tfs" id="tfs"><button data-tf="5m">5m</button><button data-tf="15m">15m</button><button data-tf="1h" class="on">1h</button><button data-tf="4h">4h</button><button data-tf="1d">1d</button></div>
+    <span class="s" id="chartNote"></span></div>
+  <div class="chart" id="chart"><div class="empty">Loading the chart…</div></div>
+  <p class="note">Pool price in BDAG after each trade on Reef. Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a>, © TradingView, Inc.</p>
+  <h2>Recent trades</h2>
+  <div id="trades"><p class="muted">Loading…</p></div>
   <h2>Checks</h2>
   <p class="summary">${okN} of ${known} checks look good.</p>
   <ul class="checks">${checks.map((c) => `<li class="check ${c.state}"><span class="ic">${icon[c.state]}</span><div><b>${c.title}</b>${c.text ? `<p>${c.text}</p>` : ""}</div></li>`).join("")}</ul>
@@ -289,7 +305,56 @@ async function run(id) {
   <h2>Top holders</h2>
   ${rows.length ? `<table><thead><tr><th>Holder</th><th class="hm">Type</th><th>${esc(sym)}</th><th>Share</th></tr></thead><tbody>${rows.map((r) => `<tr><td><a href="${EXP}/address/${r.a}" target="_blank" rel="noopener"><code>${short(r.a)}</code></a><span class="tag">${esc(r.label)}</span></td><td class="hm">${r.kind}</td><td>${compact(r.amt)}</td><td>${r.share !== null ? pct(r.share) : "–"}</td></tr>`).join("")}</tbody></table>
   <p class="note">From the explorer's holder list. "Contract" can be a lock, vesting, presale or another app; open it to see which.</p>` : '<p class="muted">The explorer didn\'t return the holder list just now.</p>'}`;
+  CH = null; MKT = pool.pair ? { pair: String(pool.pair).toLowerCase(), sym } : null;
+  if (MKT) { loadChart("1h"); loadTrades(); } else { $("chart").innerHTML = '<div class="empty">No Reef pool found for this token.</div>'; $("trades").innerHTML = ""; }
 }
+
+// ---- chart and trades (Reef Sonar's trade history) ----
+const DATA = "https://data.reefdex.fyi";
+let LWC = null, CH = null, SER = null, VOL = null, MKT = null;
+function loadLwc() {
+  if (LWC) return LWC;
+  LWC = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"; s.onload = () => ok(window.LightweightCharts); s.onerror = no; document.head.appendChild(s); });
+  return LWC;
+}
+const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || getComputedStyle(document.body).getPropertyValue(n).trim();
+function ago(ts) { const s = Math.max(0, Date.now() / 1000 - ts); return s < 60 ? Math.round(s) + "s ago" : s < 3600 ? Math.round(s / 60) + "m ago" : s < 86400 ? Math.round(s / 3600) + "h ago" : Math.round(s / 86400) + "d ago"; }
+async function loadChart(tf) {
+  const el = $("chart"); if (!el || !MKT) return;
+  document.querySelectorAll("#tfs button").forEach((b) => b.classList.toggle("on", b.dataset.tf === tf));
+  let data;
+  try { data = await (await fetch(`${DATA}/api/candles?pair=${MKT.pair}&tf=${tf}&limit=300`, { signal: AbortSignal.timeout(10000) })).json(); }
+  catch (e) { el.innerHTML = '<div class="empty">Couldn\'t load the chart just now.</div>'; return; }
+  const c = (data && data.candles) || [];
+  if (!c.length) { el.innerHTML = '<div class="empty">No trades in this period yet.</div>'; CH = null; return; }
+  let L; try { L = await loadLwc(); } catch (e) { el.innerHTML = '<div class="empty">Couldn\'t load the chart library.</div>'; return; }
+  if (!CH) {
+    el.innerHTML = "";
+    const text = cssVar("--muted") || "#a6c4ca", line = "rgba(150,210,225,.10)";
+    CH = L.createChart(el, { autoSize: true, layout: { background: { type: "solid", color: "transparent" }, textColor: text, fontFamily: "Instrument Sans, system-ui, sans-serif", attributionLogo: true },
+      grid: { vertLines: { color: line }, horzLines: { color: line } }, rightPriceScale: { borderColor: line }, timeScale: { borderColor: line, timeVisible: true, secondsVisible: false },
+      localization: { priceFormatter: (p) => compact(p) } });
+    SER = CH.addCandlestickSeries({ upColor: "#3fbf83", downColor: "#e5624a", borderVisible: false, wickUpColor: "#3fbf83", wickDownColor: "#e5624a", priceFormat: { type: "custom", formatter: (p) => compact(p), minMove: 1e-12 } });
+    VOL = CH.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "", color: "rgba(127,208,247,.35)" });
+    VOL.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+  }
+  SER.setData(c.map((x) => ({ time: x.t, open: x.o, high: x.h, low: x.l, close: x.c })));
+  VOL.setData(c.map((x) => ({ time: x.t, value: x.v, color: x.c >= x.o ? "rgba(63,191,131,.35)" : "rgba(229,98,74,.35)" })));
+  CH.timeScale().fitContent();
+  $("chartNote").textContent = `${c.reduce((s, x) => s + x.n, 0)} trades shown`;
+}
+async function loadTrades() {
+  const el = $("trades"); if (!el || !MKT) return;
+  try {
+    const t = (await (await fetch(`${DATA}/api/trades?pair=${MKT.pair}&limit=25`, { signal: AbortSignal.timeout(10000) })).json()).trades || [];
+    el.innerHTML = t.length ? `<table class="trades"><thead><tr><th>When</th><th>Side</th><th>BDAG</th><th>${esc(MKT.sym)}</th><th class="hm">Price</th><th class="hm">Wallet</th></tr></thead><tbody>${t.map((x) => `<tr>
+      <td><a href="${EXP}/tx/${x.tx}" target="_blank" rel="noopener">${ago(x.ts)}</a></td><td class="side ${x.side === "buy" ? "up" : "dn"}">${x.side === "buy" ? "Buy" : "Sell"}</td>
+      <td>${compact(x.bdag)}</td><td>${compact(x.tok)}</td><td class="hm">${compact(x.price)}</td>
+      <td class="hm">${x.trader ? `<a href="${EXP}/address/${x.trader}" target="_blank" rel="noopener"><code>${short(x.trader)}</code></a>` : "–"}</td></tr>`).join("")}</tbody></table>`
+      : '<p class="muted">No trades recorded for this pool yet.</p>';
+  } catch (e) { el.innerHTML = '<p class="muted">Couldn\'t load trades just now.</p>'; }
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("#tfs button"); if (b) loadChart(b.dataset.tf); });
 
 $("find").addEventListener("submit", (e) => { e.preventDefault(); const v = $("q").value.trim(); if (v) run(v.toLowerCase()); });
 const start = new URLSearchParams(location.search).get("a");
