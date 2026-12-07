@@ -2682,11 +2682,43 @@ async function loadChartForPair(wa, wb) {
     loadLockBadge(pairAddr);
     loadFdvBadge(pairAddr);
     loadTwapBadge(pairAddr);
-    await loadPriceChart(pairAddr, isToken0From, my);
+    // Reef Sonar's indexed history first (full history, no load on the RPC); the RPC log scan is the fallback.
+    if (!(await loadChartFromData(pairAddr, my))) await loadPriceChart(pairAddr, isToken0From, my);
   } catch (e) {
     if (my !== chartAbort) return;
     $("#chartBox").style.display = "none";
   }
+}
+// Chart and recent trades from data.reefdex.fyi (Reef Sonar's record of every swap). BDAG pairs only, since
+// prices there are in BDAG. Returns false (so the RPC scan runs) for other pairs or if the data feed is down.
+async function loadChartFromData(pairAddr, my) {
+  const subjectIsFrom = isBdagTok(tokTo) && !isBdagTok(tokFrom);
+  const subject = subjectIsFrom ? tokFrom : tokTo, quote = subjectIsFrom ? tokTo : tokFrom;
+  if (!isBdagTok(quote) || isBdagTok(subject)) return false;
+  try {
+    const get = (path) => fetch("https://data.reefdex.fyi" + path, { signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : null));
+    const [cd, td] = await Promise.all([get(`/api/candles?pair=${pairAddr}&tf=1h&limit=168`), get(`/api/trades?pair=${pairAddr}&limit=${TRADES_MAX_SHOWN}`)]);
+    if (my !== chartAbort) return true;
+    const candles = (cd && cd.candles) || [];
+    if (!candles.length || !td) return false;
+    $("#chartBox").style.display = "";
+    $("#tradesBox").style.display = "";
+    const prices = candles.map((c) => c.c);
+    const hours = Math.max(1, Math.round((candles[candles.length - 1].t - candles[0].t) / 3600));
+    const span = hours < 48 ? `${hours} hours` : `${Math.round(hours / 24)} days`;
+    renderPriceLine(prices, span, subject, quote, `From every trade in this pool (Reef Sonar), hourly over ${span} &mdash; not a third-party price feed. <a href="/token/?a=${subject.address}">Full chart</a>`);
+    const trades = td.trades || [];
+    const box = $("#tradesBox");
+    if (!trades.length) { box.innerHTML = `<div class="th">Recent trades</div><div class="empty">No trades recorded for this pool yet.</div>`; return true; }
+    const ago = (ts) => { const x = Math.max(0, Date.now() / 1000 - ts); return x < 60 ? "just now" : x < 3600 ? Math.round(x / 60) + " min ago" : x < 172800 ? Math.round(x / 3600) + " h ago" : Math.round(x / 86400) + " days ago"; };
+    box.innerHTML = `<div class="th">Recent trades</div>` + trades.map((t) => {
+      const buy = t.side === "buy"; // bought the token with BDAG
+      const sold = buy ? `${fmtAmount(t.bdag)} BDAG` : `${fmtAmount(t.tok)} ${subject.symbol}`, got = buy ? `${fmtAmount(t.tok)} ${subject.symbol}` : `${fmtAmount(t.bdag)} BDAG`;
+      const cls = (buy ? subject : quote) === tokTo ? "in" : "out";
+      return `<div class="trow"><span><b class="${cls}">${sold}</b> &rarr; <b class="${cls}">${got}</b></span><span class="blk"><a href="${EXPLORER}/tx/${t.tx}" target="_blank" rel="noopener">${ago(t.ts)}</a></span></div>`;
+    }).join("");
+    return true;
+  } catch (e) { return false; }
 }
 async function loadPriceChart(pairAddr, isToken0From, my) {
   $("#chartBox").style.display = "";
@@ -2804,6 +2836,12 @@ function renderPriceChart(points, isToken0From, scannedBlocks) {
   const subjectIsToken0 = subjectIsFrom ? isToken0From : !isToken0From;
   // priceFromReserves(..., isToken0From, decFrom, decTo) returns "To per From"; here From = subject, To = quote.
   const prices = points.map((p) => priceFromReserves(p.r0, p.r1, subjectIsToken0, subject.decimals, quote.decimals));
+  const blockSpan = points.length > 1 ? points[points.length - 1].block - points[0].block : 0;
+  const spanText = blockSpan > 0 ? approxSpan(blockSpan).replace(/^the last /, "") : "";
+  renderPriceLine(prices, spanText, subject, quote, `From this pool's own reserve history${spanText ? " over " + spanText : ""} &mdash; not a third-party price feed.`);
+}
+function renderPriceLine(prices, spanText, subject, quote, note) {
+  const box = $("#chartBox");
   const min = Math.min(...prices), max = Math.max(...prices);
   const w = 320, h = 84, pad = 4;
   const range = (max - min) || (max || 1) * 0.001 || 1;
@@ -2815,8 +2853,6 @@ function renderPriceChart(points, isToken0From, scannedBlocks) {
   }).join(" ");
   const first = prices[0], last = prices[prices.length - 1];
   const change = first ? ((last - first) / first) * 100 : 0;
-  const blockSpan = points.length > 1 ? points[points.length - 1].block - points[0].block : 0;
-  const spanText = blockSpan > 0 ? approxSpan(blockSpan).replace(/^the last /, "") : "";
   const changeText = `${change >= 0 ? "+" : ""}${fmt(change, 2)}%${spanText ? " over " + spanText : ""}`;
   box.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;gap:8px;flex-wrap:wrap">
@@ -2829,7 +2865,7 @@ function renderPriceChart(points, isToken0From, scannedBlocks) {
     <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:2px;gap:8px;flex-wrap:wrap">
       <span>Now ${fmtPrice(last)} ${quote.symbol}</span><span>Low ${fmtPrice(min)} &middot; High ${fmtPrice(max)}</span>
     </div>
-    <p class="hint" style="margin-top:6px">From this pool's own reserve history${spanText ? " over " + spanText : ""} &mdash; not a third-party price feed.</p>`;
+    <p class="hint" style="margin-top:6px">${note}</p>`;
 }
 
 let lastSwap = null;
