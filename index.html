@@ -688,7 +688,8 @@ body[data-view="pools"] .ticker,body[data-view="terminal"] .ticker{display:none}
 .tmlp.ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent)}.tmlp.warn{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 45%,transparent)}
 .tmfoot{font-size:12.5px;color:var(--muted);margin-top:14px}
 @media (max-width:980px){.tmtw .h-md{display:none}}
-@media (max-width:640px){.tmwrap{padding:16px 12px 28px}.tmtw .h-sm{display:none}.tmtw td,.tmtw th{padding:10px 7px}.tmtok small{max-width:110px}.tmupd{display:none}}
+.tmtw .mob{display:none}
+@media (max-width:640px){.tmwrap{padding:16px 12px 28px}.tmtw .h-sm,.tmtw .h-xs{display:none}.tmtw .mob{display:table-cell}.tmtw{overflow-x:auto}.tmtw table{font-size:12.5px}.tmtw td,.tmtw th{padding:9px 5px}.tmtw td:first-child,.tmtw th:first-child{padding-left:10px}.tmtw td:last-child,.tmtw th:last-child{padding-right:10px}.tmtok{gap:7px}.tmtok img,.tmtok .tmdot{width:22px;height:22px;font-size:10px}.tmtok b{font-size:13px}.tmtok small{display:none}.tmmono{font-size:12px}.tmupd{flex-basis:100%;font-size:11.5px}}
 
 #topCard{margin-top:16px;padding:14px 16px}
 #topCard h3{font:700 14px "Bricolage Grotesque",system-ui,sans-serif;margin:0}
@@ -918,7 +919,8 @@ body[data-view="pools"] .ticker,body[data-view="terminal"] .ticker{display:none}
   </div>
   <div class="tmtw"><table><thead><tr>
     <th data-s="sym">Token</th><th data-s="age" class="h-sm">Age</th><th data-s="price">Price</th>
-    <th data-s="m5" class="h-md">5m</th><th data-s="h1" class="h-sm">1h</th><th data-s="h4" class="h-md">4h</th><th data-s="d1">24h</th>
+    <th data-s="m5" class="h-md">5m</th><th data-s="h1" class="h-sm">1h</th><th data-s="h4" class="h-md">4h</th><th data-s="d1" class="h-xs">24h</th>
+    <th data-s="win" class="mob" id="tmWinChg">24h</th><th data-s="vol" class="mob" id="tmWinVol">Vol 24h</th>
     <th data-s="vol" class="h-sm">Volume</th><th data-s="txns" class="h-md">Txns</th><th data-s="liq" class="h-sm">Liquidity</th><th data-s="fdv" class="h-md">FDV</th><th data-s="lp" class="h-md">LP locked</th>
   </tr></thead><tbody id="tmRows"><tr><td colspan="12" class="tmmsg">Loading…</td></tr></tbody></table></div>
   <p class="tmfoot">Prices, volume and liquidity in BDAG. Volume and txns are for the window chosen above. Change is the pool price now against the price at the start of the window. LP locked counts LP held in locks or burned. Same name or ticker as another token? Always check the address. Data API: data.reefdex.fyi.</p>
@@ -1995,7 +1997,7 @@ function renderTokButtons() {
   try { const s = JSON.parse(localStorage.getItem("reefTerminal") || "{}"); if (s.win) WIN = s.win; if (s.view) VIEW = s.view; } catch (e) {}
   const keep = () => { try { localStorage.setItem("reefTerminal", JSON.stringify({ win: WIN, view: VIEW })); } catch (e) {} };
   const logo = (p) => LOGOS[p.token] ? `<img src="${LOGO_API}/logo/1404/${p.token}?v=${encodeURIComponent(LOGOS[p.token])}" alt="" loading="lazy">` : `<span class="tmdot">${esc((p.symbol || "?").slice(0, 2))}</span>`;
-  const val = (p, k) => k === "sym" ? (p.symbol || "").toLowerCase() : k === "age" ? -(p.created || 0) : k === "price" ? p.price : k === "vol" ? p.vol[WIN] : k === "txns" ? p.txns[WIN][0] + p.txns[WIN][1]
+  const val = (p, k) => k === "win" ? (p.change[WIN] ?? -Infinity) : k === "sym" ? (p.symbol || "").toLowerCase() : k === "age" ? -(p.created || 0) : k === "price" ? p.price : k === "vol" ? p.vol[WIN] : k === "txns" ? p.txns[WIN][0] + p.txns[WIN][1]
     : k === "liq" ? p.liquidityBDAG : k === "fdv" ? p.fdvBDAG : k === "lp" ? (p.lpLockedPct ?? -1) : (p.change[k] ?? -Infinity);
   function render() {
     document.querySelectorAll("#tmView button").forEach((b) => b.classList.toggle("on", b.dataset.v === VIEW));
@@ -2008,7 +2010,8 @@ function renderTokButtons() {
     else list.sort((a, b) => (b.txns[WIN][0] + b.txns[WIN][1]) - (a.txns[WIN][0] + a.txns[WIN][1]) || b.vol[WIN] - a.vol[WIN] || b.liquidityBDAG - a.liquidityBDAG);
     document.querySelectorAll("#view-terminal th[data-s]").forEach((th) => th.classList.toggle("sorted", th.dataset.s === SORT));
     const wl = { m5: "5m", h1: "1h", h4: "4h", d1: "24h" }[WIN];
-    document.querySelector('#view-terminal th[data-s="vol"]').textContent = "Volume " + wl;
+    $("tmWinChg").textContent = wl;
+    document.querySelectorAll('#view-terminal th[data-s="vol"]').forEach((th) => (th.textContent = (th.classList.contains("mob") ? "Vol " : "Volume ") + wl));
     document.querySelector('#view-terminal th[data-s="txns"]').textContent = "Txns " + wl;
     $("tmRows").innerHTML = list.length ? list.map((p) => {
       const [b, s] = p.txns[WIN], lp = p.lpLockedPct;
@@ -2016,7 +2019,7 @@ function renderTokButtons() {
         <td><div class="tmtok">${logo(p)}<div><b>${esc(p.symbol)}</b><small>${esc(p.name || "")}</small></div></div></td>
         <td class="h-sm">${age(p.created)}</td>
         <td class="tmmono">${compact(p.price)}</td>
-        <td class="h-md">${chg(p.change.m5)}</td><td class="h-sm">${chg(p.change.h1)}</td><td class="h-md">${chg(p.change.h4)}</td><td>${chg(p.change.d1)}</td>
+        <td class="h-md">${chg(p.change.m5)}</td><td class="h-sm">${chg(p.change.h1)}</td><td class="h-md">${chg(p.change.h4)}</td><td class="h-xs">${chg(p.change.d1)}</td><td class="mob">${chg(p.change[WIN])}</td><td class="mob tmmono">${p.vol[WIN] ? compact(p.vol[WIN]) : "–"}</td>
         <td class="h-sm tmmono">${p.vol[WIN] ? compact(p.vol[WIN]) : "–"}</td>
         <td class="h-md"><span class="tmmono">${b + s || "–"}</span>${b + s ? `<div class="tmbs"><span class="tmup">${b}</span> / <span class="tmdn">${s}</span></div>` : ""}</td>
         <td class="h-sm tmmono">${compact(p.liquidityBDAG)}</td><td class="h-md tmmono">${p.fdvBDAG ? compact(p.fdvBDAG) : "–"}</td>
