@@ -1,5 +1,5 @@
 {
-  "_note": "Inputs for the REEF airdrop snapshot. Team wallets are excluded from the airdrop. BENJI: add every other wallet you control (deployers, MetaMask accounts, test wallets) before the final run.",
+  "_note": "Inputs for the REEF airdrop snapshot. Team wallets are excluded from the airdrop. TODO: add every other wallet you control (deployers, MetaMask accounts, test wallets) before the final run.",
   "rpcs": [
     "https://rpc.community.bdag-us.org",
     "https://rpc.dagcore.net"
@@ -22,12 +22,12 @@
     "0x306208Aa25A5BBAB22Bd9208c4178b9f2Dd929FD": "Reef admin multisig owner (Trezor)",
     "0x33D599DD7C9e1C11b6DC4a48AE209D0f066CF91A": "Reef admin multisig owner (Ledger 1)",
     "0xA874Ff1255379E01F6596cDB0EE631891Fe27767": "Reef admin multisig owner (Ledger 2)",
-    "0xcA8358Ebbd82ad678ffB288d5A9b4915F24799B5": "BDAG_Mining_Mainnet (Benji)",
+    "0xcA8358Ebbd82ad678ffB288d5A9b4915F24799B5": "BDAG_Mining_Mainnet (team)",
     "0xBE7ee8E66082d81Ec9Ae5C4E30D29A44eDaB3AE7": "Chord_Deployer",
     "0x556Fffc7831388061B8603D2790C0162B13E1156": "Nodal_Arb_Bot_Hot_Wallet",
     "0x5667383e4739f300eC387C172E4AF3F52dF88B8B": "Chord_Taker",
     "0x953893949d31904Dc472a270596310FeCDe117EC": "TEST - MIB",
-    "0x96845D7f89773F6F1d36403D82c31FF61bdF7994": "benji_projects_1404",
+    "0x96845D7f89773F6F1d36403D82c31FF61bdF7994": "team_projects_1404",
     "0x26bDba7b184df8b88965Bed46AEd6ea0E60fF940": "Handshake_Main",
     "0xb96DE24B0990EC9b34300AC1F10D69fF733c8bA5": "Orbit_Social",
     "0x8A8F4E1d70F889C5aA2579E8ff2826e4fE8B2127": "Nodal",
@@ -45,7 +45,7 @@
     "_note": "token address -> deployer wallet, only for tokens whose deployer the explorer can't report. Each entry needs a creation tx link in the published notes."
   },
   "excludedWalletPatterns": {
-    "_note": "Wallets known only by the start and end of the address (Benji's wallet app, 26 Oct). Excluded if an address starts and ends with these characters.",
+    "_note": "Wallets known only by the start and end of the address (team wallet app, 26 Oct). Excluded if an address starts and ends with these characters.",
     "0xd0FC...52B7": "Chord_Trezor"
   }
 }
