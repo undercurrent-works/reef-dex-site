@@ -95,6 +95,16 @@ form.find{display:flex;gap:8px;margin:0 0 18px} form.find input{flex:1;min-width
 .chart .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:20px}
 .trades td.side{font-weight:600} .trades .up{color:var(--good)} .trades .dn{color:var(--ember)}
 @media (max-width:560px){.chart{height:280px}}
+.fsb{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--muted);font:600 12.5px "Instrument Sans",sans-serif;padding:6px 10px;border-radius:9px;cursor:pointer}
+.fsb:hover{color:var(--text)}
+/* Full-screen chart (all screens; most useful on phones): the chart area fills the window, Esc or the button closes it. */
+#chartArea.fs{position:fixed;inset:0;z-index:300;background:var(--bg,#05141e);padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+#chartArea.fs .chead{margin:0 0 10px}
+#chartArea.fs .chart{flex:1;height:auto;min-height:0}
+body.chartfs{overflow:hidden}
+details.how{margin:8px 0 12px;font-size:14px;color:var(--muted)}
+details.how summary{cursor:pointer;color:var(--text);font-weight:600}
+details.how ul{margin:8px 0 0;padding-left:18px;line-height:1.55}
 @media (max-width:560px){table .hm{display:none}}
 </style>
 </head>
@@ -289,14 +299,23 @@ async function run(id) {
     <div class="box"><div class="k">Liquidity</div><div class="v">${compact(liq)} <span class="s">BDAG</span></div><div class="s">both sides of the pool</div></div>
     <div class="box"><div class="k">Holders</div><div class="v">${info && (info.holders_count ?? info.holders) ? Number(info.holders_count ?? info.holders).toLocaleString("en-US") : "–"}</div><div class="s">supply ${supply ? compact(supply) : "–"} ${esc(sym)}</div></div>
   </div>
-  <div class="chead"><h2>Price</h2><div class="tfs" id="tfs"><button data-tf="5m">5m</button><button data-tf="15m">15m</button><button data-tf="1h" class="on">1h</button><button data-tf="4h">4h</button><button data-tf="1d">1d</button></div>
-    <span class="s" id="chartNote"></span></div>
-  <div class="chart" id="chart"><div class="empty">Loading the chart…</div></div>
+  <div id="chartArea"><div class="chead"><h2>Price</h2><div class="tfs" id="tfs"><button data-tf="5m">5m</button><button data-tf="15m">15m</button><button data-tf="1h" class="on">1h</button><button data-tf="4h">4h</button><button data-tf="1d">1d</button></div>
+    <span class="s" id="chartNote"></span><button type="button" class="fsb" id="fsBtn" aria-pressed="false" title="Full screen">⤢ Full screen</button></div>
+  <div class="chart" id="chart"><div class="empty">Loading the chart…</div></div></div>
   <p class="note">Pool price in BDAG after each trade on Reef. Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a>, © TradingView, Inc.</p>
   <h2>Recent trades</h2>
   <div id="trades"><p class="muted">Loading…</p></div>
   <h2>Checks</h2>
   <p class="summary">${okN} of ${known} checks look good.</p>
+  <details class="how"><summary>How these checks decide</summary><ul>
+    <li><b>Source code:</b> ✓ if the explorer has verified source, or it's a Kitchen token (one known template). ✗ if unverified: nobody can read what it does.</li>
+    <li><b>Admin functions:</b> read from the verified code. ⚠ if it can mint, pause, block wallets or change fees and ownership isn't renounced; ✓ if there are none, or the owner is a burn address.</li>
+    <li><b>Transfer tax:</b> ⚠ if any common fee setting (taxFee, buyFee, sellFee and similar) is above zero. A tax under another name can't be seen, so test-sell a small amount.</li>
+    <li><b>LP lock:</b> share of the pool's LP held by a known lock (Reef Lock and others) or burned. ✓ 50% or more, ⚠ some, ✗ none.</li>
+    <li><b>Holders:</b> ⚠ if one ordinary wallet holds 20% or more of the supply (pools, burns and contracts don't count).</li>
+    <li><b>FDV vs liquidity:</b> ⚠ if the FDV is over 100 times the BDAG in the pool: the price would move a lot on any real sale.</li>
+    <li>These are facts read from the chain and the explorer, not ratings. A token can pass every check and still lose its value.</li>
+  </ul></details>
   <ul class="checks">${checks.map((c) => `<li class="check ${c.state}"><span class="ic">${icon[c.state]}</span><div><b>${c.title}</b>${c.text ? `<p>${c.text}</p>` : ""}</div></li>`).join("")}</ul>
   <div style="margin-top:16px">
     <a class="cta" href="/?from=bdag&to=${token}">Trade ${esc(sym)} on Reef</a>
@@ -348,13 +367,21 @@ async function loadTrades() {
   try {
     const t = (await (await fetch(`${DATA}/api/trades?pair=${MKT.pair}&limit=25`, { signal: AbortSignal.timeout(10000) })).json()).trades || [];
     el.innerHTML = t.length ? `<table class="trades"><thead><tr><th>When</th><th>Side</th><th>BDAG</th><th>${esc(MKT.sym)}</th><th class="hm">Price</th><th class="hm">Wallet</th></tr></thead><tbody>${t.map((x) => `<tr>
-      <td><a href="${EXP}/tx/${x.tx}" target="_blank" rel="noopener">${ago(x.ts)}</a></td><td class="side ${x.side === "buy" ? "up" : "dn"}">${x.side === "buy" ? "Buy" : "Sell"}</td>
+      <td><a href="${EXP}/tx/${x.tx}" target="_blank" rel="noopener" title="${new Date(x.ts * 1000).toISOString().replace("T", " ").slice(0, 19)} UTC">${ago(x.ts)}</a></td><td class="side ${x.side === "buy" ? "up" : "dn"}">${x.side === "buy" ? "Buy" : "Sell"}</td>
       <td>${compact(x.bdag)}</td><td>${compact(x.tok)}</td><td class="hm">${compact(x.price)}</td>
       <td class="hm">${x.trader ? `<a href="${EXP}/address/${x.trader}" target="_blank" rel="noopener"><code>${short(x.trader)}</code></a>` : "–"}</td></tr>`).join("")}</tbody></table>`
       : '<p class="muted">No trades recorded for this pool yet.</p>';
   } catch (e) { el.innerHTML = '<p class="muted">Couldn\'t load trades just now.</p>'; }
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("#tfs button"); if (b) loadChart(b.dataset.tf); });
+function setChartFs(on) {
+  const a = $("chartArea"), b = $("fsBtn"); if (!a || !b) return;
+  a.classList.toggle("fs", on); document.body.classList.toggle("chartfs", on);
+  b.textContent = on ? "✕ Close" : "⤢ Full screen"; b.setAttribute("aria-pressed", String(on));
+  if (CH) setTimeout(() => CH.timeScale().fitContent(), 50);
+}
+document.addEventListener("click", (e) => { if (e.target.closest("#fsBtn")) setChartFs(!$("chartArea").classList.contains("fs")); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("chartArea") && $("chartArea").classList.contains("fs")) setChartFs(false); });
 
 $("find").addEventListener("submit", (e) => { e.preventDefault(); const v = $("q").value.trim(); if (v) run(v.toLowerCase()); });
 const start = new URLSearchParams(location.search).get("a");

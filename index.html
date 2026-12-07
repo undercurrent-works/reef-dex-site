@@ -2027,7 +2027,11 @@ function renderTokButtons() {
     try {
       const j = await (await fetch(DATA + "/api/terminal", { signal: AbortSignal.timeout(10000) })).json();
       ROWS = j.pools || []; loaded = true;
-      $("tmUpd").textContent = j.updated ? "Updated " + new Date(j.updated * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+      if (j.updated) {
+        const d = new Date(j.updated * 1000), hm = (o) => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", ...o });
+        $("tmUpd").textContent = `Updated ${hm({ timeZone: "UTC" })} UTC${j.block ? " · block " + Number(j.block).toLocaleString("en-US") : ""}`;
+        $("tmUpd").title = `${hm({})} your time. Every swap on Reef is indexed from the chain about once a minute.`;
+      } else $("tmUpd").textContent = "";
       render();
     } catch (e) { if (!loaded) $("tmRows").innerHTML = '<tr><td colspan="12" class="tmmsg err">Couldn\'t load the terminal just now. It tries again every minute.</td></tr>'; }
   }
