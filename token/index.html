@@ -289,7 +289,16 @@ async function run(id) {
 
   const okN = checks.filter((c) => c.state === "ok").length, known = checks.filter((c) => c.state !== "na").length;
   const icon = { ok: "✓", warn: "!", bad: "✕", na: "–" };
-  const share = `${sym} on Reef: ` + checks.filter((c) => c.state !== "na").map((c) => (c.state === "ok" ? "✅ " : "⚠️ ") + c.title.replace(/<[^>]+>/g, "")).join(" · ");
+  const shown = checks.filter((c) => c.state !== "na");
+  const nOk = shown.filter((c) => c.state === "ok").length, nBad = shown.filter((c) => c.state === "bad").length;
+  const head = !shown.length ? `${sym} on Reef: safety report` : nBad ? `🔴 ${sym}: ${nBad} red flag${nBad > 1 ? "s" : ""} on Reef` : nOk === shown.length ? `🟢 ${sym} passes ${nOk}/${shown.length} safety checks on Reef` : `🟡 ${sym}: ${nOk}/${shown.length} safety checks passed on Reef`;
+  const lines = shown.map((c) => (c.state === "ok" ? "✅ " : c.state === "bad" ? "❌ " : "⚠️ ") + c.title.replace(/<[^>]+>/g, ""));
+  const hook = "Check any 1404 token before you buy 👇";
+  const tags = "#bdag #blockdag";
+  // X counts a link as 23 characters; drop the tags, then the hook, if the post would run long.
+  let share = `${head}\n\n${lines.join("\n")}\n\n${hook}\n${tags}`;
+  if (share.length + 24 > 280) share = `${head}\n\n${lines.join("\n")}\n\n${hook}`;
+  if (share.length + 24 > 280) share = `${head}\n\n${lines.join("\n")}`;
 
   out.innerHTML = `
   <p class="addrline">${token} · <a href="${EXP}/token/${token}" target="_blank" rel="noopener">explorer</a></p>
