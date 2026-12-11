@@ -949,8 +949,9 @@ body[data-view="pools"] .ticker,body[data-view="terminal"] .ticker{display:none}
       </div>
 
       <div class="pooltoggle">
-        <button data-sub="add" class="on" onclick="setPoolSub('add')">Add liquidity</button>
-        <button data-sub="remove" onclick="setPoolSub('remove')">Remove liquidity</button>
+        <button data-sub="add" class="on" onclick="setPoolSub('add')">Add</button>
+        <button data-sub="zap" onclick="setPoolSub('zap')">Add one token</button>
+        <button data-sub="remove" onclick="setPoolSub('remove')">Remove</button>
       </div>
 
       <div id="poolAdd">
@@ -994,6 +995,27 @@ body[data-view="pools"] .ticker,body[data-view="terminal"] .ticker{display:none}
           </div>
         </div>
         <button class="cta" id="removeBtn" disabled onclick="doRemoveLiquidity()">Select a pool</button>
+      </div>
+
+      <div id="poolZap" style="display:none">
+        <div class="field">
+          <div class="row1"><span>You deposit</span><span id="zapBal"></span></div>
+          <div class="row2">
+            <input id="zapAmt" type="text" inputmode="decimal" placeholder="0.0">
+            <button class="tokbtn" id="liqABtn3" onclick="openPicker('liqA')"></button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="row1"><span>Into its pool with</span></div>
+          <div class="row2"><button class="tokbtn" id="liqBBtn3" onclick="openPicker('liqB')" style="flex:1"></button></div>
+        </div>
+        <div class="rows" id="zapRows" style="display:none">
+          <div><span>Step 1: swap</span><b id="zapSwapLbl"></b></div>
+          <div><span>Price impact of the swap</span><b id="zapImpactLbl"></b></div>
+          <div><span>Step 2: add to the pool</span><b id="zapAddLbl"></b></div>
+        </div>
+        <div class="adhint" id="zapNote">Two transactions: Reef first swaps part of your deposit into the other token, then adds both to the pool. If the price moves in between, a small leftover stays in your wallet.</div>
+        <button class="cta" id="zapBtn" disabled onclick="doZap()">Select tokens</button>
       </div>
 
       <div class="msg" id="poolMsg"></div>
@@ -1498,7 +1520,7 @@ let tokTo = null;
 let liqTokA = { ...NATIVE };
 let liqTokB = null;
 let mode = "swap"; // swap | pool
-let poolSub = "add"; // add | remove
+let poolSub = "add"; // add | zap | remove
 let slippageBp = 50; // 0.5%
 // Price-impact thresholds (percent). Impact = how much worse this trade's price is than a tiny trade's, fee excluded.
 const WARN_IMPACT_PCT = 3, HIGH_IMPACT_PCT = 10, EXTREME_IMPACT_PCT = 30;
@@ -1974,6 +1996,8 @@ function renderTokButtons() {
   set("#liqBBtn", liqTokB, "Select token");
   set("#liqABtn2", liqTokA, "Select");
   set("#liqBBtn2", liqTokB, "Select token");
+  set("#liqABtn3", liqTokA, "Select");
+  set("#liqBBtn3", liqTokB, "Select token");
   syncSwapBtn();
 }
 
@@ -2105,6 +2129,7 @@ function setPoolSub(s) {
   poolSub = s;
   $("#poolAdd").style.display = s === "add" ? "" : "none";
   $("#poolRemove").style.display = s === "remove" ? "" : "none";
+  $("#poolZap").style.display = s === "zap" ? "" : "none";
   document.querySelectorAll(".pooltoggle button").forEach((b) => b.classList.toggle("on", b.dataset.sub === s));
   clearMsg("pool");
   if (typeof refreshPool === "function") refreshPool();
@@ -3480,6 +3505,101 @@ async function doAddLiquidity() {
   }
 }
 
+// ---------- Liquidity: add with one token ("zap") ----------
+// Reef pools take both tokens at the pool's ratio, so a one-token add is two ordinary router calls the user signs:
+// swap the right share of the deposit into the other token, then add both. No new contract. Only for BDAG pools
+// (the swap is then a single direct hop). The share swapped is the standard optimum for a 0.3% fee pool, so almost
+// nothing is left over: s = (sqrt(r * (r * 3988009 + a * 3988000)) - r * 1997) / 1994, r = the pool's reserve of the
+// deposited token, a = the deposit.
+const ZAP_WARN_IMPACT = 0.03, ZAP_MAX_IMPACT = 0.15;
+function bigSqrt(n) { if (n < 2n) return n; let x = BigInt(Math.floor(Math.sqrt(Number(n)))); while (x * x > n) x--; while ((x + 1n) * (x + 1n) <= n) x++; return x; }
+function zapSplit(r, a) { return (bigSqrt(r * (r * 3988009n + a * 3988000n)) - r * 1997n) / 1994n; }
+const amountOut = (x, rIn, rOut) => (x * 997n * rOut) / (rIn * 1000n + x * 997n);
+function setZapBtn(label, enabled) { const b = $("#zapBtn"); b.textContent = label; b.disabled = !enabled; }
+let zapPlan = null, zapTimer = null;
+$("#zapAmt") && $("#zapAmt").addEventListener("input", () => { clearTimeout(zapTimer); zapTimer = setTimeout(quoteZap, 350); });
+async function zapReserves() {
+  const pair = await pairFor(liqTokA, liqTokB);
+  if (!pair) return null;
+  const p = new ethers.Contract(pair, PAIR_ABI, ro);
+  const [t0, r] = await Promise.all([p.token0(), p.getReserves()]);
+  const isA0 = t0.toLowerCase() === wrapped(liqTokA).toLowerCase();
+  return { pair, rA: isA0 ? r[0] : r[1], rB: isA0 ? r[1] : r[0] };
+}
+async function quoteZap() {
+  zapPlan = null; clearMsg("pool"); $("#zapRows").style.display = "none";
+  $("#zapBal").textContent = "";
+  if (!liqTokA || !liqTokB) return setZapBtn("Select tokens", false);
+  if (account) balanceOf(liqTokA, account).then((b) => { $("#zapBal").textContent = "Balance " + fmt(ethers.formatUnits(b, liqTokA.decimals), 6); }).catch(() => {});
+  if (!liqTokA.native && !liqTokB.native) { showMsg("pool", "One-token adds work for BDAG pools. Pick BDAG as one of the two tokens.", "info"); return setZapBtn("Pick a BDAG pool", false); }
+  let res;
+  try { res = await zapReserves(); } catch (e) { return setZapBtn("Couldn't read the pool", false); }
+  if (!res || res.rA === 0n || res.rB === 0n) { showMsg("pool", "This pool has no liquidity yet. Use Add to create it with both tokens: that sets its starting price.", "info"); return setZapBtn("No liquidity to join", false); }
+  const v = $("#zapAmt").value.trim();
+  if (!v || !(Number(v) > 0)) return setZapBtn("Enter an amount", false);
+  let a; try { a = ethers.parseUnits(v, liqTokA.decimals); } catch (e) { return setZapBtn("Enter a valid amount", false); }
+  const sw = zapSplit(res.rA, a), out = amountOut(sw, res.rA, res.rB);
+  if (sw <= 0n || out <= 0n) return setZapBtn("Amount too small", false);
+  const mid = Number(res.rB) / Number(res.rA), impact = 1 - (Number(out) / Number(sw)) / mid;
+  zapPlan = { a, sw, out, impact };
+  $("#zapSwapLbl").textContent = `${fmt(ethers.formatUnits(sw, liqTokA.decimals), 6)} ${liqTokA.symbol} → ≈ ${fmt(ethers.formatUnits(out, liqTokB.decimals), 6)} ${liqTokB.symbol}`;
+  $("#zapImpactLbl").textContent = (impact * 100).toFixed(2) + "%";
+  $("#zapImpactLbl").style.color = impact > ZAP_WARN_IMPACT ? "var(--bad, #e5634d)" : "";
+  $("#zapAddLbl").textContent = `${fmt(ethers.formatUnits(a - sw, liqTokA.decimals), 6)} ${liqTokA.symbol} + ≈ ${fmt(ethers.formatUnits(out, liqTokB.decimals), 6)} ${liqTokB.symbol}`;
+  $("#zapRows").style.display = "";
+  if (impact > ZAP_MAX_IMPACT) { showMsg("pool", `This pool is too small for that amount: the swap would move the price ${(impact * 100).toFixed(1)}%, so you'd buy at a poor price. Use a smaller amount, or Add with both tokens.`, "err"); return setZapBtn("Price impact too high", false); }
+  if (impact > ZAP_WARN_IMPACT) showMsg("pool", `The swap moves this pool's price ${(impact * 100).toFixed(1)}%. You pay that on the half you swap; a smaller amount costs less.`, "info");
+  if (!account) return setZapBtn("Connect wallet", false);
+  if (!isReef1404) return setZapBtn("Switch to BlockDAG (1404)", false);
+  const bal = await balanceOf(liqTokA, account).catch(() => 0n);
+  if (bal < a) { showMsg("pool", "Not enough " + liqTokA.symbol + " in your wallet for this amount.", "err"); return setZapBtn("Not enough balance", false); }
+  setZapBtn("Add with one token (2 steps)", true);
+}
+async function doZap() {
+  if (!account || !isReef1404 || !liqTokA || !liqTokB || !zapPlan) return;
+  clearMsg("pool");
+  const A = liqTokA, B = liqTokB, a = zapPlan.a;
+  const router = new ethers.Contract(ADDR.ROUTER, ROUTER_ABI, signer);
+  const slipMul = (x) => x - (x * BigInt(slippageBp)) / 10000n;
+  let step = 1, got = 0n;
+  $("#zapBtn").disabled = true;
+  try {
+    // fresh numbers just before signing
+    const res = await zapReserves();
+    const sw = zapSplit(res.rA, a), out = amountOut(sw, res.rA, res.rB);
+    const deadline = Math.floor(Date.now() / 1000) + DEADLINE_SECS;
+    $("#zapBtn").innerHTML = '<span class="spin"></span>Step 1 of 2: confirm the swap…';
+    const before = await balanceOf(B, account);
+    let tx;
+    if (A.native) {
+      tx = await router.swapExactBDAGForTokens(slipMul(out), [ADDR.WBDAG, B.address], account, deadline, { value: sw });
+    } else {
+      await ensureAllowance(A, ADDR.ROUTER, a, "pool"); // covers both steps
+      tx = await router.swapExactTokensForBDAG(sw, slipMul(out), [A.address, ADDR.WBDAG], account, deadline);
+    }
+    showTxMsg("pool", "Step 1 sent:", tx.hash, "info");
+    const rc = await tx.wait();
+    const after = await balanceOf(B, account);
+    got = after - before + (B.native ? (rc.fee || 0n) : 0n); // BDAG received: add back the gas this transaction cost
+    if (got <= 0n) got = out;
+    step = 2;
+    $("#zapBtn").innerHTML = '<span class="spin"></span>Step 2 of 2: confirm adding liquidity…';
+    const deadline2 = Math.floor(Date.now() / 1000) + DEADLINE_SECS;
+    const tok = A.native ? B : A, tokAmt = A.native ? got : a - sw, bdagAmt = A.native ? a - sw : got;
+    await ensureAllowance(tok, ADDR.ROUTER, tokAmt, "pool");
+    const tx2 = await router.addLiquidityBDAG(tok.address, tokAmt, slipMul(tokAmt), slipMul(bdagAmt), account, deadline2, { value: bdagAmt });
+    showTxMsg("pool", "Step 2 sent:", tx2.hash, "info");
+    await tx2.wait();
+    showMsg("pool", "Liquidity added with one token. Any small leftover from the price moving between the two steps is in your wallet.", "ok");
+    $("#zapAmt").value = "";
+  } catch (e) {
+    if (step === 2) showMsg("pool", `Step 1 went through (you now hold about ${fmt(ethers.formatUnits(got, B.decimals), 6)} ${B.symbol}), but adding liquidity didn't: ${walletErr(e)} Nothing is lost: use Add with both tokens to finish, or keep the tokens.`, "err");
+    else showMsg("pool", walletErr(e), "err");
+  } finally {
+    refreshBalances(); quoteZap();
+  }
+}
+
 // ---------- Liquidity: remove ----------
 let removePair = null, removeLpBal = 0n, removePct = 100;
 function setRemoveBtn(label, enabled) { const b = $("#removeBtn"); b.textContent = label; b.disabled = !enabled; }
@@ -3810,7 +3930,7 @@ async function refreshBalances() {
   show("#liqBBal", () => liqTokB, liqTokB);
 }
 function refreshPool() {
-  if (poolSub === "add") quoteLiqFrom("A"); else refreshRemove();
+  if (poolSub === "add") quoteLiqFrom("A"); else if (poolSub === "zap") quoteZap(); else refreshRemove();
 }
 function refreshAll() { refreshSwapQuote(); refreshBalances(); if (mode === "pool") refreshPool(); }
 
