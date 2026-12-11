@@ -3660,7 +3660,17 @@ async function loadTopTokens() {
         const back = Math.min(head, 20000);
         const [hb, ob] = await Promise.all([p.getBlock(head), p.getBlock(head - back)]);
         const spb = Math.max(0.05, (hb.timestamp - ob.timestamp) / back);
-        const fromBlock = Math.max(0, head - Math.ceil(86400 / spb));
+        // Find the block 24h ago from real timestamps: an average block time reaches back too far once the chain's
+        // block time changes (it halved after the Dec 2026 upgrade, so "24h" had become ~31h).
+        let fromBlock = Math.max(0, head - Math.ceil(86400 / spb));
+        for (let i = 0, pb = head, pt = hb.timestamp; i < 6; i++) {
+          const b = await p.getBlock(fromBlock).catch(() => null); if (!b) break;
+          const target = hb.timestamp - 86400;
+          if (Math.abs(b.timestamp - target) <= 60 || fromBlock === pb) break;
+          const slope = (b.timestamp - pt) / (fromBlock - pb) || spb;
+          pb = fromBlock; pt = b.timestamp;
+          fromBlock = Math.min(head, Math.max(0, Math.round(fromBlock + (target - b.timestamp) / slope)));
+        }
         const logs = await p.getLogs({ address: addrs, topics: [SWAP_TOPIC], fromBlock, toBlock: head });
         for (const l of logs) {
           const pr = pairs[l.address.toLowerCase()];

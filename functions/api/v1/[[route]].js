@@ -215,7 +215,7 @@ async function volume24h(p) {
   const h = Number(big(head));
   const [nowB, backB] = await rpc([{ method: "eth_getBlockByNumber", params: ["0x" + h.toString(16), false] }, { method: "eth_getBlockByNumber", params: ["0x" + Math.max(0, h - 20000).toString(16), false] }]);
   const bt = (Number(nowB.timestamp) - Number(backB.timestamp)) / Math.min(20000, h || 1);
-  const from = Math.max(0, h - Math.ceil(86400 / (bt || 1)));
+  const from = await blockAt(Number(nowB.timestamp) - 86400, h, Number(nowB.timestamp), bt || 1);
   async function logs(a, b) {
     const [r] = await rpc([{ method: "eth_getLogs", params: [{ address: p.pair, topics: [SWAP_TOPIC], fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16) }] }]);
     if (r === null) { if (b - a < 2) throw new Error("logs refused"); const m = Math.floor((a + b) / 2); return [...await logs(a, m), ...await logs(m + 1, b)]; }
