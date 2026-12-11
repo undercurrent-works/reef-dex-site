@@ -3512,7 +3512,9 @@ async function doAddLiquidity() {
 // nothing is left over: s = (sqrt(r * (r * 3988009 + a * 3988000)) - r * 1997) / 1994, r = the pool's reserve of the
 // deposited token, a = the deposit.
 const ZAP_WARN_IMPACT = 0.03, ZAP_MAX_IMPACT = 0.15;
-function bigSqrt(n) { if (n < 2n) return n; let x = BigInt(Math.floor(Math.sqrt(Number(n)))); while (x * x > n) x--; while ((x + 1n) * (x + 1n) <= n) x++; return x; }
+// Integer square root by Newton's method: a handful of steps even for 1e60-sized numbers. (A float first guess
+// stepped by 1 hung the page: for big pools the guess is off by billions.)
+function bigSqrt(n) { if (n < 2n) return n; let x = BigInt(Math.floor(Math.sqrt(Number(n)))) + 1n, y = (x + n / x) >> 1n; while (y < x) { x = y; y = (x + n / x) >> 1n; } return x; }
 function zapSplit(r, a) { return (bigSqrt(r * (r * 3988009n + a * 3988000n)) - r * 1997n) / 1994n; }
 const amountOut = (x, rIn, rOut) => (x * 997n * rOut) / (rIn * 1000n + x * 997n);
 function setZapBtn(label, enabled) { const b = $("#zapBtn"); b.textContent = label; b.disabled = !enabled; }
