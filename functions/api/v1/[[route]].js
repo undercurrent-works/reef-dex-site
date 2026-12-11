@@ -181,7 +181,7 @@ const priceOf = (rB, rT, dec) => (rT > 0n ? Number(rB) / 1e18 / (Number(rT) / 10
 // the window means the price hasn't moved.
 async function tickers(pools) {
   const { h, bt, now } = await chainClock();
-  const from = await blockAt(now - 86400, h, now, bt), from7 = Math.max(0, h - Math.ceil(7 * 86400 / bt));
+  const from = await blockAt(now - 86400, h, now, bt), from7 = await blockAt(now - 7 * 86400, h, now, bt);
   const [ev, created] = await Promise.all([
     getLogs({ address: pools.map((p) => p.pair), topics: [[SYNC_TOPIC, SWAP_TOPIC]] }, from, h).catch(() => null),
     getLogs({ address: FACTORY, topics: [PAIR_CREATED_TOPIC] }, from7, h).catch(() => []),
