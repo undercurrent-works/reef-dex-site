@@ -1014,7 +1014,7 @@ body[data-view="pools"] .ticker,body[data-view="terminal"] .ticker{display:none}
           <div><span>Price impact of the swap</span><b id="zapImpactLbl"></b></div>
           <div><span>Step 2: add to the pool</span><b id="zapAddLbl"></b></div>
         </div>
-        <div class="adhint" id="zapNote">Two transactions: Reef first swaps part of your deposit into the other token, then adds both to the pool. If the price moves in between, a small leftover stays in your wallet.</div>
+        <div class="adhint" id="zapNote">Two transactions: Reef first swaps part of your deposit into the other token, then adds both to the pool. Depositing a token rather than BDAG also needs a one-time approval first. If the price moves in between, a small leftover stays in your wallet.</div>
         <button class="cta" id="zapBtn" disabled onclick="doZap()">Select tokens</button>
       </div>
 
@@ -3576,7 +3576,9 @@ async function doZap() {
     if (A.native) {
       tx = await router.swapExactBDAGForTokens(slipMul(out), [ADDR.WBDAG, B.address], account, deadline, { value: sw });
     } else {
+      $("#zapBtn").innerHTML = `<span class="spin"></span>Approve ${escHtml(A.symbol)} (one time)…`;
       await ensureAllowance(A, ADDR.ROUTER, a, "pool"); // covers both steps
+      $("#zapBtn").innerHTML = '<span class="spin"></span>Step 1 of 2: confirm the swap…';
       tx = await router.swapExactTokensForBDAG(sw, slipMul(out), [A.address, ADDR.WBDAG], account, deadline);
     }
     showTxMsg("pool", "Step 1 sent:", tx.hash, "info");
@@ -3588,7 +3590,11 @@ async function doZap() {
     $("#zapBtn").innerHTML = '<span class="spin"></span>Step 2 of 2: confirm adding liquidity…';
     const deadline2 = Math.floor(Date.now() / 1000) + DEADLINE_SECS;
     const tok = A.native ? B : A, tokAmt = A.native ? got : a - sw, bdagAmt = A.native ? a - sw : got;
-    await ensureAllowance(tok, ADDR.ROUTER, tokAmt, "pool");
+    if (A.native) { // the token just bought may need approving before it can be added
+      $("#zapBtn").innerHTML = `<span class="spin"></span>Approve ${escHtml(tok.symbol)} (one time)…`;
+      await ensureAllowance(tok, ADDR.ROUTER, tokAmt, "pool");
+      $("#zapBtn").innerHTML = '<span class="spin"></span>Step 2 of 2: confirm adding liquidity…';
+    }
     const tx2 = await router.addLiquidityBDAG(tok.address, tokAmt, slipMul(tokAmt), slipMul(bdagAmt), account, deadline2, { value: bdagAmt });
     showTxMsg("pool", "Step 2 sent:", tx2.hash, "info");
     await tx2.wait();
