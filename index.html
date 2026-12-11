@@ -1430,10 +1430,11 @@ const SWAP_IFACE = new ethers.Interface([
   "event Swap(address indexed sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, address indexed to)",
 ]);
 const SWAP_TOPIC = SWAP_IFACE.getEvent("Swap").topicHash;
-// Quiet pools can go hours without a trade, so look back up to ~4M blocks (about a month at ~0.7 s
-// per block) and stop early once there is enough to show. Big chunks first; if an endpoint refuses
-// a range, retry the same range with the next smaller size.
-const CHART_LOOKBACK_BLOCKS = 4_000_000;
+// Quiet pools can go hours without a trade, so look back up to ~12M blocks (a few weeks: blocks have been ~0.17 s
+// since the Dec 2026 upgrade, ~0.3 s before) and stop early once there is enough to show. Big chunks first; if an
+// endpoint refuses a range, retry the same range with the next smaller size. (This is the fallback: the chart
+// normally loads from the Reef data API.)
+const CHART_LOOKBACK_BLOCKS = 12_000_000;
 const CHART_CHUNK_SIZES = [1_000_000, 100_000, 10_000, 2_000];
 const CHART_MAX_REQUESTS = 40;
 const CHART_MIN_POINTS = 40;
