@@ -148,8 +148,25 @@ async function chainClock() {
   const h = Number(big(head));
   const [nowB, backB] = await rpc([{ method: "eth_getBlockByNumber", params: ["0x" + h.toString(16), false] }, { method: "eth_getBlockByNumber", params: ["0x" + Math.max(0, h - 20000).toString(16), false] }]);
   const bt = (Number(nowB.timestamp) - Number(backB.timestamp)) / Math.min(20000, h || 1);
-  return { h, bt: bt || 1 };
+  return { h, bt: bt || 1, now: Number(nowB.timestamp) };
 }
+// The block at (or just after) a time, found from block timestamps rather than an average block time, which goes
+// wrong when the chain's block time changes (it halved after the Dec 2026 network upgrade, so "24h" became ~31h).
+// A few secant steps on real timestamps; each step is one block read.
+async function blockAt(target, h, now, bt) {
+  let pb = h, pt = now, b = Math.max(0, h - Math.ceil((now - target) / bt));
+  for (let i = 0; i < 6; i++) {
+    const [blk] = await rpc([{ method: "eth_getBlockByNumber", params: ["0x" + b.toString(16), false] }]).catch(() => [null]);
+    if (!blk) break;
+    const t = Number(blk.timestamp);
+    if (Math.abs(t - target) <= 60 || b === pb) break;
+    const slope = (t - pt) / (b - pb) || bt; // seconds per block between the last two readings
+    pb = b; pt = t;
+    b = Math.min(h, Math.max(0, Math.round(b + (target - t) / slope)));
+  }
+  return b;
+}
+
 // eth_getLogs, halving the block range whenever a node refuses it as too large.
 async function getLogs(filter, a, b) {
   const [r] = await rpc([{ method: "eth_getLogs", params: [{ ...filter, fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16) }] }]);
@@ -163,8 +180,8 @@ const priceOf = (rB, rT, dec) => (rT > 0n ? Number(rB) / 1e18 / (Number(rT) / 10
 // reserves before = reserves after - amounts in + amounts out. Adds and removes don't move the price. No event in
 // the window means the price hasn't moved.
 async function tickers(pools) {
-  const { h, bt } = await chainClock();
-  const from = Math.max(0, h - Math.ceil(86400 / bt)), from7 = Math.max(0, h - Math.ceil(7 * 86400 / bt));
+  const { h, bt, now } = await chainClock();
+  const from = await blockAt(now - 86400, h, now, bt), from7 = Math.max(0, h - Math.ceil(7 * 86400 / bt));
   const [ev, created] = await Promise.all([
     getLogs({ address: pools.map((p) => p.pair), topics: [[SYNC_TOPIC, SWAP_TOPIC]] }, from, h).catch(() => null),
     getLogs({ address: FACTORY, topics: [PAIR_CREATED_TOPIC] }, from7, h).catch(() => []),
