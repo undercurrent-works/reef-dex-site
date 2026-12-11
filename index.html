@@ -678,6 +678,8 @@ body[data-view="pools"] .ticker,body[data-view="terminal"] .ticker{display:none}
 .tmtw tbody tr[data-t]:hover{background:color-mix(in srgb,var(--polyp) 6%,transparent)}
 .tmmsg{text-align:center!important;color:var(--muted)}
 .tmtok{display:flex;align-items:center;gap:10px;text-align:left}
+.tmwarn{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;color:#ffb4a8;background:rgba(255,99,71,.14);border:1px solid rgba(255,99,71,.35);vertical-align:2px;white-space:nowrap}
+:root[data-theme="light"] .tmwarn{color:#b42318;background:rgba(220,38,38,.08);border-color:rgba(220,38,38,.3)}
 .tmtok img,.tmtok .tmdot{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover}
 .tmtok .tmdot{display:grid;place-items:center;background:var(--raised);border:1px solid var(--line2);font:700 12px "Bricolage Grotesque",sans-serif;color:var(--polyp)}
 .tmtok b{display:block;font-size:14.5px;color:var(--text)}.tmtok small{display:block;font-size:12px;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis}
@@ -2017,7 +2019,7 @@ function renderTokButtons() {
     $("tmRows").innerHTML = list.length ? list.map((p) => {
       const [b, s] = p.txns[WIN], lp = p.lpLockedPct;
       return `<tr data-t="${esc(p.token)}">
-        <td><div class="tmtok">${logo(p)}<div><b>${esc(p.symbol)}</b><small>${esc(p.name || "")}</small></div></div></td>
+        <td><div class="tmtok">${logo(p)}<div><b>${esc(p.symbol)}</b>${p.warning ? `<span class="tmwarn" title="${esc(p.warning.text + (p.warning.at ? " on " + new Date(p.warning.at * 1000).toUTCString().slice(5, 22) + " UTC" : "") + ". Treat any price move here with care.")}">⚠ ${esc(p.warning.kind === "drained" ? "Drained" : "Crashed")}</span>` : ""}<small>${esc(p.name || "")}</small></div></div></td>
         <td class="h-sm">${age(p.created)}</td>
         <td class="tmmono">${compact(p.price)}</td>
         <td class="h-md">${chg(p.change.m5)}</td><td class="h-sm">${chg(p.change.h1)}</td><td class="h-md">${chg(p.change.h4)}</td><td class="h-xs">${chg(p.change.d1)}</td><td class="mob">${chg(p.change[WIN])}</td><td class="mob tmmono">${p.vol[WIN] ? compact(p.vol[WIN]) : "–"}</td>
