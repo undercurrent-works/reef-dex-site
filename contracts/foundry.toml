@@ -28,3 +28,12 @@ depth = 200
 
 [profile.ci.fuzz]
 runs = 10000
+
+# Monthly deep run (.github/workflows/deep-fuzz.yml): 5x the ci invariant runs and 10x the fuzz runs, with a fresh
+# random seed each time, to give rare bugs more chances to show. Run locally with FOUNDRY_PROFILE=deep forge test.
+[profile.deep.invariant]
+runs = 5000
+depth = 200
+
+[profile.deep.fuzz]
+runs = 100000
