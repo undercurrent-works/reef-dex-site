@@ -160,12 +160,15 @@ footer p{margin:0 0 6px}
   <nav class="toc" aria-label="Contents">
     <ol>
       <li><a href="#status">Where things stand</a></li>
+      <li><a href="#scope">What was checked</a></li>
+      <li><a href="#right">What the contracts get right</a></li>
       <li><a href="#review">Security review</a></li>
       <li><a href="#tests">Tests</a></li>
       <li><a href="#control">Admin control</a></li>
       <li><a href="#pulled">If liquidity is pulled</a></li>
-      <li><a href="#not-done">Not done yet</a></li>
+      <li><a href="#not-done">Limits and not done yet</a></li>
       <li><a href="#check">Check it yourself</a></li>
+      <li><a href="#history">Revision history</a></li>
     </ol>
   </nav>
 
@@ -173,6 +176,35 @@ footer p{margin:0 0 6px}
     <section id="status">
       <h1>Security</h1>
       <p><b>Reef has not had an independent audit.</b> What it has had is a published AI-assisted security review, randomised (fuzz) tests you can rerun yourself, source code verified on the explorer for every contract, and a single admin role held by a 2-of-3 hardware-wallet multisig. This page sets out each of those, and what they don't cover.</p>
+    </section>
+
+    <section id="scope">
+      <h2>What was checked</h2>
+      <p>These are the contracts the review and tests cover. On 2 October 2026 each address was checked against the published source: the code on chain is exactly what the files compile to.</p>
+      <div class="scroll"><table class="tbl">
+        <thead><tr><th>Contract</th><th>Address</th><th>Admin power</th><th>Upgradeable</th></tr></thead>
+        <tbody>
+          <tr><td><b>Router</b><br><small>Swaps and liquidity</small></td><td><a href="https://explorer.east.bdag-us.org/address/0xbd6fbA41Ab84292163A599510a12d6Bf8B7CCc76?tab=contract" target="_blank" rel="noopener"><code>0xbd6f&hellip;Cc76</code></a></td><td>None</td><td>No</td></tr>
+          <tr><td><b>Factory</b><br><small>Creates pools; every pool is the same code</small></td><td><a href="https://explorer.east.bdag-us.org/address/0x9603042044b6B1A1637c508F731ba01219142239?tab=contract" target="_blank" rel="noopener"><code>0x9603&hellip;2239</code></a></td><td>feeToSetter only (multisig)</td><td>No</td></tr>
+          <tr><td><b>WBDAG</b><br><small>Wrapped BDAG, 1:1</small></td><td><a href="https://explorer.east.bdag-us.org/address/0x62ba5c4F067989a7f6644488C875bEa69Bfa1FBA?tab=contract" target="_blank" rel="noopener"><code>0x62ba&hellip;1FBA</code></a></td><td>None</td><td>No</td></tr>
+          <tr><td><b>Admin multisig</b><br><small>2-of-3 hardware wallets; holds feeToSetter</small></td><td><a href="https://explorer.east.bdag-us.org/address/0x4E2401bFD24c66166fABF9Cc5cD5B6B2c5c860fc?tab=contract" target="_blank" rel="noopener"><code>0x4E24&hellip;60fc</code></a></td><td>Its own signers</td><td>No</td></tr>
+          <tr><td><b>Treasury</b><br><small>Receives the 0.05% protocol fee</small></td><td><a href="https://explorer.east.bdag-us.org/address/0xECc48Bca8c28Caa8e980E308DFb08B8dEfE86267?tab=contract" target="_blank" rel="noopener"><code>0xECc4&hellip;6267</code></a></td><td>Multisig</td><td>No</td></tr>
+          <tr><td><b>TWAP oracle</b><br><small>24-hour NOCAP/BDAG price</small></td><td><a href="https://explorer.east.bdag-us.org/address/0xa461aAe6Ba4bDb68192D2a53e60640053a35FF7b?tab=contract" target="_blank" rel="noopener"><code>0xa461&hellip;FF7b</code></a></td><td>None</td><td>No</td></tr>
+        </tbody>
+      </table></div>
+      <p>Not covered: the presale, vesting and airdrop contracts beyond their fuzz tests, Reef Lock, tokens other people create, this website, and the BlockDAG chain and its nodes.</p>
+    </section>
+
+    <section id="right">
+      <h2>What the contracts get right</h2>
+      <ul>
+        <li><b>No upgrades.</b> None of the core contracts is a proxy or has an upgrade path. The code you can read today is the code that will run tomorrow.</li>
+        <li><b>No owner on the Router or Factory.</b> Nobody can pause trading, block a wallet, freeze a pool or move your funds.</li>
+        <li><b>One small admin role, behind a multisig.</b> It only chooses where the 0.05% protocol fee goes, and needs two of three hardware wallets to change.</li>
+        <li><b>Known design.</b> Pools follow the Uniswap v2 model, one of the most studied designs in DeFi.</li>
+        <li><b>Nothing held between trades.</b> Tested: the Router never keeps tokens, WBDAG, BDAG or LP tokens, and every WBDAG is backed 1:1.</li>
+        <li><b>Time in seconds, not blocks.</b> Deadlines and lock dates use the chain&rsquo;s clock, so they still mean the same after BlockDAG&rsquo;s block time changed in December 2026.</li>
+      </ul>
     </section>
 
     <section id="review">
@@ -200,7 +232,7 @@ footer p{margin:0 0 6px}
       <h2>If a token&rsquo;s liquidity is pulled</h2>
       <p>Reef is open, like Uniswap: anyone can create a token and a pool, and anyone can add liquidity to a pool. The liquidity in a pool belongs to the wallets that added it, and only they can remove it. Reef can&rsquo;t lock, freeze or reverse it, and nobody else can either. That is the same rule that keeps your own liquidity safe from us.</p>
       <ul>
-        <li><b>Locked liquidity</b> (REEF, NOCAP and COOKED, for example) is held by a lock contract or the presale contract, or burned, so it canis held by a lock contract or the presale contract and can&rsquo;t be pulled until the lock ends.rsquo;t be pulled until the lock ends (burned liquidity can never be pulled).</li>
+        <li><b>Locked liquidity</b> (REEF, NOCAP and COOKED, for example) is held by a lock contract or the presale contract, so it can&rsquo;t be pulled until the lock ends. Burned liquidity can never be pulled.</li>
         <li><b>Unlocked liquidity</b> can be removed by its owner at any time, in a single transaction. If that happens, the token&rsquo;s price on Reef can collapse and there may be little left to sell into.</li>
         <li>A token being listed on Reef, or shown in the Top 5, is not an endorsement. Reef doesn&rsquo;t vet or vouch for tokens.</li>
       </ul>
@@ -208,8 +240,10 @@ footer p{margin:0 0 6px}
     </section>
 
     <section id="not-done">
-      <h2>Not done yet</h2>
+      <h2>Limits and not done yet</h2>
       <ul>
+        <li>The review was AI-assisted, not by an independent firm, and covers the code as of 2 October 2026.</li>
+        <li>Key custody of the multisig signers, and anything off chain (this site, the data feeds), are outside it.</li>
         <li>An independent audit by a security firm. It is planned, to be paid for from Reef's own fees once they allow it.</li>
         <li>Fuzz tests of the admin multisig (it has its own tests), the presale contract, and removing liquidity with a signed permit.</li>
       </ul>
@@ -222,6 +256,16 @@ footer p{margin:0 0 6px}
         <li><a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code and tests on GitHub</a></li>
         <li><a href="https://explorer.east.bdag-us.org/address/0xbd6fbA41Ab84292163A599510a12d6Bf8B7CCc76?tab=contract" target="_blank" rel="noopener">Router source, verified on the explorer</a> (every Reef contract is verified the same way; open its Contract tab)</li>
         <li><a href="/docs/#contracts">Every contract address</a></li>
+      </ul>
+    </section>
+
+    <section id="history">
+      <h2>Revision history</h2>
+      <ul>
+        <li><b>12 Dec 2026:</b> page restructured: what was checked, what the contracts get right, limits.</li>
+        <li><b>4 Nov 2026:</b> stateful fuzz tests of pools and router, and fuzz tests of vesting, airdrop and oracle.</li>
+        <li><b>9 Oct 2026:</b> admin multisig moved from 2-of-2 to 2-of-3.</li>
+        <li><b>2 Oct 2026:</b> security review published; every address matched to its source.</li>
       </ul>
     </section>
   </main>
