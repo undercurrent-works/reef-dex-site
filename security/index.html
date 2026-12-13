@@ -162,6 +162,8 @@ footer p{margin:0 0 6px}
       <li><a href="#status">Where things stand</a></li>
       <li><a href="#scope">What was checked</a></li>
       <li><a href="#right">What the contracts get right</a></li>
+      <li><a href="#funds">Who holds the funds</a></li>
+      <li><a href="#uniswap">Compared with Uniswap V2</a></li>
       <li><a href="#review">Security review</a></li>
       <li><a href="#tests">Tests</a></li>
       <li><a href="#control">Admin control</a></li>
@@ -205,6 +207,27 @@ footer p{margin:0 0 6px}
         <li><b>Nothing held between trades.</b> Tested: the Router never keeps tokens, WBDAG, BDAG or LP tokens, and every WBDAG is backed 1:1.</li>
         <li><b>Time in seconds, not blocks.</b> Deadlines and lock dates use the chain&rsquo;s clock, so they still mean the same after BlockDAG&rsquo;s block time changed in December 2026.</li>
       </ul>
+    </section>
+
+    <section id="funds">
+      <h2>Who holds the funds</h2>
+      <ul>
+        <li><b>Swaps:</b> your tokens go into a pool and what you buy comes straight back, in one transaction. Nothing is held for you between trades.</li>
+        <li><b>Liquidity:</b> like every AMM, including Uniswap, a pool holds its liquidity, because that&rsquo;s what a pool is. Only the wallets holding that pool&rsquo;s LP tokens can withdraw it.</li>
+        <li><b>Reef itself:</b> has no keys to any pool. The Router and Factory have no owner, no pause, no blocklist and no upgrade path, so nobody, including Reef, can move or freeze what&rsquo;s in a pool.</li>
+      </ul>
+    </section>
+
+    <section id="uniswap">
+      <h2>How Reef compares with Uniswap V2</h2>
+      <p>Reef&rsquo;s core follows Uniswap V2: the same constant-product maths, 0.30% fee, protocol-fee option and safety checks. It was rewritten for a newer Solidity version rather than copied byte for byte, so Uniswap&rsquo;s audits don&rsquo;t automatically cover it. To make it quick to check, every difference is listed in one place:</p>
+      <ul>
+        <li><b>Mostly removals:</b> the Router drops Uniswap&rsquo;s six fee-on-transfer and native-permit functions, leaving less code to trust.</li>
+        <li><b>Compiler:</b> Solidity 0.8.24 checks every sum for overflow, replacing Uniswap&rsquo;s SafeMath; the few places Uniswap wants numbers to wrap are marked <code>unchecked</code> so they behave the same.</li>
+        <li><b>Small, listed changes:</b> new names, the first 1,000 wei of LP burned to <code>0x&hellip;dEaD</code> instead of address zero, and two constants computed in code instead of typed out.</li>
+        <li><b>Unchanged:</b> the pool maths, the fee, the <code>K</code> check, the re-entrancy lock and the protocol-fee formula.</li>
+      </ul>
+      <p><a href="https://github.com/undercurrent-works/reef-dex-site/blob/main/contracts/UNISWAP_V2_COMPARISON.md" target="_blank" rel="noopener">Read the full comparison</a>, contract by contract. It&rsquo;s not an audit: it shows a reviewer exactly which lines to check.</p>
     </section>
 
     <section id="review">
@@ -262,6 +285,7 @@ footer p{margin:0 0 6px}
     <section id="history">
       <h2>Revision history</h2>
       <ul>
+        <li><b>13 Dec 2026:</b> added who holds the funds, and a line-by-line comparison with Uniswap V2.</li>
         <li><b>12 Dec 2026:</b> page restructured: what was checked, what the contracts get right, limits.</li>
         <li><b>4 Nov 2026:</b> stateful fuzz tests of pools and router, and fuzz tests of vesting, airdrop and oracle.</li>
         <li><b>9 Oct 2026:</b> admin multisig moved from 2-of-2 to 2-of-3.</li>
