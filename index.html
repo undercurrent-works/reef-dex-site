@@ -738,6 +738,7 @@ body[data-view="pools"] .ticker,body[data-view="terminal"] .ticker{display:none}
   #view-pools .poolsgrid>.col:last-child .poollist{flex:1;min-height:0;max-height:none;padding-bottom:2px;
     -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent)}
 }
+.exactnote{margin-top:8px;font-size:12.5px;color:var(--muted);text-align:center}
 </style>
 </head>
 <body>
@@ -869,8 +870,10 @@ body[data-view="pools"] .ticker,body[data-view="terminal"] .ticker{display:none}
       <div class="tcheck" id="tokCheck" style="display:none" aria-live="polite"></div>
 
       <button class="cta" id="swapBtn" disabled onclick="doSwap()">Select tokens</button>
+      <div class="exactnote">🔒 Reef only asks your wallet to approve the exact amount you're trading. Never unlimited.</div>
       <div class="msg" id="swapMsg"></div>
       <div class="receipt" id="receiptBox" style="display:none" aria-live="polite"></div>
+      <div id="uwApprovals"></div>
 
       <div class="lockbadge" id="fdvBadge" style="display:none"></div>
       <div class="lockbadge" id="lockBadge" style="display:none"></div>
@@ -4245,5 +4248,7 @@ window.loadSales = async function () {
   paint();
 })();
 </script>
+<script src="/approvals.js?v=1"></script>
+<script>UWApprovals.mount(document.getElementById("uwApprovals"), { getReadProvider: function () { return ro; }, getSigner: function () { return signer; }, getAccount: function () { return account; }, app: "Reef" });</script>
 </body>
 </html>
