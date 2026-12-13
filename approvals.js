@@ -3,6 +3,7 @@
  * Read-only until the user presses Revoke; nothing here ever approves anything.
  *
  * window.UWApprovals.mount(el, { ethers, getReadProvider, getSigner, getAccount, app })
+ * getReadProvider and getSigner may return a value or a promise; ethers needs only Contract and formatUnits.
  */
 (function () {
   "use strict";
@@ -81,7 +82,7 @@
       var E = cfg.ethers || window.ethers, account = cfg.getAccount();
       if (!E) { out.innerHTML = '<p class="err">The page is still loading. Try again in a moment.</p>'; return; }
       if (!account) { out.innerHTML = '<p>Connect your wallet first, then check again.</p>'; return; }
-      var ro = cfg.getReadProvider();
+      var ro = await Promise.resolve(cfg.getReadProvider()).catch(function () { return null; });
       if (!ro) { out.innerHTML = '<p class="err">Couldn\'t reach the network. Try again in a moment.</p>'; return; }
       btn.disabled = true; btn.textContent = "Checking\u2026"; out.innerHTML = "<p>Reading your allowances from the chain\u2026</p>";
       try {
@@ -102,7 +103,7 @@
         }).join("") + '</ul><p>Revoking sets the allowance to 0. It costs a little gas and never moves your tokens.</p>';
         out.querySelectorAll("li button").forEach(function (b) {
           b.onclick = async function () {
-            var E = cfg.ethers || window.ethers, r = open[Number(b.parentNode.dataset.i)], signer = cfg.getSigner();
+            var E = cfg.ethers || window.ethers, r = open[Number(b.parentNode.dataset.i)], signer = await Promise.resolve(cfg.getSigner()).catch(function () { return null; });
             if (!signer) { b.textContent = "Connect wallet"; return; }
             b.disabled = true; b.textContent = "Confirm in wallet\u2026";
             try {
