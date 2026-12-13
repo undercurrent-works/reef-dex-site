@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reef roadmap: shipped, now and next</title>
+<meta name="description" content="What Reef and Nodal have shipped on BlockDAG (chain 1404), what's happening now, and what comes next as the chain grows.">
+<link rel="canonical" href="https://reefdex.fyi/roadmap/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://reefdex.fyi/roadmap/">
+<meta property="og:title" content="Reef roadmap">
+<meta property="og:description" content="Shipped, now and next for Reef and Nodal on BlockDAG (chain 1404).">
+<meta property="og:image" content="https://reefdex.fyi/assets/og-image.jpg?v=5">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reef roadmap">
+<meta name="twitter:description" content="Shipped, now and next for Reef and Nodal on BlockDAG.">
+<meta name="twitter:image" content="https://reefdex.fyi/assets/og-image.jpg?v=5">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+/* Titles: Reef sky in dark mode, normal text colour in light mode. Page rules that colour a heading still win. */
+:root{--head:#b9e4f8}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--head:var(--text)}}
+/* theme switch: light by choice */
+:root[data-theme="light"]{--head:var(--text)}
+
+:root[data-theme="light"]{--head:var(--text)}
+h1,h2,h3,h4{color:var(--head)}
+
+:root{
+  --ink:#050f14;--raised:#12262c;--card:#0e1f24;--line:rgba(150,210,225,.12);--line2:rgba(150,210,225,.22);
+  --text:#e7f3f5;--muted:#a6c4ca;--coral-text:#e79bab;--tide:#0a71a1;--polyp:#7fd0f7;--amber:#c5966c;--ember:#e5624a;--good:#3fbf83;
+  --coral:#c23a5e;--coral-soft:rgba(194,58,94,.4);--glow1:rgba(10,113,161,.22);--glow2:rgba(127,208,247,.16);
+  --bg:var(--ink);--link:#7fd0f7;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]) .logo-mark{filter:invert(1) hue-rotate(180deg)}
+  :root:not([data-theme="dark"]){--bg:#e6f4f6;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
+}
+/* theme switch: light by choice */
+:root[data-theme="light"] .logo-mark{filter:invert(1) hue-rotate(180deg)}
+  :root[data-theme="light"]{--bg:#e6f4f6;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
+
+:root[data-theme="dark"]{--bg:var(--ink)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;color:var(--text);font:400 16px/1.65 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background-color:var(--bg);
+  background-image:radial-gradient(46% 30% at 88% 0%, var(--glow1), transparent 60%), radial-gradient(40% 26% at 4% 100%, var(--glow2), transparent 65%);
+  background-repeat:no-repeat;background-attachment:fixed}
+a{color:var(--link)}
+header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top::before{content:"";display:block;height:3px;background:linear-gradient(90deg,transparent,var(--coral) 15%,var(--polyp) 50%,var(--tide) 85%,transparent)}
+.topwrap{max-width:1160px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+.logo-mark{height:30px;width:auto;display:block;filter:drop-shadow(0 0 10px rgba(235,240,255,.22))}
+.brand span{font:700 15px "Bricolage Grotesque",sans-serif;color:var(--muted);border-left:1px solid var(--line2);padding-left:10px}
+.topwrap .spacer{flex:1}
+.openapp{background:var(--tide);color:#fff;text-decoration:none;font:600 14px "Instrument Sans",sans-serif;padding:9px 15px;border-radius:11px;white-space:nowrap}
+.betabar{background:var(--raised);border-bottom:1px solid var(--coral-soft);color:var(--muted);font-size:12px;text-align:center;padding:7px 12px}
+
+.layout{max-width:1160px;margin:0 auto;padding:28px 16px 64px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto}
+nav.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px;border-left:2px solid transparent}
+nav.toc a:hover{color:var(--text);background:var(--raised)}
+nav.toc a.on{color:var(--text);border-left-color:var(--coral);background:var(--raised)}
+nav.toc .grp{font:600 11px "Instrument Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);opacity:.75;margin:14px 10px 4px}
+nav.toc .grp:first-child{margin-top:0}
+
+main{min-width:0;max-width:760px}
+h1{font:800 clamp(32px,5vw,46px)/1.08 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin:0 0 12px}
+.lede{font-size:18px;color:var(--muted);margin:0 0 22px;max-width:640px}
+section{padding-top:30px;margin-top:30px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0;margin-top:0;padding-top:0}
+h2{font:700 26px/1.2 "Bricolage Grotesque",sans-serif;letter-spacing:-.01em;margin:0 0 12px}
+h3{font:600 17px/1.3 "Instrument Sans",sans-serif;margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol.steps{margin:0 0 16px;padding-left:22px}
+li{margin:4px 0}
+code,.mono{font:400 13.5px "JetBrains Mono",ui-monospace,monospace}
+code{background:var(--raised);border:1px solid var(--line);padding:1px 6px;border-radius:6px;word-break:break-all}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font:400 13px/1.6 "JetBrains Mono",ui-monospace,monospace;margin:0 0 16px}
+pre code{background:none;border:0;padding:0;word-break:normal}
+.note,.warn{border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px;border:1px solid var(--line2);background:var(--raised)}
+.warn{border-color:var(--coral-soft)}
+.note b,.warn b{color:var(--text)}
+.warn b:first-child{color:var(--coral-text)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--text);display:block}
+.card:hover{border-color:var(--line2)}
+.card b{display:block;font:700 16px "Bricolage Grotesque",sans-serif;margin-bottom:2px}
+.card span{color:var(--muted);font-size:14px}
+
+.tbl{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+.tbl th,.tbl td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-weight:600;color:var(--muted);font-size:13px}
+.tbl td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto;margin:0 0 16px}
+.scroll .tbl{margin:0}
+
+.addr{display:flex;flex-direction:column;gap:10px;margin:0 0 16px}
+.arow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.arow .lbl{font-weight:600;font-size:14px}
+.arow .lbl small{font-weight:400;color:var(--muted);margin-left:6px}
+.arow .val{grid-column:1;font:400 13px "JetBrains Mono",ui-monospace,monospace;color:var(--muted);word-break:break-all}
+.arow .acts{grid-row:1 / span 2;grid-column:2;display:flex;gap:6px}
+.arow button,.arow a.btn{border:1px solid var(--line2);background:var(--raised);color:var(--text);font:600 12px "Instrument Sans",sans-serif;padding:6px 10px;border-radius:8px;cursor:pointer;text-decoration:none;white-space:nowrap}
+
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:0 0 16px}
+.sw{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.sw i{display:block;height:46px}
+.sw div{padding:7px 10px;font-size:13px}
+.sw code{font-size:12px;border:0;background:none;padding:0}
+.brandbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;align-items:center;justify-content:center;margin:0 0 12px}
+.brandbox img{max-width:260px;width:100%;height:auto}
+
+details{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:0 0 10px;background:var(--card)}
+details summary{cursor:pointer;font-weight:600;padding:12px 0;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";float:right;color:var(--muted)}
+details[open] summary::after{content:"\2013"}
+details p{margin:0 0 12px;color:var(--text)}
+
+footer{max-width:1160px;margin:0 auto;padding:0 16px 48px;color:var(--muted);font-size:13px}
+footer p{margin:0 0 6px}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr;gap:18px;padding-top:16px}
+  nav.toc{position:sticky;top:57px;z-index:5;max-height:none;overflow-x:auto;overflow-y:hidden;margin:0 -16px;padding:8px 16px;background:color-mix(in srgb, var(--bg) 92%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav.toc ol{flex-direction:row;gap:6px;width:max-content}
+  nav.toc .grp{display:none}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap}
+  nav.toc a.on{border-color:var(--coral-soft)}
+  html{scroll-padding-top:116px}
+  .brand span{display:none}
+}
+@media (max-width:420px){
+  .arow{grid-template-columns:1fr}
+  .arow .acts{grid-row:auto;grid-column:1;margin-top:6px}
+}
+
+/* Roadmap */
+.when{display:inline-block;font:500 12.5px/1.6 "JetBrains Mono",monospace;color:var(--muted)}
+.rm{list-style:none;padding:0;margin:14px 0 0}
+.rm li{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:12px 0;border-top:1px solid var(--line,rgba(127,127,127,.2))}
+.rm li:first-child{border-top:0}
+.rm li > div > b{display:block}
+.rm p{margin:3px 0 0}
+.tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font:600 11px/1.6 "Instrument Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:4px;border:1px solid currentColor;opacity:.85}
+.gate{margin:6px 0 0;font-size:14px;color:var(--muted)}
+@media (max-width:620px){.rm li{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="topwrap">
+    <a class="brand" href="/"><img class="logo-mark" src="/assets/reef-dex-wordmark.png?v=2" alt="Reef"><span>Roadmap</span></a>
+    <div class="spacer"></div>
+    <a class="openapp" href="/">Open Reef</a>
+  </div>
+</header>
+<div class="betabar">BETA: not independently audited, on an early-stage chain. Only use what you can afford to lose.</div>
+
+<div class="layout">
+  <nav class="toc" aria-label="Contents">
+    <ol>
+      <li><a href="#status">Where things stand</a></li>
+      <li><a href="#now">Now</a></li>
+      <li><a href="#stablecoin">When a stablecoin arrives</a></li>
+      <li><a href="#measure">Measuring what matters</a></li>
+      <li><a href="#audit">After an audit</a></li>
+      <li><a href="#listing">After a BDAG listing</a></li>
+      <li><a href="#nodal">Nodal</a></li>
+      <li><a href="#shipped">Shipped in 2026</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section id="status">
+      <h1>Roadmap</h1>
+      <p><b>Reef grows with chain 1404, not ahead of it.</b> Each next step waits for something real to happen on the chain: a stablecoin route, an audit, a listing. So this roadmap is ordered by those events, not by dates.</p>
+      <p>It follows the direction the community discussed in December&rsquo;s &ldquo;Built to Last&rdquo; AMA: stablecoins and payments first, real use over price, and open apps anyone can build on. Those are community proposals, not decisions, and Reef will adapt to what the chain actually adopts.</p>
+    </section>
+
+    <section id="now">
+      <h2>Now <span class="tag">December 2026</span></h2>
+      <ul class="rm">
+        <li><span class="when">Ongoing</span><div><b>Keep running through the chain upgrades</b><p>Reef already moved its time windows to the chain clock when block times sped up, and falls back to reading the chain directly if its data feed drops.</p></div></li>
+        <li><span class="when">Until 31 Dec</span><div><b>The Kitchen holiday promo</b><p>REEF rewards for new token launches that get real traction.</p></div></li>
+        <li><span class="when">Ongoing</span><div><b>Safety in the open</b><p>Exact-amount approvals only, a <b>Your approvals</b> check to revoke old ones, and a <a href="/security/#uniswap">line-by-line comparison with Uniswap V2</a> so reviewers know exactly what to check.</p></div></li>
+      </ul>
+    </section>
+
+    <section id="stablecoin">
+      <h2>When a stablecoin arrives on chain 1404</h2>
+      <p class="gate">The AMA proposed a stablecoin route (via Hyperlane) as the chain&rsquo;s first step. When a real, redeemable stablecoin is live on 1404:</p>
+      <ul class="rm">
+        <li><span class="when">Reef</span><div><b>Stablecoin pools and dollar prices</b><p>Stablecoin pairs on Reef, and dollar values next to BDAG amounts once there&rsquo;s a price worth trusting.</p></div></li>
+        <li><span class="when">Reef Pay</span><div><b>Invoices in a stablecoin</b><p>Payments first: get paid on 1404 in a currency that holds its value.</p></div></li>
+        <li><span class="when">Handshake</span><div><b>OTC trades against the stablecoin</b><p>Handshake already settles wallet to wallet; a stablecoin makes it useful for real deals.</p></div></li>
+        <li><span class="when">Nodal</span><div><b>Bring assets in and swap in one place</b><p>Once bridging is live, Nodal becomes the front door: bridge in, then route the swap across 1404.</p></div></li>
+      </ul>
+    </section>
+
+    <section id="measure">
+      <h2>Measuring what matters</h2>
+      <ul class="rm">
+        <li><span class="when">Planned</span><div><b>A public chain scoreboard</b><p>Built on Reef Sonar: daily transactions, active wallets, fees and apps live on 1404, counted the same way for every app (not just ours), with the method open source and no price charts.</p></div></li>
+        <li><span class="when">Ongoing</span><div><b>Reef&rsquo;s own numbers, in public</b><p>Volume, fees and pools are already readable from the chain and Reef&rsquo;s API, ready for any community programme that rewards builders for real use.</p></div></li>
+      </ul>
+    </section>
+
+    <section id="audit">
+      <h2>After an independent audit</h2>
+      <ul class="rm">
+        <li><span class="when">Step 1</span><div><b>Audit the core</b><p>Pair, Factory and Router first, using the Uniswap V2 comparison to keep it focused. Paid for from Reef&rsquo;s own fees or sponsors, never from users.</p></div></li>
+        <li><span class="when">Step 2</span><div><b>Leave beta in stages</b><p>Publish the report and fixes, then lift the beta label step by step.</p></div></li>
+        <li><span class="when">Step 3</span><div><b>Reef Launchpad beyond its beta cap</b><p>The launchpad stays a capped beta until its own contract has been audited.</p></div></li>
+      </ul>
+    </section>
+
+    <section id="listing">
+      <h2>After a BDAG listing</h2>
+      <ul class="rm">
+        <li><span class="when">Planned</span><div><b>Real limit orders and DCA</b><p>For Reef and Nodal, with a keeper that fills orders automatically. Today&rsquo;s Limit tab posts orders as Handshake offers.</p></div></li>
+        <li><span class="when">Planned</span><div><b>Dollar values everywhere</b><p>Across Reef, the Kitchen and the other apps, once the listing gives a trustworthy price.</p></div></li>
+      </ul>
+    </section>
+
+    <section id="nodal">
+      <h2>Nodal</h2>
+      <p>Nodal finds the best route for a swap across chain 1404&rsquo;s DEXs. Today Reef is its main source, so Nodal&rsquo;s routing fee is <b>0%</b> until a second DEX it can route through launches.</p>
+      <ul class="rm">
+        <li><span class="when">Next DEX</span><div><b>Route across a second DEX</b><p>Only DEXs with verified, non-upgradeable pools, so a route can&rsquo;t change under you.</p></div></li>
+        <li><span class="when">Bridging</span><div><b>The front door to 1404</b><p>Bring assets in from other chains and swap in one place.</p></div></li>
+        <li><span class="when">Listing</span><div><b>Limit orders and DCA</b><p>Alongside Reef&rsquo;s.</p></div></li>
+        <li><span class="when">Audit</span><div><b>Audit the Nodal router</b><p>Once Nodal routes real volume across more than one DEX.</p></div></li>
+      </ul>
+    </section>
+
+    <section id="shipped">
+      <h2>Shipped in 2026</h2>
+      <ul class="rm">
+        <li><span class="when">13 Dec</span><div><b>Your approvals and the Uniswap V2 comparison</b><p>Check and revoke allowances on Reef, Nodal and Handshake; every difference from Uniswap V2 listed.</p></div></li>
+        <li><span class="when">11 Dec</span><div><b>Add liquidity with one token</b><p>Reef splits it for you, with no new contract.</p></div></li>
+        <li><span class="when">5 Dec</span><div><b>Reef Terminal and Reef Sonar</b><p>A live token list with charts and trades, 1404 alerts on Telegram, and crash and drain warnings.</p></div></li>
+        <li><span class="when">4 Dec</span><div><b>Reef MCP and token logos</b><p>AI agents can read Reef, Nodal and Handshake; token logos across the apps.</p></div></li>
+        <li><span class="when">29 Nov</span><div><b>ReefGuard</b><p>Bug bounties paid in SHARK.</p></div></li>
+        <li><span class="when">27&ndash;28 Nov</span><div><b>The new Reef app</b><p>Swap, Pools, Launch and Partners in one app, plus a Limit tab.</p></div></li>
+        <li><span class="when">20 Nov</span><div><b>Reef Pay invoices</b><p>Line items, due dates and a paid badge.</p></div></li>
+        <li><span class="when">15&ndash;16 Nov</span><div><b>The Kitchen and Reef Lock</b><p>No-code token launches, and an official liquidity locker.</p></div></li>
+        <li><span class="when">November</span><div><b>Reef Launchpad (capped beta)</b><p>Raises are capped while it&rsquo;s unaudited.</p></div></li>
+        <li><span class="when">4 Nov</span><div><b>Fuzz tests</b><p>Eight safety rules held across 200,000 random trades.</p></div></li>
+        <li><span class="when">October</span><div><b>REEF token, docs and a 2-of-3 multisig</b><p>REEF presale and airdrop; the admin role moved behind three hardware wallets.</p></div></li>
+        <li><span class="when">2 Oct</span><div><b>Security review published</b><p>Every contract matched to its source on chain.</p></div></li>
+        <li><span class="when">1 Oct</span><div><b>Reef live on chain 1404</b><p>Permissionless pools and swaps, with a disclosed 0.30% fee.</p></div></li>
+      </ul>
+      <p class="gate">Plans, not promises: the order can change, and nothing ships before it&rsquo;s tested. Every change is public in the <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">repo</a>.</p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <p>Reef is unaudited beta software. Nothing here is financial, investment, legal or tax advice. The software is provided as-is, without warranty.</p>
+  <p><a href="/">reefdex.fyi</a> · <a href="/docs/">Docs</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p>
+</footer>
+</body>
+</html>
