@@ -736,3 +736,6 @@ main.home{display:block;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
 @media (max-width:620px){.home .hero h1{font-size:36px}.home .sec>h2{font-size:24px}}
 a.wallet{display:inline-flex;align-items:center;background:var(--tide);color:#fff;font:600 14px "Instrument Sans",sans-serif;padding:10px 16px;border-radius:11px;white-space:nowrap;text-decoration:none}
 a.wallet:hover{box-shadow:0 0 20px -6px var(--coral-soft)}
+.home a.go{text-decoration:none;margin-right:16px}
+.home a.kitchen{color:var(--coral-text);font-weight:600;text-decoration:none}
+.home a.kitchen:hover{text-decoration:underline}
