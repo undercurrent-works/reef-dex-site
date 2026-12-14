@@ -153,8 +153,12 @@ main{max-width:1080px;margin:0 auto;padding:28px 16px 20px;display:grid;grid-tem
 /* Use cases + phone banner (6 Nov 2026) */
 .uses{max-width:1080px;margin:8px auto 28px;padding:0 16px}
 .uses h2{font:700 20px "Bricolage Grotesque",sans-serif;margin:0 0 12px}
-.footnote a,.footlinks a{color:var(--coral-text);text-decoration:underline;text-underline-offset:2px}
-.footnote a:hover,.footlinks a:hover{filter:brightness(1.15)}
+.footnote a{color:var(--coral-text);text-decoration:underline;text-underline-offset:2px}
+.footnote a:hover{filter:brightness(1.15)}
+/* Footer link row (Dec 2026): quiet grey, coral only on hover */
+.footlinks{color:var(--muted);opacity:.85}
+.footlinks a{color:var(--muted);text-decoration:none}
+.footlinks a:hover{color:var(--coral-text);text-decoration:underline;text-underline-offset:2px}
 .footnote{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;line-height:1.7;color:var(--muted);text-align:center}
 .launchban{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:0 0 14px;padding:20px 22px;border-radius:18px;border:1px solid var(--coral-soft);background:linear-gradient(120deg,rgba(194,58,94,.16),rgba(10,113,161,.14) 55%,var(--card))}
 .launchban::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--coral),var(--polyp))}
@@ -511,6 +515,8 @@ a.cta[aria-disabled="true"]{background:var(--raised);color:var(--coral-text);poi
 .safety .faqsec{margin-top:6px}
 .appfoot{max-width:1080px;margin:0 auto;padding:6px 16px 40px;color:var(--muted)}
 .appfoot .footlinks{font-size:13px;margin:0}
+/* In the app the link row only shows on the Safety view; the front page keeps the full list. */
+body[data-view]:not([data-view="safety"]) .appfoot{display:none}
 .bottomnav{display:none}
 /* Glass (4 Dec 2026, both modes): outer boxes are see-through with a blur so the reef shows; anything you type into or
    read numbers from (inputs, token and pool rows, swap details, the stats strip) stays solid. */
@@ -599,7 +605,6 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:
   .bottomnav svg circle{fill:currentColor;stroke:none}
   .bottomnav a.on{color:var(--polyp)}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
-  body:not([data-view="safety"]) .appfoot{display:none}
   .swapwrap{padding:16px 12px 20px}
 }
 @media (max-width:760px){
