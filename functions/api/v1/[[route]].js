@@ -136,7 +136,7 @@ async function readPairs() {
       lpLockedOrBurnedPct: p.supply > 0n ? Number((p.locked * 10000n) / p.supply) / 100 : 0, lpHeldBy: p.heldBy,
       lpHolders: p.lpHolders, // each known lock or burn address holding this pool's LP, with its share
       page: ALIASES.reef === token ? "https://reefdex.fyi/pairs/reef/" : ALIASES.nocap === token ? "https://reefdex.fyi/pairs/nocap/" : ALIASES.cooked === token ? "https://reefdex.fyi/pairs/cooked/" : null,
-      swap: `https://reefdex.fyi/?from=bdag&to=${token}`,
+      swap: `https://reefdex.fyi/app/?from=bdag&to=${token}`,
       _bdagIs0: bdagIs0,
     };
   });
