@@ -35,7 +35,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/reef.css?v=2">
+<link rel="stylesheet" href="/reef.css?v=3">
 </head>
 <body>
 
@@ -686,6 +686,14 @@ const ADDR = {
   ROUTER:  "0xbd6fbA41Ab84292163A599510a12d6Bf8B7CCc76",
 };
 const NATIVE = { symbol: "BDAG", name: "BlockDAG", decimals: 18, address: null, native: true };
+// Last-known-good cache (Dec 2026): each phone keeps the last figures it loaded, shows them at once marked
+// "updating", and swaps in fresh ones when they arrive. Display only; quotes and transactions always read live.
+const lkg = {
+  get(k) { try { const v = JSON.parse(localStorage.getItem("reefLkg:" + k) || "null"); return v && Date.now() - v.at < 7 * 86400000 ? v : null; } catch (e) { return null; } },
+  set(k, d) { try { localStorage.setItem("reefLkg:" + k, JSON.stringify({ at: Date.now(), d })); } catch (e) {} },
+  ago(at) { const m = Math.round((Date.now() - at) / 60000); return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : Math.round(m / 1440) + "d ago"; },
+};
+const skelRows = (n, cls) => Array.from({ length: n }, () => `<li class="skelrow${cls ? " " + cls : ""}" aria-hidden="true"><span class="skel" style="width:38%"></span><span class="skel" style="width:24%"></span></li>`).join("");
 const DEADLINE_SECS = 1200;
 // REEF airdrop window and thresholds, as published on /reef/ (Wed 7 Oct 09:00 to Fri 6 Nov 09:00, UTC+7).
 // These hints only describe the published rules; the final list is computed from on-chain events after the snapshot.
@@ -1322,6 +1330,7 @@ function renderTokButtons() {
   }
   let ROWS = [], LOGOS = {}, VIEW = "trending", WIN = "d1", SORT = null, DIR = -1, timer = 0, logosAsked = false, loaded = false;
   try { const s = JSON.parse(localStorage.getItem("reefTerminal") || "{}"); if (s.win) WIN = s.win; if (s.view) VIEW = s.view; } catch (e) {}
+  let cachedAt = 0;
   const keep = () => { try { localStorage.setItem("reefTerminal", JSON.stringify({ win: WIN, view: VIEW })); } catch (e) {} };
   const logo = (p) => LOGOS[p.token] ? `<img src="${LOGO_API}/logo/1404/${p.token}?v=${encodeURIComponent(LOGOS[p.token])}" alt="" loading="lazy">` : `<span class="tmdot">${esc((p.symbol || "?").slice(0, 2))}</span>`;
   const val = (p, k) => k === "win" ? (p.change[WIN] ?? -Infinity) : k === "sym" ? (p.symbol || "").toLowerCase() : k === "age" ? -(p.created || 0) : k === "price" ? p.price : k === "vol" ? p.vol[WIN] : k === "txns" ? p.txns[WIN][0] + p.txns[WIN][1]
@@ -1356,15 +1365,31 @@ function renderTokButtons() {
   async function load() {
     try {
       const j = await (await fetch(DATA + "/api/terminal", { signal: AbortSignal.timeout(10000) })).json();
-      ROWS = j.pools || []; loaded = true;
+      ROWS = j.pools || []; loaded = true; cachedAt = 0;
+      $("tmRows").classList.remove("stale");
+      lkg.set("terminal", { pools: ROWS, updated: j.updated, block: j.block });
       if (j.updated) {
         const d = new Date(j.updated * 1000), hm = (o) => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", ...o });
         $("tmUpd").textContent = `Updated ${hm({ timeZone: "UTC" })} UTC${j.block ? " · block " + Number(j.block).toLocaleString("en-US") : ""}`;
         $("tmUpd").title = `${hm({})} your time. Every swap on Reef is indexed from the chain about once a minute.`;
       } else $("tmUpd").textContent = "";
       render();
-    } catch (e) { if (!loaded) $("tmRows").innerHTML = '<tr><td colspan="12" class="tmmsg err">Couldn\'t load the terminal just now. It tries again every minute.</td></tr>'; }
+    } catch (e) {
+      if (cachedAt) $("tmUpd").textContent = `Showing figures from ${lkg.ago(cachedAt)} · retrying every minute`;
+      else if (!loaded) $("tmRows").innerHTML = '<tr><td colspan="12" class="tmmsg err">Couldn\'t load the terminal just now. It tries again every minute.</td></tr>';
+    }
   }
+  // First paint: the last figures this phone loaded (marked as updating), or placeholder rows.
+  (function firstPaint() {
+    const c = lkg.get("terminal");
+    if (c && Array.isArray(c.d.pools) && c.d.pools.length) {
+      ROWS = c.d.pools; loaded = true; cachedAt = c.at;
+      render(); $("tmRows").classList.add("stale");
+      $("tmUpd").textContent = `Figures from ${lkg.ago(c.at)} · updating…`;
+    } else {
+      $("tmRows").innerHTML = Array.from({ length: 6 }, () => `<tr aria-hidden="true"><td colspan="12"><span class="skel" style="width:${40 + Math.round(Math.random() * 45)}%"></span></td></tr>`).join("");
+    }
+  })();
   window.termActive = (on) => {
     clearInterval(timer); timer = 0;
     if (!on) return;
@@ -3005,12 +3030,36 @@ function filterPools() {
   if (poolRows.length && !shown) { const d = el("div", "empty nomatch"); d.textContent = "No pools match that search."; list.appendChild(d); }
   $("#poolCount").textContent = poolRows.length ? (q ? `${shown} of ${poolRows.length}` : `${poolRows.length}`) : "";
 }
+// Draws the pool list from rows (fresh from the chain, or the last-known-good copy). Returns true if anything was drawn.
+function renderPoolRows(rows) {
+  const list = $("#poolList");
+  if (!rows || !rows.some(Boolean)) return false;
+  const isPinned = (r) => r && [r.t0a, r.t1a].some((a) => a.toLowerCase() === AIRDROP_CFG.token.toLowerCase());
+  poolRows = [];
+  list.innerHTML = "";
+  for (const row of rows) {
+      if (!row) continue;
+      const { addr, t0, t1, r0, r1, t0a, t1a } = row;
+      const li = el("li");
+      li.innerHTML = `<div class="pair">${t0.symbol} / ${t1.symbol}${isPinned(row) ? ' <span class="pin">Reef\'s own token</span>' : ""}</div><div class="res">${fmt(ethers.formatUnits(r0, t0.decimals), 2)} ${t0.symbol} · ${fmt(ethers.formatUnits(r1, t1.decimals), 2)} ${t1.symbol}</div>`;
+      li.title = `Pool ${addr}`;
+      li.onclick = () => selectPoolPair(t0, t1);
+      list.appendChild(li);
+      const hay = [t0.symbol, t0.name, t1.symbol, t1.name, t0a, t1a, addr, t0.native || t1.native ? "bdag wbdag" : ""].join(" ").toLowerCase();
+      poolRows.push({ li, hay });
+    }
+    filterPools();
+  return true;
+}
 async function loadPoolList() {
   // Only the latest call renders: an RPC switch can start a second load while the first is still running.
   const gen = loadPoolList.gen = (loadPoolList.gen || 0) + 1;
   const list = $("#poolList");
-  list.innerHTML = '<div class="empty">Loading pools…</div>';
-  poolRows = [];
+  const cached = gen === 1 && !poolRows.length ? lkg.get("pools") : null;
+  if (cached && renderPoolRows(cached.d.map((r) => r && { ...r, r0: BigInt(r.r0), r1: BigInt(r.r1) }))) {
+    list.classList.add("stale");
+    $("#poolCount").textContent = "";
+  } else if (!poolRows.length) { list.innerHTML = skelRows(5); poolRows = []; }
   $("#poolCount").textContent = "";
   try {
     const addrs = await tryRpcFallback(async (p) => {
@@ -3036,25 +3085,16 @@ async function loadPoolList() {
     rows.sort((a, b) => (isPinned(b) ? 1 : 0) - (isPinned(a) ? 1 : 0));
     if (gen !== loadPoolList.gen) return;
     loadPoolList.tries = 0;
-    poolRows = [];
-    list.innerHTML = "";
-    for (const row of rows) {
-      if (!row) continue;
-      const { addr, t0, t1, r0, r1, t0a, t1a } = row;
-      const li = el("li");
-      li.innerHTML = `<div class="pair">${t0.symbol} / ${t1.symbol}${isPinned(row) ? ' <span class="pin">Reef\'s own token</span>' : ""}</div><div class="res">${fmt(ethers.formatUnits(r0, t0.decimals), 2)} ${t0.symbol} · ${fmt(ethers.formatUnits(r1, t1.decimals), 2)} ${t1.symbol}</div>`;
-      li.title = `Pool ${addr}`;
-      li.onclick = () => selectPoolPair(t0, t1);
-      list.appendChild(li);
-      const hay = [t0.symbol, t0.name, t1.symbol, t1.name, t0a, t1a, addr, t0.native || t1.native ? "bdag wbdag" : ""].join(" ").toLowerCase();
-      poolRows.push({ li, hay });
-    }
-    filterPools();
+    lkg.set("pools", rows.map((r) => r && { ...r, r0: r.r0.toString(), r1: r.r1.toString() }));
+    renderPoolRows(rows);
+    list.classList.remove("stale");
   } catch (e) {
     if (gen !== loadPoolList.gen) return;
     // Public chain-1404 nodes are often slow on a cold start: try again a few times before giving up.
     loadPoolList.tries = (loadPoolList.tries || 0) + 1;
-    if (loadPoolList.tries <= 3) { list.innerHTML = '<div class="empty">Loading pools&hellip; (retrying)</div>'; setTimeout(loadPoolList, 4000 * loadPoolList.tries); }
+    const showingOld = list.classList.contains("stale");
+    if (loadPoolList.tries <= 3) { if (!showingOld) list.innerHTML = skelRows(5); setTimeout(loadPoolList, 4000 * loadPoolList.tries); }
+    else if (showingOld) $("#poolCount").textContent = "· last loaded figures, couldn't refresh";
     else list.innerHTML = '<div class="empty">Could not load pools right now. <button type="button" class="linklike" onclick="loadPoolList.tries=0;loadPoolList()">Try again</button></div>';
   }
   loadTopTokens();
@@ -3068,8 +3108,12 @@ async function loadTopTokens() {
   if (topLoading) return;
   topLoading = true;
   const list = $("#topList"), basis = $("#topBasis");
-  list.innerHTML = '<div class="empty">Loading…</div>';
-  basis.textContent = "";
+  const tc = !list.querySelector("li[data-token]") ? lkg.get("top5") : null;
+  if (tc && tc.d.html) {
+    list.innerHTML = tc.d.html; basis.textContent = tc.d.basis; $("#topNote").textContent = tc.d.note;
+    list.querySelectorAll("li[data-token]").forEach((li, i) => { const t = tc.d.tokens[i]; if (t) li.onclick = (e) => { if (e.target.closest("a")) return; openTopSwap(t); }; });
+    list.classList.add("stale");
+  } else if (!list.querySelector("li[data-token]")) { list.innerHTML = skelRows(5); basis.textContent = ""; }
   try {
     const rows = await tryRpcFallback(async (p) => {
       const pairs = await bdagPairs(p);
@@ -3150,18 +3194,22 @@ async function loadTopTokens() {
       rep.addEventListener("click", (e) => e.stopPropagation());
       li.querySelector(".safety").appendChild(rep);
       li.title = `${t.name} · ${x.token}`;
-      li.onclick = () => { // opens the swap form: BDAG -> this token (28 Nov 2026)
-        if (window.setTrade) window.setTrade("swap", false);
-        if (mode !== "swap") setMode("swap");
-        tokFrom = { ...NATIVE }; tokTo = t;
-        renderTokButtons(); refreshSwapQuote(); refreshBalances();
-        document.getElementById("swapCard").scrollIntoView({ behavior: "smooth", block: "start" });
-      };
+      li.onclick = () => openTopSwap(t); // opens the swap form: BDAG -> this token (28 Nov 2026)
       list.appendChild(li);
     });
+    list.classList.remove("stale");
+    lkg.set("top5", { html: list.innerHTML, basis: basis.textContent, note: $("#topNote").textContent, tokens: infos });
   } catch (e) {
-    list.innerHTML = '<div class="empty">Could not load the ranking right now.</div>';
+    if (list.classList.contains("stale")) basis.textContent += " · last loaded, couldn't refresh";
+    else if (!list.querySelector("li[data-token]")) list.innerHTML = '<div class="empty">Could not load the ranking right now.</div>';
   } finally { topLoading = false; }
+}
+function openTopSwap(t) {
+  if (window.setTrade) window.setTrade("swap", false);
+  if (mode !== "swap") setMode("swap");
+  tokFrom = { ...NATIVE }; tokTo = t;
+  renderTokButtons(); refreshSwapQuote(); refreshBalances();
+  document.getElementById("swapCard").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 // Safety labels for a Top 5 row: share of the pool's LP held by known locks or burned, and whether the
 // token's source is verified on the explorer. Facts only; nothing here hides or blocks a token.
@@ -3300,7 +3348,14 @@ function init() {
   setInterval(refreshAirdropClaim, 60000); // switches on by itself at opening time if the page is left open
 }
 // Reef at a glance: totals from /api/v1/pairs (pool reserves on-chain, valued in BDAG, no price feed).
+function paintTvl(v, stale) {
+  document.getElementById("tvlTotal").innerHTML = "≈ " + fmtCompact(v.total) + "<small>BDAG</small>";
+  document.getElementById("tvlPools").textContent = Number(v.pools).toLocaleString("en-US");
+  document.getElementById("tvlSafe").innerHTML = (v.total > 0 ? Math.round(v.safe / v.total * 100) : 0) + "%<small>≈ " + fmtCompact(v.safe) + " BDAG</small>";
+  const bar = document.getElementById("tvlBar"); bar.hidden = false; bar.classList.toggle("stale", !!stale);
+}
 async function loadTvl() {
+  const c = lkg.get("tvl"); if (c && document.getElementById("tvlBar").hidden) paintTvl(c.d, true);
   try {
     const r = await fetch("/api/v1/pairs", { signal: AbortSignal.timeout(10000) });
     const d = r.ok ? await r.json() : null;
@@ -3311,10 +3366,8 @@ async function loadTvl() {
       total += liq;
       safe += liq * Math.min(100, Math.max(0, Number(p.lpLockedOrBurnedPct) || 0)) / 100;
     }
-    document.getElementById("tvlTotal").innerHTML = "≈ " + fmtCompact(total) + "<small>BDAG</small>";
-    document.getElementById("tvlPools").textContent = d.pairs.length.toLocaleString("en-US");
-    document.getElementById("tvlSafe").innerHTML = (total > 0 ? Math.round(safe / total * 100) : 0) + "%<small>≈ " + fmtCompact(safe) + " BDAG</small>";
-    document.getElementById("tvlBar").hidden = false;
+    const v = { total, safe, pools: d.pairs.length };
+    paintTvl(v, false); lkg.set("tvl", v);
   } catch (e) {}
 }
 // Token logos: one small list of which tokens have one, then images straight from logos.reefdex.fyi.

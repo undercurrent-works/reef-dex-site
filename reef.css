@@ -739,3 +739,9 @@ a.wallet:hover{box-shadow:0 0 20px -6px var(--coral-soft)}
 .home a.go{text-decoration:none;margin-right:16px}
 .home a.kitchen{color:var(--coral-text);font-weight:600;text-decoration:none}
 .home a.kitchen:hover{text-decoration:underline}
+/* Loading placeholders and last-known-good figures (Dec 2026) */
+.skel{display:inline-block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--raised) 25%,color-mix(in srgb,var(--muted) 22%,var(--raised)) 50%,var(--raised) 75%);background-size:200% 100%;animation:skel 1.4s ease-in-out infinite}
+@keyframes skel{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+.skelrow{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;list-style:none;pointer-events:none}
+.stale{opacity:.72;transition:opacity .3s}
