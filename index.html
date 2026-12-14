@@ -43,7 +43,7 @@
     if (q.has("from") || q.has("to") || q.has("amount") || q.has("add") || APP.test(h)) location.replace("/app/" + location.search + location.hash);
   })();
 </script>
-<link rel="stylesheet" href="/reef.css?v=1">
+<link rel="stylesheet" href="/reef.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -98,7 +98,7 @@
     <div class="g3">
       <a class="card" href="/app/#swap"><span class="tag">Swap</span><h3>Trade any token</h3><p>Swap BDAG and every chain 1404 token, with the price impact shown before you sign. Or set a limit price and let someone fill it.</p><span class="go">Swap &rarr;</span></a>
       <a class="card" href="/app/#pools"><span class="tag">Pools</span><h3>Earn from every trade</h3><p>Add liquidity, even with just one token, and earn 0.25% of every swap through your pool.</p><span class="go">Pools &rarr;</span></a>
-      <a class="card" href="/app/#launch"><span class="tag">Launch</span><h3>Launch a token</h3><p>Make a token with the Kitchen, raise on Reef Launchpad (capped beta), and lock the liquidity with Reef Lock.</p><span class="go">Launchpad &rarr;</span></a>
+      <div class="card"><span class="tag">Launch</span><h3>Launch a token</h3><p>Make a token with <a class="kitchen" href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>, raise on Reef Launchpad (capped beta), and lock the liquidity with Reef Lock.</p><a class="go" href="/app/#launch">Launchpad &rarr;</a> <a class="go kitchen" href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen &nearr;</a></div>
     </div>
   </section>
 
