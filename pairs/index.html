@@ -207,7 +207,7 @@ td:first-child,th:first-child{text-align:left}
         <div class="st"><div class="k">Liquidity</div><div>${num(p.liquidityBDAG)}</div></div>
         <div class="st"><div class="k">FDV</div><div>${num(p.fdvBDAG)}</div></div>
         <div class="st"><div class="k">LP locked</div><div class="${lock >= 50 ? "lock-ok" : "lock-low"}">${lock >= 99.99 ? "100" : lock.toFixed(lock >= 10 ? 0 : 1)}%</div></div>
-        <div class="links"><a href="/?from=bdag&to=${p.token}">Trade</a><a href="/token/?a=${p.token}">Safety report</a><a href="/lock/?token=${p.pair}">LP locks</a>${p.page ? `<a href="${p.page.replace("https://reefdex.fyi", "")}">Pool page</a>` : ""}<a href="${EXP}/address/${p.pair}" target="_blank" rel="noopener">Pool on explorer</a></div>
+        <div class="links"><a href="/app/?from=bdag&to=${p.token}">Trade</a><a href="/token/?a=${p.token}">Safety report</a><a href="/lock/?token=${p.pair}">LP locks</a>${p.page ? `<a href="${p.page.replace("https://reefdex.fyi", "")}">Pool page</a>` : ""}<a href="${EXP}/address/${p.pair}" target="_blank" rel="noopener">Pool on explorer</a></div>
       </div>`;
     }).join("");
   }
