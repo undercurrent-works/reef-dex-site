@@ -106,6 +106,15 @@ details.how{margin:8px 0 12px;font-size:14px;color:var(--muted)}
 details.how summary{cursor:pointer;color:var(--text);font-weight:600}
 details.how ul{margin:8px 0 0;padding-left:18px;line-height:1.55}
 @media (max-width:560px){table .hm{display:none}}
+.tprof{margin:0 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--raised)}
+.tprof[hidden]{display:none}
+.tp-desc{margin:0 0 8px;white-space:pre-line}
+.tp-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.tp-links a{border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:13px;text-decoration:none;color:var(--text)}
+.tp-who{margin:0;font-size:12.5px;color:var(--muted)}
+.tp-badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:700;margin-right:6px}
+.tp-badge.cto{color:var(--polyp, #3ecfb0);border:1px solid currentColor}
+.tp-badge.pend{color:#e0a64a;border:1px solid currentColor}
 </style>
 </head>
 <body>
@@ -118,6 +127,7 @@ details.how ul{margin:8px 0 0;padding-left:18px;line-height:1.55}
 <div class="crumb"><a href="/">Reef</a> · <a href="/app/#terminal">Terminal</a> · <a href="/pairs/">Pairs</a> · Token</div>
 <h1 id="title">Token safety report</h1>
 <p class="lede" id="lede">Paste a token address (or <code>reef</code>, <code>nocap</code>, <code>cooked</code>) to see the facts traders check before buying: verified code, admin powers, transfer tax, LP lock, who holds the supply, and FDV against liquidity.</p>
+<div class="tprof" id="prof" hidden></div>
 <form class="find" id="find"><input id="q" placeholder="0x… token address" autocomplete="off" spellcheck="false"><button class="cta" style="margin:0">Check</button></form>
 <div id="out"></div>
 <p class="note">Every check is a fact read from the chain or the explorer, not a judgement of the people behind a token. A clean report can't rule out every risk, and a warning isn't proof of bad intent. Check the contract yourself before trading. <a href="/security/">How Reef thinks about risk</a></p>
@@ -183,6 +193,24 @@ const getJson = (u) => getOnce(u, 10000).catch(() => getOnce(u, 15000));
 // ---- the checks ----
 function check(state, title, text) { return { state, title, text }; }
 
+// Token profile (Dec 2026): description and links set by the creator, or by holders after a community takeover,
+// from logos.reefdex.fyi. Shown above the checks and clearly labelled: it's what the token says about itself.
+async function showProfile(token) {
+  const box = $("prof"); box.hidden = true; box.innerHTML = "";
+  let j; try { j = await getJson(`https://logos.reefdex.fyi/profile/1404/${token.toLowerCase()}`); } catch (e) { return; }
+  const p = j && j.profile, t = j && j.takeover;
+  if (!p && !t) return;
+  const day = (s) => new Date(s * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const who = t && t.state === "active" ? `<span class="tp-badge cto">Community takeover · ${esc(day(t.activeFrom))}</span> Community-run profile, not verified.`
+    : t ? `<span class="tp-badge pend">Takeover pending</span> A holder has claimed this profile; it changes hands on ${esc(day(t.activeFrom))} unless the creator cancels.`
+    : "From the token's creator. Not checked by Reef.";
+  const links = p ? [p.website && `<a href="${esc(p.website)}" target="_blank" rel="noopener nofollow ugc">${esc(new URL(p.website).hostname)}</a>`,
+    p.x && `<a href="https://x.com/${esc(p.x)}" target="_blank" rel="noopener nofollow ugc">X @${esc(p.x)}</a>`,
+    p.telegram && `<a href="https://t.me/${esc(p.telegram)}" target="_blank" rel="noopener nofollow ugc">Telegram @${esc(p.telegram)}</a>`].filter(Boolean).join("") : "";
+  box.innerHTML = (p && p.description ? `<p class="tp-desc">${esc(p.description)}</p>` : "") + (links ? `<div class="tp-links">${links}</div>` : "") +
+    `<p class="tp-who">${who} <a href="https://cookedmeme.fyi/profile/?a=${esc(token)}" target="_blank" rel="noopener">Profile &amp; takeovers</a></p>`;
+  box.hidden = false;
+}
 async function run(id) {
   const out = $("out");
   out.innerHTML = '<p class="muted">Reading the chain and the explorer…</p>';
@@ -204,6 +232,7 @@ async function run(id) {
   document.title = `${sym} safety report · Reef`;
   $("title").innerHTML = `${esc(sym)} <small>${esc(pool.name || "")}</small>`;
   $("lede").textContent = `What the chain says about ${sym} right now. Each line links to where you can check it yourself.`;
+  showProfile(token);
 
   const [sc, info, holders] = await Promise.all([
     getJson(`${EXP_API}/smart-contracts/${token}`).catch(() => undefined),
