@@ -760,3 +760,20 @@ a.rpcbtn{text-decoration:none}
 .home .netline.bad .rpcdot{background:var(--bad,#e5624a)}
 .home .netline a{color:var(--coral-text);font-weight:600;text-decoration:none}
 .home .netline a:hover{text-decoration:underline}
+/* RPC status dialog (Dec 2026): wide like Nodal and Handshake, one scroll for the whole list, no sideways bar */
+dialog.rpcdlg{max-width:680px;width:min(680px,calc(100vw - 32px));max-height:86vh;border:1px solid var(--line2);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+dialog.rpcdlg .dbody{max-height:calc(86vh - 70px);overflow-y:auto;overflow-x:hidden}
+dialog.rpcdlg .rpclist{max-height:none;overflow:visible}
+dialog.rpcdlg .rpcrow{padding:11px 14px}
+dialog.rpcdlg .rpcname{font-size:14px}
+dialog.rpcdlg .rpcname small{font-size:12px}
+dialog.rpcdlg .rpcnote{font-size:13px;line-height:1.6}
+dialog.rpcdlg .rpcname small{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:560px){
+  dialog.rpcdlg .rpcrow{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:4px;align-items:center}
+  dialog.rpcdlg .rpcdot{grid-row:1;grid-column:1}
+  dialog.rpcdlg .rpcname{grid-row:1;grid-column:2}
+  dialog.rpcdlg .rpcpick{grid-row:1 / span 2;grid-column:3}
+  dialog.rpcdlg .rpcstat{grid-row:2;grid-column:2;white-space:normal}
+  dialog.rpcdlg .dbody{padding:14px}
+}
