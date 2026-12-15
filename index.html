@@ -43,7 +43,7 @@
     if (q.has("from") || q.has("to") || q.has("amount") || q.has("add") || APP.test(h)) location.replace("/app/" + location.search + location.hash);
   })();
 </script>
-<link rel="stylesheet" href="/reef.css?v=4">
+<link rel="stylesheet" href="/reef.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -79,6 +79,7 @@
       <a href="/app/#launch">Launchpad</a>
     </nav>
     <div class="spacer"></div>
+    <a class="rpcbtn" id="rpcBadge" href="/app/?rpcs=1" title="BlockDAG network status: tap to see every public RPC"><span class="rpcdot"></span><span id="rpcTxt">RPC</span></a>
     <button class="themebtn" id="themeBtn" type="button" aria-label="Switch theme"></button>
     <a class="wallet" href="/app/" style="text-decoration:none">Open Reef</a>
   </div>
@@ -89,6 +90,7 @@
     <h1>Swap, earn and launch <em>on chain 1404.</em></h1>
     <p class="lede">Reef is where chain 1404's tokens trade. Swap any token, add liquidity and earn a share of every trade, or launch a token of your own.</p>
     <div class="ctas"><a class="btn main" href="/app/">Open Reef</a><a class="btn alt" href="/docs/">How it works</a></div>
+    <p class="netline" id="netLine"><span class="rpcdot"></span><span id="netTxt">Checking the BlockDAG network…</span> <a href="/app/?rpcs=1">See RPC status</a></p>
   </section>
 
   <section class="sec">
@@ -182,6 +184,39 @@
     var w = s.reef.week.this;
     set("gSwaps", nf.format(w.swaps)); set("gWallets", nf.format(w.traders)); set("gVol", big(w.volumeBDAG)); set("gPools", nf.format(s.reef.total.pools));
   }).catch(function () {});
+})();
+</script>
+<script>
+/* Network status (Dec 2026): the public RPC list Reef uses (checked by Nodal), plus the latest block from the first
+   endpoint that answers. Shown in the header and under the hero; tap through to the app's full RPC panel. */
+(function () {
+  var badge = document.getElementById("rpcBadge"), txt = document.getElementById("rpcTxt"), line = document.getElementById("netLine"), ntxt = document.getElementById("netTxt");
+  var FALLBACK = ["https://rpc.community.bdag-us.org", "https://rpc.capedag.com", "https://rpc.bdagexplorer.com"];
+  function block(url) {
+    var c = new AbortController(); setTimeout(function () { c.abort(); }, 5000);
+    return fetch(url, { method: "POST", headers: { "content-type": "application/json" }, signal: c.signal,
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }) })
+      .then(function (r) { return r.json(); }).then(function (j) { var n = parseInt(j.result, 16); if (!(n > 0)) throw 0; return n; });
+  }
+  function show(ok, usable, total, n) {
+    badge.classList.toggle("ok", ok); badge.classList.toggle("bad", !ok); line.classList.toggle("ok", ok); line.classList.toggle("bad", !ok);
+    var count = total ? usable + " of " + total + " public RPCs answering" : "";
+    txt.textContent = ok ? (total ? usable + "/" + total + " RPCs" : "RPC live") : "RPC slow";
+    ntxt.textContent = ok ? "BlockDAG is live" + (n ? " · block " + n.toLocaleString("en-US") : "") + (count ? " · " + count : "")
+      : "BlockDAG RPCs aren't answering right now. Reef may be slow to load." + (count ? " (" + count + ")" : "");
+  }
+  var c = new AbortController(); setTimeout(function () { c.abort(); }, 5000);
+  fetch("https://www.nodaldex.fyi/api/rpcs", { headers: { accept: "application/json" }, signal: c.signal })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { var list = (j && j.rpcs) || []; var use = list.filter(function (r) { return r && r.usable; }).map(function (r) { return r.url; }); return { use: use, total: list.length }; })
+    .catch(function () { return { use: FALLBACK, total: 0 }; })
+    .then(function (f) {
+      var urls = f.use.length ? f.use : FALLBACK, i = 0;
+      (function next() {
+        if (i >= urls.length) return show(false, f.use.length, f.total, 0);
+        block(urls[i++]).then(function (n) { show(true, f.use.length, f.total, n); }, next);
+      })();
+    });
 })();
 </script>
 </body>
