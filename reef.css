@@ -750,3 +750,13 @@ a.wallet:hover{box-shadow:0 0 20px -6px var(--coral-soft)}
 @media (prefers-reduced-motion:reduce){.skel{animation:none}}
 .skelrow{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;list-style:none;pointer-events:none}
 .stale{opacity:.72;transition:opacity .3s}
+/* Front page network status (Dec 2026) */
+a.rpcbtn{text-decoration:none}
+.rpcbtn.bad .rpcdot{background:var(--bad,#e5624a)}
+.home .netline{display:block;margin:16px 0 0;font-size:14px;line-height:1.6;color:var(--muted)}
+.home .netline .rpcdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:8px;vertical-align:1px}
+.home .netline a{margin-left:6px;white-space:nowrap}
+.home .netline.ok .rpcdot{background:var(--good);box-shadow:0 0 8px var(--good)}
+.home .netline.bad .rpcdot{background:var(--bad,#e5624a)}
+.home .netline a{color:var(--coral-text);font-weight:600;text-decoration:none}
+.home .netline a:hover{text-decoration:underline}
