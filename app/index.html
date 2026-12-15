@@ -3228,7 +3228,19 @@ async function topSafety(x) {
       return sup > 0n ? Number((real * 10000n) / sup) / 100 : 0;
     });
   } catch (e) {}
-  if (SHOW_CODE_LABEL) try {
+  // Kitchen tokens (Dec 2026): ask the Kitchen contracts directly, so a new Kitchen token is labelled straight
+  // away instead of reading "Unverified" while the explorer catches up.
+  try {
+    const word = x.token.toLowerCase().slice(2).padStart(64, "0");
+    v.kitchen = await tryRpcFallback(async (p) => {
+      for (const k of KITCHEN_FACTORIES) {
+        const r = await p.call({ to: k.addr, data: "0x5819ad16" + word }).catch(() => "0x");
+        if (r && r !== "0x" && BigInt(r) === 1n) return k.name;
+      }
+      return null;
+    });
+  } catch (e) {}
+  if (SHOW_CODE_LABEL && !v.kitchen) try {
     const r = await fetch(`${EXPLORER_API}/smart-contracts/${x.token}`, { signal: AbortSignal.timeout(6000) });
     if (r.ok) v.verified = !!(await r.json()).is_verified;
     else if (r.status === 404) v.verified = false;
@@ -3243,6 +3255,7 @@ function renderSafety(box, v) {
     else if (v.lockPct > 0) add("warn", `LP ${fmt(v.lockPct, 0)}% locked`, "Most of this pool's LP isn't in a known lock: the holders can remove that liquidity");
     else add("warn", "LP not locked", "None of this pool's LP is in a known lock or burned: the holders can remove the liquidity at any time");
   }
+  if (v.kitchen) { add("ok", "Kitchen token", `Made by ${v.kitchen}: the standard Kitchen token, with verified code, no owner, no tax and no mint`); return; }
   if (!SHOW_CODE_LABEL) return;
   if (v.verified === true) add("ok", "Verified code", "The token's source code is verified on the explorer");
   else if (v.verified === false) add("warn", "Unverified code", "The token's source code isn't verified on the explorer, so what it can do can't be checked");
