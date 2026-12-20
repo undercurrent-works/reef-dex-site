@@ -7,6 +7,13 @@
       "what": "Admin multisig: approvals from a removed owner still count (already known as M-1, fixed in V2)",
       "shark": 500000,
       "tx": "0x1d05b0d5ac31cf544e819d62fda92fb883e4ac0ccd90e53b68941b9701a7feb2"
+    },
+    {
+      "date": "2026-12-20",
+      "finding": "Low",
+      "what": "Reef, Nodal, Handshake and the Kitchen sites could be framed by other sites (clickjacking); fixed with frame headers",
+      "shark": 1000000,
+      "tx": "0x590b8d0bb6506dd13fb65b841d33494f9ec80a74cbaf598b445ccf6687ad5514"
     }
   ]
 }
