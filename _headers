@@ -1,0 +1,12 @@
+# Clickjacking protection (ReefGuard report, 20 Dec 2026): other sites cannot put these pages in a frame.
+/*
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Frame-Options: SAMEORIGIN
+
+# The embed widgets are made to sit inside other sites, so they can still be framed.
+/embed
+  ! Content-Security-Policy
+  ! X-Frame-Options
+/embed/*
+  ! Content-Security-Policy
+  ! X-Frame-Options
