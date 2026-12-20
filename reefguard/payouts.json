@@ -14,6 +14,20 @@
       "what": "Reef, Nodal, Handshake and the Kitchen sites could be framed by other sites (clickjacking); fixed with frame headers",
       "shark": 1000000,
       "tx": "0x590b8d0bb6506dd13fb65b841d33494f9ec80a74cbaf598b445ccf6687ad5514"
+    },
+    {
+      "date": "2026-12-20",
+      "finding": "Low",
+      "what": "Reef, Nodal, Handshake and the Kitchen: no HSTS, and ethers.js loaded from a CDN; fixed with HSTS and self-hosted libraries (paid in one transfer with the 404 report)",
+      "shark": 1000000,
+      "tx": "0xe79a210e96b0419744d2e81085c59f5339f1338b837336fed89bc38497a87657"
+    },
+    {
+      "date": "2026-12-20",
+      "finding": "Thank-you",
+      "what": "Nodal and the Kitchen showed the homepage for unknown addresses instead of a 404; real 404 pages added (paid in one transfer with the HSTS report)",
+      "shark": 500000,
+      "tx": "0xe79a210e96b0419744d2e81085c59f5339f1338b837336fed89bc38497a87657"
     }
   ]
 }
