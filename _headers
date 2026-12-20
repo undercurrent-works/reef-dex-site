@@ -1,5 +1,7 @@
+# HTTPS only (20 Dec 2026): browsers remember to use https for this site for a year, so a first visit can't be sent over plain http.
 # Clickjacking protection (ReefGuard report, 20 Dec 2026): other sites cannot put these pages in a frame.
 /*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   Content-Security-Policy: frame-ancestors 'self'
   X-Frame-Options: SAMEORIGIN
 
