@@ -371,7 +371,7 @@ const DATA = "https://data.reefdex.fyi";
 let LWC = null, CH = null, SER = null, VOL = null, MKT = null;
 function loadLwc() {
   if (LWC) return LWC;
-  LWC = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"; s.onload = () => ok(window.LightweightCharts); s.onerror = no; document.head.appendChild(s); });
+  LWC = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "/assets/vendor/lightweight-charts-4.2.3.standalone.production.js"; s.onload = () => ok(window.LightweightCharts); s.onerror = no; document.head.appendChild(s); });
   return LWC;
 }
 const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || getComputedStyle(document.body).getPropertyValue(n).trim();
