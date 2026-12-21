@@ -77,6 +77,13 @@
       "what": "Token safety check: checks that couldn't run were shown as passes and some admin powers were missed; now matched by full signature, with role and upgrade checks",
       "shark": 5000000,
       "tx": "0x372dbf22ee70f41856db7e13260c86f8ad67b47e564f14bc0d2121c1ede63d96"
+    },
+    {
+      "date": "2026-12-21",
+      "finding": "Moderate",
+      "what": "Reef Pay: any transfer of the same amount marked a link Paid; now shown as 'payment found', and Paid only for a payment checked against the link",
+      "shark": 5000000,
+      "tx": "0xc1d4fddc2ab702a477d4b3706932ea29287dbcbead56a02194a2f102881e55a6"
     }
   ]
 }
