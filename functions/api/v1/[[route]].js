@@ -3,6 +3,9 @@
 //   GET /api/v1/pairs/<address>     one pool (by token or pool address, or "reef" / "nocap" / "cooked"), plus 24h volume and swaps
 //   GET /api/v1/tickers             every BDAG pool's price now and 24 hours ago (from its own Sync/Swap events), the % change,
 //                                   24h volume and swaps, and whether the pool is new (created in the last 7 days)
+//   GET /api/v1/reef/supply         REEF's supply: total, burned, held back (vesting, unclaimed, team wallets) and circulating
+//   GET /api/v1/reef/circulating    just the circulating supply, as a plain number (for listing sites)
+//   GET /api/v1/reef/total          just the supply after burns, as a plain number
 // Every number is read from BlockDAG chain 1404 through public RPCs. Answers are cached at the edge and refreshed in the
 // background (tickers every 5 minutes, pairs every 2), so visitors never wait on the chain and the free plan's 10 ms CPU
 // limit is only touched by an occasional background refresh.
@@ -25,7 +28,7 @@ const LOCK_SEL = { lockedSummary: "0xa07aa30d", locksForToken: "0x75b99371", get
 const SWAP_TOPIC = "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822";
 const SYNC_TOPIC = "0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1";
 const PAIR_CREATED_TOPIC = "0x0d3648bd0f6ba80134a33ba9275ac585d9d315f0ad8355cddefde31afa28d0e9";
-const FRESH_SECONDS = { tickers: 300, pairs: 120 }; // how long an answer is served before a background refresh
+const FRESH_SECONDS = { tickers: 300, pairs: 120, supply: 300 }; // how long an answer is served before a background refresh
 const KEEP_SECONDS = 1800; // how long a stale answer may still be served while the chain is slow or a refresh fails
 
 const SEL = { allPairsLength: "0x574f2ba3", allPairs: "0x1e3dd18b", token0: "0x0dfe1681", token1: "0xd21220a7", getReserves: "0x0902f1ac", totalSupply: "0x18160ddd", balanceOf: "0x70a08231", symbol: "0x95d89b41", name: "0x06fdde03", decimals: "0x313ce567" };
@@ -249,6 +252,34 @@ async function volume24h(p) {
   return { volume24hBDAG: units(vol, 18), swaps24h: ev.length, block: h };
 }
 
+// REEF that isn't circulating. Burned: the dead and zero addresses. Held back: still in a vesting contract, not yet
+// claimed (airdrop claim and presale contracts), or in a team allocation wallet. Everything else counts as
+// circulating, including the REEF in its pool. Addresses as listed on https://reefdex.fyi/reef/#contracts.
+const REEF = "0xb7a1e198767bf0fd4c1c3805b9757369e1c3f416";
+const REEF_BURNED = { "0x000000000000000000000000000000000000dead": "dead address", "0x0000000000000000000000000000000000000000": "zero address" };
+const REEF_HELD = {
+  "0x5468821749b936ffa6c3af840841058b026e288f": "Dev vesting", "0x8750ac546e0b6234b292f3830958f780e3e304bd": "Treasury vesting",
+  "0xa3892120bc98e3afb95730d9dc37572e1d1a3455": "Liquidity vesting", "0xf821afc03d2accdad3ebfb9b16e8847eea4ebc46": "Marketing vesting",
+  "0x5a316575b4096fe04d6c5bfb8ebe55fef6a00eff": "Tester thank-you vesting", "0xa08eb30f91f999282dd737a2f0c9fdf469b5cabb": "Airdrop claim (unclaimed)",
+  "0x030d2466f634022fb93fbdf475ea81faff2525a0": "Presale contract (unclaimed)", "0xa07c0993e37e50e6dd4cfd0f190a4c976b273418": "Liquidity wallet",
+  "0xdfa06ae38addc9aa11df033be457cd6d00153942": "Presale holder", "0xc87ac8fddb6ef32a2fee40500fbb24e4ea54acc6": "Airdrop holder",
+  "0xafb7f412de83978188fac2248e3a5f9a71dcf386": "Marketing wallet",
+};
+async function reefSupply() {
+  const addrs = [...Object.keys(REEF_BURNED), ...Object.keys(REEF_HELD)];
+  const res = await rpc([call(REEF, SEL.totalSupply), ...addrs.map((a) => call(REEF, SEL.balanceOf + a.slice(2).padStart(64, "0")))]);
+  if (res.some((x) => !x || x === "0x")) throw new Error("supply read incomplete"); // never publish a partial number
+  const total = big(res[0]), bal = res.slice(1).map((x) => big(x));
+  const burned = bal.slice(0, 2).reduce((a, b) => a + b, 0n), held = bal.slice(2).reduce((a, b) => a + b, 0n);
+  return {
+    token: REEF, symbol: "REEF", decimals: 18,
+    totalSupply: units(total, 18), burned: units(burned, 18), supplyAfterBurns: units(total - burned, 18),
+    heldBack: units(held, 18), circulatingSupply: units(total - burned - held, 18),
+    heldBackBy: Object.values(REEF_HELD).map((label, i) => ({ address: Object.keys(REEF_HELD)[i], label, amount: units(bal[i + 2], 18) })),
+    method: "Circulating = total supply − burned (dead and zero addresses) − REEF still in vesting contracts, unclaimed in the airdrop and presale contracts, or in team allocation wallets. REEF in the pool counts as circulating.",
+  };
+}
+
 const json = (body, status = 200, maxAge = 60) => new Response(JSON.stringify(body), { status, headers: {
   "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "cache-control": `public, max-age=${maxAge}` } });
 const clean = ({ _bdagIs0, ...rest }) => rest;
@@ -258,6 +289,12 @@ async function build(parts) {
   if (parts[0] === "tickers" && parts.length === 1) {
     const pools = await readPairs();
     return { kind: "tickers", body: { chainId: 1404, quote: "BDAG", updated: new Date().toISOString(), tickers: await tickers(pools) } };
+  }
+  if (parts[0] === "reef" && parts.length === 2 && ["supply", "circulating", "total"].includes(parts[1])) {
+    const sup = await reefSupply();
+    const body = parts[1] === "supply" ? { chainId: 1404, updated: new Date().toISOString(), ...sup }
+      : Number(parts[1] === "circulating" ? sup.circulatingSupply : sup.supplyAfterBurns);
+    return { kind: "supply", body };
   }
   if (parts[0] !== "pairs" || parts.length > 2) return null;
   const pools = await readPairs();
@@ -304,7 +341,7 @@ export async function onRequestGet(ctx) {
   } catch (e) {
     return json({ error: "couldn't read the chain just now; try again shortly" }, 503, 0); // not stored
   }
-  if (!built) return json({ error: "not found", endpoints: ["/api/v1/pairs", "/api/v1/pairs/{token|pool address, or reef|nocap|cooked}", "/api/v1/tickers"], docs: "https://reefdex.fyi/developers/" }, 404, 3600);
+  if (!built) return json({ error: "not found", endpoints: ["/api/v1/pairs", "/api/v1/pairs/{token|pool address, or reef|nocap|cooked}", "/api/v1/tickers", "/api/v1/reef/supply", "/api/v1/reef/circulating", "/api/v1/reef/total"], docs: "https://reefdex.fyi/developers/" }, 404, 3600);
   const text = await store(cache, key, now, built).catch(() => JSON.stringify(built.body));
   return new Response(text, { status: built.status || 200, headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*",
     "cache-control": `public, max-age=${FRESH_SECONDS[built.kind] || 120}` } });

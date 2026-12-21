@@ -43,7 +43,7 @@
     if (q.has("from") || q.has("to") || q.has("amount") || q.has("add") || APP.test(h)) location.replace("/app/" + location.search + location.hash);
   })();
 </script>
-<link rel="stylesheet" href="/reef.css?v=6">
+<link rel="stylesheet" href="/reef.css?v=7">
 </head>
 <body>
 <header class="top">
@@ -91,6 +91,19 @@
     <p class="lede">Reef is where chain 1404's tokens trade. Swap any token, add liquidity and earn a share of every trade, or launch a token of your own.</p>
     <div class="ctas"><a class="btn main" href="/app/">Open Reef</a><a class="btn alt" href="/docs/">How it works</a></div>
     <p class="netline" id="netLine"><span class="rpcdot"></span><span id="netTxt">Checking the BlockDAG network…</span> <a href="/app/?rpcs=1">See RPC status</a></p>
+  </section>
+
+  <section class="sec reefstats" aria-label="REEF token">
+    <div class="rshead"><h2>REEF</h2><span id="rPrice">&ndash;</span><a href="/reef/">About REEF &rarr;</a></div>
+    <div class="g3s">
+      <div class="card stat"><span>Market cap</span><b id="rMcap">&ndash;</b><small id="rMcapCh"></small></div>
+      <div class="card stat"><span>FDV</span><b id="rFdv">&ndash;</b><small id="rFdvCh"></small></div>
+      <div class="card stat"><span>Volume 24h</span><b id="rVol">&ndash;</b><small id="rSwaps"></small></div>
+      <div class="card stat"><span>Circulating supply</span><b id="rCirc">&ndash;</b><small id="rCircPct"></small></div>
+      <div class="card stat"><span>Total supply</span><b id="rTotal">&ndash;</b><small>Fixed at launch. No mint.</small></div>
+      <div class="card stat"><span>Supply after burns</span><b id="rAfter">&ndash;</b><small id="rBurned"></small></div>
+    </div>
+    <p class="rsnote">Priced in BDAG from the REEF/BDAG pool on Reef. FDV uses the supply after burns. Circulating leaves out burned REEF and REEF still in vesting, unclaimed or in team wallets (<a href="/api/v1/reef/supply">see the breakdown</a>).</p>
   </section>
 
   <section class="sec">
@@ -180,6 +193,33 @@
   var nf = new Intl.NumberFormat("en-GB"), nf1 = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
   var big = function (x) { return x >= 1e6 ? nf1.format(x / 1e6) + "M" : x >= 1e4 ? nf1.format(x / 1e3) + "k" : nf.format(Math.round(x)); };
   var set = function (id, v) { document.getElementById(id).textContent = v; };
+  // REEF at a glance: price, 24h change and volume from Reef's API, supply from /api/v1/reef/supply. Shows dashes,
+  // not zeros, if either can't be read.
+  var cmp = function (x) { return cmp2(x).replace(/\.00(?=[KMB]?$)/, ""); };
+  var cmp2 = function (x) { var a = Math.abs(x); return a >= 1e9 ? (x / 1e9).toFixed(2) + "B" : a >= 1e6 ? (x / 1e6).toFixed(2) + "M" : a >= 1e3 ? (x / 1e3).toFixed(2) + "K" : x === 0 ? "0" : x.toFixed(2); };
+  var chg = function (id, pct) {
+    var el = document.getElementById(id); if (pct === null || pct === undefined || !isFinite(pct)) { el.textContent = ""; return; }
+    el.className = pct > 0 ? "up" : pct < 0 ? "down" : ""; el.textContent = (pct > 0 ? "\u25B2 " : pct < 0 ? "\u25BC " : "") + Math.abs(pct).toFixed(2) + "% 24h";
+  };
+  var getJ = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
+  Promise.all([getJ("/api/v1/pairs/reef"), getJ("/api/v1/reef/supply").catch(function () { return null; })]).then(function (x) {
+    var p = x[0], s = x[1], price = Number(p.priceBDAG);
+    if (!(price > 0)) return;
+    document.getElementById("rPrice").textContent = (price >= 1 ? price.toFixed(2) : price.toPrecision(4)) + " BDAG";
+    set("rVol", cmp(Number(p.volume24hBDAG || 0)) + " BDAG");
+    document.getElementById("rSwaps").textContent = p.swaps24h != null ? nf.format(p.swaps24h) + " swap" + (p.swaps24h === 1 ? "" : "s") : "";
+    var after = s ? Number(s.supplyAfterBurns) : Number(p.totalSupply);
+    var full = Number((s && s.totalSupply) || p.totalSupply);
+    if (full > 0) set("rTotal", cmp(full) + " REEF");
+    if (s) { set("rAfter", cmp(after) + " REEF"); document.getElementById("rBurned").textContent = cmp(Number(s.burned)) + " burned (" + (Number(s.burned) / full * 100).toFixed(1) + "%)"; }
+    set("rFdv", cmp(after * price) + " BDAG"); chg("rFdvCh", p.change24hPct);
+    if (s) {
+      var circ = Number(s.circulatingSupply);
+      set("rMcap", cmp(circ * price) + " BDAG"); chg("rMcapCh", p.change24hPct);
+      set("rCirc", cmp(circ) + " REEF");
+      document.getElementById("rCircPct").textContent = (circ / after * 100).toFixed(1) + "% of supply after burns";
+    }
+  }).catch(function () {});
   fetch("https://data.reefdex.fyi/api/scoreboard?days=7").then(function (r) { return r.json(); }).then(function (s) {
     var w = s.reef.week.this;
     set("gSwaps", nf.format(w.swaps)); set("gWallets", nf.format(w.traders)); set("gVol", big(w.volumeBDAG)); set("gPools", nf.format(s.reef.total.pools));
