@@ -146,10 +146,42 @@ const KITCHENS = [
 ];
 const BURN = new Set(["0x0000000000000000000000000000000000000000", "0x000000000000000000000000000000000000dead"]);
 // Same fee settings the swap screen reads to spot transfer-tax tokens.
-const TAX_GETTERS = ["taxFee", "_taxFee", "buyTax", "sellTax", "_buyTax", "_sellTax", "buyFee", "sellFee", "transferTax", "transferFee", "totalFees", "buyTotalFees", "sellTotalFees", "_liquidityFee", "liquidityFee", "marketingFee", "taxRate", "feePercent"];
-// ERC-20 functions any holder can call on their own tokens: not admin powers.
-const STANDARD = new Set(["approve", "transfer", "transferFrom", "increaseAllowance", "decreaseAllowance", "permit", "burn", "burnFrom", "delegate", "delegateBySig"]);
-const RISKY = /^(mint|_?mint|pause|unpause|blacklist|addToBlacklist|setBlacklist|block|setBot|setBots|setFee|setFees|setTax|setTaxes|updateFees|setMaxTx|setMaxWallet|setMaxTransaction|enableTrading|setTrading|excludeFrom|setExcluded|setRouter|setPair|upgradeTo|upgradeToAndCall|setImplementation|rescue|withdraw|setOwner|transferOwnership)/i;
+const TAX_GETTERS = ["taxFee", "_taxFee", "buyTax", "sellTax", "_buyTax", "_sellTax", "buyFee", "sellFee", "transferTax", "transferFee", "totalFees", "buyTotalFees", "sellTotalFees", "_liquidityFee", "liquidityFee", "marketingFee", "taxRate", "feePercent",
+  "buyFeeBps", "sellFeeBps", "feeBps", "taxBps", "buyTaxBps", "sellTaxBps", "transferFeeBps", "transferTaxBps"];
+// Standard ERC-20 functions any holder can call on their own tokens, matched by full signature. A function that
+// reuses a standard name with other inputs (say burn(address,uint256), which could burn anyone's tokens) counts as
+// an admin power instead of being waved through by its name.
+const STD_SIGS = new Set(["approve(address,uint256)", "transfer(address,uint256)", "transferFrom(address,address,uint256)",
+  "increaseAllowance(address,uint256)", "decreaseAllowance(address,uint256)", "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+  "burn(uint256)", "burnFrom(address,uint256)", "delegate(address)", "delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)"]);
+const STD_NAMES = new Set([...STD_SIGS].map((s) => s.slice(0, s.indexOf("("))));
+// Names that usually let someone change the rules. Broad on purpose: any setter, role, upgrade or freeze-type function.
+const RISKY = /^_?(mint|pause|unpause|freeze|unfreeze|blacklist|blocklist|block|unblock|ban|bot|set|update|change|enable|disable|add|remove|exclude|include|grant|revoke|upgrade|diamondCut|rescue|withdraw|clawback|seize|confiscate|wipe|destroy|recover|sweep|transfer|airdrop|openTrading|lock|unlock|burn)/i;
+// Signs of control that a renounced owner() doesn't remove: access roles, a pending owner, upgrade or diamond controls.
+const ADMIN_CONTROL = /^(grantRole|revokeRole|getRoleAdmin|DEFAULT_ADMIN_ROLE|pendingOwner|acceptOwnership|upgradeTo|upgradeToAndCall|proxiableUUID|changeAdmin|setImplementation|diamondCut)$/;
+const fnSig = (x) => `${x.name}(${(x.inputs || []).map((i) => i.type).join(",")})`;
+// EIP-1967 implementation and beacon slots: a value in either means the token is an upgradeable proxy.
+const PROXY_SLOTS = ["0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"];
+// abi: verified ABI; owner / pendingOwner: addresses read from the chain or null; proxy: true, false, or null (couldn't read).
+// Returns [state, text] lines. Wording says only what was checked: a clean result is "none found", not "none exist".
+function adminLines(abi, owner, pendingOwner, proxy, burnSet) {
+  const lines = [];
+  const fns = (abi || []).filter((x) => x.type === "function");
+  if (proxy === true) lines.push(["warn", "Upgradeable contract: whoever controls the upgrade can change its code"]);
+  else if (proxy === null) lines.push(["na", "Upgradeable or not: couldn't check"]);
+  if (!fns.length) { lines.push(["na", "Admin powers: the verified code lists no functions, so they couldn't be checked"]); return lines; }
+  const extra = fns.filter((x) => x.stateMutability !== "view" && x.stateMutability !== "pure" && !STD_SIGS.has(fnSig(x)));
+  const risky = [...new Set(extra.filter((x) => (STD_NAMES.has(x.name) || RISKY.test(x.name)) && !/^renounce/i.test(x.name)).map((x) => x.name))];
+  const control = [...new Set(fns.filter((x) => ADMIN_CONTROL.test(x.name)).map((x) => x.name))];
+  const isBurn = (a) => !!a && burnSet.has(a.toLowerCase());
+  const renounced = isBurn(owner) && !(pendingOwner && !isBurn(pendingOwner));
+  const list = (a, n) => a.slice(0, n).join(", ") + (a.length > n ? "…" : "");
+  if (!risky.length) lines.push(["ok", extra.length ? "No mint, pause, blocklist, fee or other admin functions found" : "Plain token: only standard ERC-20 functions found"]);
+  else if (renounced && !control.length) lines.push(["ok", `Owner renounced: owner-only functions (${list(risky, 3)}) can't be used. Functions anyone can call aren't covered by this check`]);
+  else if (control.length) lines.push(["warn", `Admin roles or upgrade controls (${list(control, 3)}): someone may still change the rules${renounced ? ", even with owner renounced" : ""}`]);
+  else lines.push(["warn", `${owner ? "Owner can call" : "Admin functions, check who can call them"}: ${list(risky, 4)}`]);
+  return lines;
+}
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -178,10 +210,16 @@ async function rpc(method, params) {
   throw last || new Error("no RPC reachable");
 }
 // Function selectors (first 4 bytes of keccak256 of the signature), precomputed so no RPC has to hash.
-const SEL = {"owner()": "0x8da5cb5b", "unlockTime()": "0x251c1aa3", "taxFee()": "0xa071dcf4", "_taxFee()": "0x3b124fe7", "buyTax()": "0x4f7041a5", "sellTax()": "0xcc1776d3", "_buyTax()": "0x42a11095", "_sellTax()": "0xca9ec199", "buyFee()": "0x47062402", "sellFee()": "0x2b14ca56", "transferTax()": "0x8124f7ac", "transferFee()": "0xacb2ad6f", "totalFees()": "0x13114a9d", "buyTotalFees()": "0xd85ba063", "sellTotalFees()": "0x6a486a8e", "_liquidityFee()": "0x6bc87c3a", "liquidityFee()": "0x98118cb4", "marketingFee()": "0x6b67c4df", "taxRate()": "0x771a3a1d", "feePercent()": "0x7fd6f15c"};
+const SEL = {"owner()": "0x8da5cb5b", "unlockTime()": "0x251c1aa3", "taxFee()": "0xa071dcf4", "_taxFee()": "0x3b124fe7", "buyTax()": "0x4f7041a5", "sellTax()": "0xcc1776d3", "_buyTax()": "0x42a11095", "_sellTax()": "0xca9ec199", "buyFee()": "0x47062402", "sellFee()": "0x2b14ca56", "transferTax()": "0x8124f7ac", "transferFee()": "0xacb2ad6f", "totalFees()": "0x13114a9d", "buyTotalFees()": "0xd85ba063", "sellTotalFees()": "0x6a486a8e", "_liquidityFee()": "0x6bc87c3a", "liquidityFee()": "0x98118cb4", "marketingFee()": "0x6b67c4df", "taxRate()": "0x771a3a1d", "feePercent()": "0x7fd6f15c",
+  "buyFeeBps()": "0x77d2300e", "sellFeeBps()": "0x23cbe1f3", "feeBps()": "0x24a9d853", "taxBps()": "0x3eacd2f8", "buyTaxBps()": "0xc473413a",
+  "sellTaxBps()": "0xcffd129c", "totalSupply()": "0x18160ddd", "transferFeeBps()": "0x5de78d7a", "transferTaxBps()": "0xc4e48398", "pendingOwner()": "0xe30c3978"};
 async function sel(sig) { if (!SEL[sig]) throw new Error("unknown selector " + sig); return SEL[sig]; }
 async function callUint(to, sig) {
   try { const r = await rpc("eth_call", [{ to, data: await sel(sig) }, "latest"]); return r && r.length === 66 ? BigInt(r) : null; } catch (e) { return null; }
+}
+// Like callUint, but tells "no such function" (null value) apart from "no node answered" (fail).
+async function callUintR(to, sig) {
+  try { const r = await rpc("eth_call", [{ to, data: await sel(sig) }, "latest"]); return { v: r && r.length === 66 ? BigInt(r) : null }; } catch (e) { return { fail: true }; }
 }
 async function callAddr(to, sig) {
   const v = await callUint(to, sig); return v === null ? null : "0x" + v.toString(16).padStart(40, "0");
@@ -249,32 +287,49 @@ async function run(id) {
 
   // 1. Verified source
   const verified = sc === undefined ? null : !!(sc && sc.is_verified);
-  if (kitchen && !verified) checks.push(check("ok", "Made by The Kitchen: verified code", `This token was made by <a href="${EXP}/address/${kitchen.addr}?tab=contract" target="_blank" rel="noopener">${kitchen.name}</a>, whose verified source includes the exact token code every Kitchen token uses: a plain fixed-supply ERC-20. <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>`));
+  if (kitchen) checks.push(check("ok", "Made by The Kitchen: verified code", `This token was made by <a href="${EXP}/address/${kitchen.addr}?tab=contract" target="_blank" rel="noopener">${kitchen.name}</a>, whose verified source includes the exact token code every Kitchen token uses: a plain fixed-supply ERC-20. <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>`));
   else checks.push(verified === null ? check("na", "Source code: couldn't check", "The explorer didn't answer just now.")
     : verified ? check("ok", "Source code is verified", `Anyone can read exactly what the contract does. <a href="${EXP}/address/${token}?tab=contract" target="_blank" rel="noopener">Read it on the explorer</a>`)
     : check("bad", "Source code is not verified", "Nobody can check what this token's contract really does. Treat any claims about it with care."));
 
   // 2. Admin powers
-  if (verified) {
-    const writes = (sc.abi || []).filter((x) => x.type === "function" && x.stateMutability !== "view" && x.stateMutability !== "pure").map((x) => x.name);
-    const extra = writes.filter((n) => !STANDARD.has(n));
-    const risky = extra.filter((n) => RISKY.test(n) && !/^renounce/i.test(n));
-    const owner = (sc.abi || []).some((x) => x.name === "owner" && x.type === "function") ? await callAddr(token, "owner()") : null;
-    const renounced = owner !== null && BURN.has(owner.toLowerCase());
-    const ownerTxt = owner === null ? "" : renounced ? " Ownership is renounced, so nobody can use them." : ` Owner: <a href="${EXP}/address/${owner}" target="_blank" rel="noopener"><code>${short(owner)}</code></a>.`;
-    if (!extra.length) checks.push(check("ok", "No admin functions", "A plain ERC-20: nobody can mint more, pause trading, block wallets or change fees."));
-    else if (risky.length && !renounced) checks.push(check("warn", "Has admin functions", `The contract can: <code>${risky.map(esc).join("</code>, <code>")}</code>.${ownerTxt} These can be legitimate, but they let someone change the rules after you buy.`));
-    else checks.push(check("ok", risky.length ? "Admin functions, but ownership renounced" : "Only minor extra functions", `Extra functions: <code>${extra.map(esc).join("</code>, <code>")}</code>.${ownerTxt}`));
-  } else if (kitchen) {
+  if (kitchen) {
     checks.push(check("ok", "No admin functions", "A Kitchen token has no owner and only the standard ERC-20 functions: nobody can mint more, pause trading, block wallets or change fees."));
+  } else if (verified) {
+    const abi = sc.abi || [];
+    const has = (n) => abi.some((x) => x.name === n && x.type === "function");
+    const owner = has("owner") ? await callAddr(token, "owner()") : null;
+    const pending = has("pendingOwner") ? await callAddr(token, "pendingOwner()") : null;
+    let proxy = false;
+    try {
+      const vals = await Promise.all(PROXY_SLOTS.map((sl) => rpc("eth_getStorageAt", [token, sl, "latest"])));
+      proxy = vals.some((v) => v === null) ? null : vals.some((v) => BigInt(v) !== 0n);
+    } catch (e) { proxy = null; }
+    const renounced = owner !== null && BURN.has(owner.toLowerCase());
+    const ownerTxt = owner === null ? "" : renounced ? " Ownership is renounced." : ` Owner: <a href="${EXP}/address/${owner}" target="_blank" rel="noopener"><code>${short(owner)}</code></a>.`;
+    const extraFns = [...new Set(abi.filter((x) => x.type === "function" && x.stateMutability !== "view" && x.stateMutability !== "pure" && !STD_SIGS.has(fnSig(x))).map(fnSig))];
+    const fnTxt = extraFns.length ? `Non-standard functions: <code>${extraFns.slice(0, 12).map(esc).join("</code>, <code>")}</code>${extraFns.length > 12 ? "…" : ""}.` : "";
+    for (const [st, txt] of adminLines(abi, owner, pending, proxy, BURN)) {
+      const detail = st === "na" ? "The chain or the explorer didn't give enough to check this."
+        : /^Upgradeable/.test(txt) ? `This token is a proxy: its code can be swapped for new code. <a href="${EXP}/address/${token}?tab=contract" target="_blank" rel="noopener">Read it on the explorer</a>`
+        : `${fnTxt}${ownerTxt} These can be legitimate, but they can let someone change the rules after you buy. Read the code to see who can call each one.`;
+      checks.push(check(st, esc(txt), detail));
+    }
   } else {
     checks.push(check("na", "Admin powers: can't check", "Without verified source code, the contract's functions can't be read."));
   }
 
-  // 3. Transfer tax
-  const taxHits = (await Promise.all(TAX_GETTERS.map(async (n) => { const v = await callUint(token, n + "()"); return v && v > 0n && v < 10n ** 6n ? n : null; }))).filter(Boolean);
+  // 3. Transfer tax: a getter that isn't there is fine; a node that doesn't answer means "couldn't check", not "no tax".
+  const taxReads = await Promise.all(TAX_GETTERS.map(async (n) => ({ n, ...(await callUintR(token, n + "()")) })));
+  const taxHits = taxReads.filter((x) => x.v && x.v > 0n && x.v < 10n ** 6n).map((x) => x.n);
+  const taxOdd = taxReads.filter((x) => x.v && x.v >= 10n ** 6n).map((x) => x.n);
+  // totalSupply() is a probe: every token has it, so if it doesn't answer, empty fee reads can't be trusted as "no tax".
+  const probe = await callUintR(token, "totalSupply()");
+  const taxFails = taxReads.filter((x) => x.fail).length + (probe.fail || probe.v === null ? 1 : 0);
   checks.push(taxHits.length
     ? check("warn", "Charges a transfer tax", `It exposes fee settings above zero (<code>${taxHits.map(esc).join("</code>, <code>")}</code>). Reef's router can buy tax tokens but can't sell them. <a href="/docs/#taxed">Why</a>`)
+    : taxOdd.length ? check("warn", "Fee setting with an unusual value", `<code>${taxOdd.map(esc).join("</code>, <code>")}</code> returns a large number. It may be a transfer tax on another scale. Test with a small amount first. <a href="/docs/#taxed">Why</a>`)
+    : taxFails ? check("na", "Transfer tax: couldn't check", "The network didn't answer for some of the fee settings. Try again in a moment.")
     : check("ok", "No transfer tax found", "None of the common fee settings are set. A token can hide a tax under another name, so a test sell of a small amount is still wise."));
 
   // 4. LP lock
@@ -320,7 +375,11 @@ async function run(id) {
   const icon = { ok: "✓", warn: "!", bad: "✕", na: "–" };
   const shown = checks.filter((c) => c.state !== "na");
   const nOk = shown.filter((c) => c.state === "ok").length, nBad = shown.filter((c) => c.state === "bad").length;
-  const head = !shown.length ? `${sym} on Reef: safety report` : nBad ? `🔴 ${sym}: ${nBad} red flag${nBad > 1 ? "s" : ""} on Reef` : nOk === shown.length ? `🟢 ${sym} passes ${nOk}/${shown.length} safety checks on Reef` : `🟡 ${sym}: ${nOk}/${shown.length} safety checks passed on Reef`;
+  // A check that couldn't run counts against the headline: "passes" is only said when every check ran and passed.
+  const nNa = checks.length - shown.length;
+  const head = !shown.length ? `${sym} on Reef: safety report` : nBad ? `🔴 ${sym}: ${nBad} red flag${nBad > 1 ? "s" : ""} on Reef`
+    : nOk === shown.length && !nNa ? `🟢 ${sym} passes ${nOk}/${checks.length} safety checks on Reef`
+    : `🟡 ${sym}: ${nOk}/${checks.length} safety checks passed on Reef${nNa ? `, ${nNa} couldn't run` : ""}`;
   const lines = shown.map((c) => (c.state === "ok" ? "✅ " : c.state === "bad" ? "❌ " : "⚠️ ") + c.title.replace(/<[^>]+>/g, ""));
   const hook = "Check any 1404 token before you buy 👇";
   const tags = "#bdag #blockdag";
@@ -344,11 +403,13 @@ async function run(id) {
   <h2>Recent trades</h2>
   <div id="trades"><p class="muted">Loading…</p></div>
   <h2>Checks</h2>
-  <p class="summary">${okN} of ${known} checks look good.</p>
+  <p class="summary">${okN} of ${checks.length} checks look good${checks.length > known ? `. ${checks.length - known} couldn't run, so this isn't a full report: try again in a moment` : ""}.</p>
   <details class="how"><summary>How these checks decide</summary><ul>
     <li><b>Source code:</b> ✓ if the explorer has verified source, or it's a Kitchen token (one known template). ✗ if unverified: nobody can read what it does.</li>
-    <li><b>Admin functions:</b> read from the verified code. ⚠ if it can mint, pause, block wallets or change fees and ownership isn't renounced; ✓ if there are none, or the owner is a burn address.</li>
-    <li><b>Transfer tax:</b> ⚠ if any common fee setting (taxFee, buyFee, sellFee and similar) is above zero. A tax under another name can't be seen, so test-sell a small amount.</li>
+    <li><b>Admin functions:</b> read from the verified code, by full signature. ⚠ if it has setters, mint, pause, freeze, blocklist, role or upgrade functions, unless the owner is a burn address and there are no roles, pending owner or upgrade controls. ✓ means none were found, not that none exist: a function anyone can call isn't covered.</li>
+    <li><b>Upgradeable:</b> ⚠ if the token is a proxy whose code can be replaced.</li>
+    <li><b>Transfer tax:</b> ⚠ if any common fee setting (taxFee, buyFee, sellFee, feeBps and similar) is above zero, or returns an unusually large value. A tax under another name can't be seen, so test-sell a small amount.</li>
+    <li><b>– (couldn't check):</b> the chain or explorer didn't answer. It is never counted as a pass.</li>
     <li><b>LP lock:</b> share of the pool's LP held by a known lock (Reef Lock and others) or burned. ✓ 50% or more, ⚠ some, ✗ none.</li>
     <li><b>Holders:</b> ⚠ if one ordinary wallet holds 20% or more of the supply (pools, burns and contracts don't count).</li>
     <li><b>FDV vs liquidity:</b> ⚠ if the FDV is over 100 times the BDAG in the pool: the price would move a lot on any real sale.</li>
