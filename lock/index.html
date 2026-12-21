@@ -278,11 +278,19 @@ ul.plain{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)} ul.
     $("qOut").innerHTML = '<p class="muted">Reading the locker…</p>';
     try {
       const L = locker(); const addr = ethers.getAddress(a);
-      const [meta, sum, ids] = await Promise.all([tokenMeta(addr), L.lockedSummary(addr), L.locksForToken(addr)]);
+      const [meta, ids] = await Promise.all([tokenMeta(addr), L.locksForToken(addr)]);
+      const sum = {};
       history.replaceState(null, "", "?token=" + addr);
       if (!ids.length) { $("qOut").innerHTML = `<p style="margin-top:14px">Nothing has been locked in Reef Lock for <b>${esc(meta.label)}</b> yet.</p>`; return; }
-      const pct = meta.supply > 0n ? Number((sum.amount * 1000000n) / meta.supply) / 10000 : 0;
       const locks = await Promise.all(ids.map((id) => L.getLock(id).then((l) => ({ id: Number(id), ...l.toObject() }))));
+      // "Locked now" counts only locks whose date is still ahead. lockedSummary() also counts expired locks that
+      // haven't been withdrawn yet, which can be withdrawn any moment (ReefGuard, 21 Dec 2026).
+      const nowS = BigInt(Math.floor(Date.now() / 1000));
+      const live = locks.filter((l) => !l.withdrawn && BigInt(l.unlockTime) > nowS);
+      sum.amount = live.reduce((a, l) => a + BigInt(l.amount), 0n);
+      sum.openLocks = BigInt(live.length);
+      sum.earliestUnlock = live.reduce((m, l) => (m === 0n || BigInt(l.unlockTime) < m ? BigInt(l.unlockTime) : m), 0n);
+      const pct = meta.supply > 0n ? Number((sum.amount * 1000000n) / meta.supply) / 10000 : 0;
       locks.sort((x, y) => Number(x.withdrawn) - Number(y.withdrawn) || Number(x.unlockTime) - Number(y.unlockTime));
       $("qOut").innerHTML = `
         <div class="grid" style="margin:16px 0 8px">

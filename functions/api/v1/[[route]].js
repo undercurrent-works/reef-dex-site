@@ -13,6 +13,10 @@ const FACTORY = "0x9603042044b6B1A1637c508F731ba01219142239";
 const WBDAG = "0x62ba5c4f067989a7f6644488c875bea69bfa1fba";
 const HIDDEN_PAIR_INDEXES = new Set([1]); // test pair, hidden on the site too
 const ALIASES = { reef: "0xb7a1e198767bf0fd4c1c3805b9757369e1c3f416", nocap: "0x17aee3eeda0d12e3a6a9a6078d028b88f9c91752", cooked: "0xd95c548b144682f4ef49728944505d8506861b1b" };
+// Known LP lock contracts: their unlock date is read on every refresh (REEF presale: lpUnlockTime(), the others:
+// unlockTime()). Once a lock's date has passed, its LP no longer counts as locked, because it can be withdrawn
+// at any moment (ReefGuard, 21 Dec 2026). The dead and zero addresses are burns and always count.
+const KNOWN_LOCK_GETTER = { "0x030d2466f634022fb93fbdf475ea81faff2525a0": "0x648e85c6", "0x5520cc4e80e86e99c5a6a748c506d80f0d274bb1": "0x251c1aa3", "0x7beae450c08b092317c3d882fb1ba1714c41420f": "0x251c1aa3" };
 const LP_HOLDERS = { "0x030d2466f634022fb93fbdf475ea81faff2525a0": "REEF presale lock", "0x5520cc4e80e86e99c5a6a748c506d80f0d274bb1": "NOCAP LP lock", "0x7beae450c08b092317c3d882fb1ba1714c41420f": "Mauro LP lock", "0x000000000000000000000000000000000000dead": "dead address", "0x0000000000000000000000000000000000000000": "zero address" };
 // Reef Lock (ReefLocker): only locks whose unlock date is still ahead count as locked. Expired-but-not-withdrawn
 // locks could be withdrawn any moment, so they don't count.
@@ -32,11 +36,21 @@ const big = (hex, i = 0) => BigInt("0x" + (hex.slice(2 + i * 64, 2 + (i + 1) * 6
 function str(hex) { // ABI string, or bytes32 fallback
   if (!hex || hex.length < 66) return "";
   try {
-    if (hex.length >= 130) { const len = Number(big(hex, 1)); return new TextDecoder().decode(Uint8Array.from(hex.slice(130, 130 + len * 2).match(/../g) || [], (b) => parseInt(b, 16))); }
-    return new TextDecoder().decode(Uint8Array.from(hex.slice(2, 66).match(/../g), (b) => parseInt(b, 16))).replace(/\0+$/, "");
+    // Capped at 64 characters (ReefGuard, 21 Dec 2026): a token can return any length it likes.
+    if (hex.length >= 130) { const len = Math.min(Number(big(hex, 1)), 256); return new TextDecoder().decode(Uint8Array.from(hex.slice(130, 130 + len * 2).match(/../g) || [], (b) => parseInt(b, 16))).slice(0, 64); }
+    return new TextDecoder().decode(Uint8Array.from(hex.slice(2, 66).match(/../g), (b) => parseInt(b, 16))).replace(/\0+$/, "").slice(0, 64);
   } catch (e) { return ""; }
 }
-const units = (v, d = 18) => { const s = v.toString().padStart(d + 1, "0"); const i = s.slice(0, -d) || "0", f = s.slice(-d).replace(/0+$/, ""); return f ? `${i}.${f}` : i; };
+// d is always 0-36 here: decimals() outside that range is treated as unreadable (see MAX_DEC). Trailing zeros are
+// trimmed with a loop, not a regex, so a long string can never make it slow.
+const MAX_DEC = 36;
+const units = (v, d = 18) => {
+  if (!(Number.isInteger(d) && d >= 0 && d <= MAX_DEC)) return null;
+  if (d === 0) return v.toString();
+  const s = v.toString().padStart(d + 1, "0"); const i = s.slice(0, -d) || "0"; let f = s.slice(-d), e = f.length;
+  while (e > 0 && f.charCodeAt(e - 1) === 48) e--;
+  f = f.slice(0, e); return f ? `${i}.${f}` : i;
+};
 
 // Public nodes can fall hundreds of blocks behind (rpc.capedag.com was ~480 behind on 15 Nov 2026, so a new pool
 // was missing from the list). Once per isolate every 30s, ask every node for its block height and only use nodes
@@ -107,23 +121,31 @@ async function readPairs() {
   const base = await rpc(addrs.flatMap((a) => [call(a, SEL.token0), call(a, SEL.token1), call(a, SEL.getReserves), call(a, SEL.totalSupply),
     ...Object.keys(LP_HOLDERS).map((h) => call(a, SEL.balanceOf + addrWord(h)))]));
   const per = 4 + Object.keys(LP_HOLDERS).length;
+  const lockAddrs = Object.keys(KNOWN_LOCK_GETTER);
+  const untilRaw = await rpc(lockAddrs.map((a) => call(a, KNOWN_LOCK_GETTER[a]))).catch(() => []);
+  const lockUntil = Object.fromEntries(lockAddrs.map((a, k) => [a, untilRaw[k] && untilRaw[k].length >= 66 ? Number(big(untilRaw[k])) : 0]));
+  const nowS = Math.floor(Date.now() / 1000);
   const pools = addrs.map((pair, i) => {
     const b = base.slice(i * per, (i + 1) * per);
     const t0 = toAddr(b[0]).toLowerCase(), t1 = toAddr(b[1]).toLowerCase();
     const r0 = big(b[2], 0), r1 = big(b[2], 1), supply = big(b[3]);
-    const held = Object.keys(LP_HOLDERS).map((h, k) => [h, big(b[4 + k])]);
+    // A known lock whose date has passed doesn't count; one whose date can't be read is kept (as before) without a date.
+    const held = Object.keys(LP_HOLDERS).map((h, k) => [h, big(b[4 + k])]).filter(([h, v]) => v > 0n && !(lockUntil[h] && lockUntil[h] <= nowS));
     const locked = held.reduce((s, [, v]) => s + v, 0n);
-    return { pair, t0, t1, r0, r1, supply, locked, heldBy: held.filter(([, v]) => v > 0n).map(([h]) => LP_HOLDERS[h]),
-      lpHolders: held.filter(([, v]) => v > 0n).map(([h, v]) => ({ address: h, label: LP_HOLDERS[h], pct: supply > 0n ? Number((v * 10000n) / supply) / 100 : 0 })) };
+    return { pair, t0, t1, r0, r1, supply, locked, heldBy: held.map(([h]) => LP_HOLDERS[h]),
+      lpHolders: held.map(([h, v]) => ({ address: h, label: LP_HOLDERS[h], pct: supply > 0n ? Number((v * 10000n) / supply) / 100 : 0, ...(lockUntil[h] ? { until: lockUntil[h] } : {}) })) };
   }).filter((p) => p.t0 === WBDAG || p.t1 === WBDAG);
   await addReefLocks(pools);
   const tokens = pools.map((p) => (p.t0 === WBDAG ? p.t1 : p.t0));
   const meta = await rpc(tokens.flatMap((t) => [call(t, SEL.symbol), call(t, SEL.name), call(t, SEL.decimals), call(t, SEL.totalSupply)]));
-  return pools.map((p, i) => {
-    const token = tokens[i], dec = meta[i * 4 + 2] ? Number(big(meta[i * 4 + 2])) : 18;
+  // One bad token must never break the whole list (ReefGuard, 21 Dec 2026): decimals() outside 0-36 is treated as
+  // unreadable (amounts and price come back null), and each pool is built inside its own try.
+  return pools.map((p, i) => { try {
+    const rawDec = meta[i * 4 + 2] ? big(meta[i * 4 + 2]) : 18n;
+    const token = tokens[i], dec = rawDec <= BigInt(MAX_DEC) ? Number(rawDec) : null;
     const bdagIs0 = p.t0 === WBDAG;
     const rB = bdagIs0 ? p.r0 : p.r1, rT = bdagIs0 ? p.r1 : p.r0;
-    const price = rT > 0n ? Number(rB) / 1e18 / (Number(rT) / 10 ** dec) : null;
+    const price = dec !== null && rT > 0n ? Number(rB) / 1e18 / (Number(rT) / 10 ** dec) : null;
     const supply = meta[i * 4 + 3] ? big(meta[i * 4 + 3]) : null;
     const fdv = supply !== null && rT > 0n ? supply * rB / rT : null; // total supply x pool price, in BDAG wei
     return {
@@ -139,7 +161,7 @@ async function readPairs() {
       swap: `https://reefdex.fyi/app/?from=bdag&to=${token}`,
       _bdagIs0: bdagIs0,
     };
-  });
+  } catch (e) { return null; } }).filter(Boolean);
 }
 
 // Head block and average block time, from the last 20,000 blocks.
@@ -173,7 +195,7 @@ async function getLogs(filter, a, b) {
   if (r === null || r === undefined) { if (b - a < 2) throw new Error("logs refused"); const m = Math.floor((a + b) / 2); return [...await getLogs(filter, a, m), ...await getLogs(filter, m + 1, b)]; }
   return r;
 }
-const priceOf = (rB, rT, dec) => (rT > 0n ? Number(rB) / 1e18 / (Number(rT) / 10 ** dec) : null);
+const priceOf = (rB, rT, dec) => (dec !== null && rT > 0n ? Number(rB) / 1e18 / (Number(rT) / 10 ** dec) : null);
 
 // Price 24h ago without archive nodes: the pool's state just before its first event in the window. Every swap,
 // add and remove ends with Sync(reserves after); a swap's Swap event follows its Sync in the same transaction, so

@@ -452,7 +452,11 @@ contract ReefLaunchSale is ReentrancyGuard {
     function bondOutcome() public view returns (uint8) {
         if (finalized) return block.timestamp >= lpUnlockTime ? 1 : 0;
         if (!refundsOpen()) return 0;
-        return (totalRaised > 0 && totalRaised >= softCap) ? 2 : 1;
+        // Soft cap reached: burned only once refunds have actually started (the first refund() or
+        // returnTokens() sets `refunding`, which also stops finalize() for good). Until then the launch can
+        // still be finalized, so the bond stays locked (ReefGuard, 21 Dec 2026).
+        if (totalRaised > 0 && totalRaised >= softCap) return refunding ? 2 : 0;
+        return 1;
     }
 
     /// @notice Anyone can call it once bondOutcome() is decided. Moves the whole bond-token

@@ -126,4 +126,15 @@ describe("NodalRouter -> NodalReefAdapter -> Reef (real contracts)", function ()
     const path = [await wbdag.getAddress(), await nocap.getAddress()];
     await expect(nodal.connect(user).swapExactBDAGForTokens(DIRECT, 0, path, deadline, { value: E(1) })).to.be.reverted;
   });
+
+  it("refuses a route that starts and ends in the same token (ReefGuard, 21 Dec 2026)", async () => {
+    const path = [await nocap.getAddress(), await wbdag.getAddress(), await nocap.getAddress()];
+    const [, , , nets] = await nodal.quoteAll(E(100), path);
+    for (const n of nets) expect(n).to.equal(0n);
+    await nocap.approve(await nodal.getAddress(), E(100));
+    const id = SRC;
+    await expect(nodal.swapExactTokensForTokens(id, E(100), 0, path, deadline))
+      .to.be.revertedWith("same token in and out");
+    await expect(nodal.quote(id, E(100), path)).to.be.revertedWith("same token in and out");
+  });
 });

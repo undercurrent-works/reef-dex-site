@@ -354,11 +354,28 @@ describe("ReefLaunchSale (launchpad v2)", () => {
       await expect(sale.finalize()).to.be.revertedWith("pool already has liquidity");
       expect(await sale.bondOutcome()).to.equal(outcome.locked); // still inside the 7-day finalize window
       await time.increaseTo(cfg.endTime + 7n * DAY + 1n);
+      // refunds are open, but none has happened yet: the bond stays locked (ReefGuard, 21 Dec 2026)
+      expect(await sale.bondOutcome()).to.equal(outcome.locked);
+      await expect(sale.settleBond()).to.be.revertedWith("bond still locked");
+      await sale.connect(a).refund(); // buyers get their BDAG back, and the launch can no longer open
       expect(await sale.bondOutcome()).to.equal(outcome.burned);
       const deadBefore = await reefBond.balanceOf(DEAD);
       await expect(sale.connect(c).settleBond()).to.emit(sale, "BondBurned").withArgs(BOND);
       expect((await reefBond.balanceOf(DEAD)) - deadBefore).to.equal(BOND);
-      await sale.connect(a).refund(); // buyers still get their BDAG back
+    });
+
+    it("can't be burned for a launch that still finalizes after the refund window opens (ReefGuard, 21 Dec 2026)", async () => {
+      const t = await newToken();
+      const { sale, cfg } = await newSale(t);
+      await fund(t, sale);
+      await time.increaseTo(cfg.startTime);
+      await sale.connect(a).buy({ value: 300_000n * E18 });
+      await time.increaseTo(cfg.endTime + 7n * DAY + 1n); // nobody finalized or refunded within 7 days
+      expect(await sale.bondOutcome()).to.equal(outcome.locked);
+      await expect(sale.connect(c).settleBond()).to.be.revertedWith("bond still locked");
+      await sale.connect(c).finalize(); // the launch still opens
+      expect(await sale.finalized()).to.equal(true);
+      expect(await reefBond.balanceOf(await sale.getAddress())).to.equal(BOND); // bond kept for the project
     });
 
     it("a sale can run with no bond", async () => {

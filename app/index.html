@@ -791,6 +791,13 @@ const LP_LOCK_HOLDERS = {
   "0x000000000000000000000000000000000000dead": "burned",
   "0x0000000000000000000000000000000000000000": "burned",
 };
+// Unlock-date getter of each known lock (REEF presale: lpUnlockTime(), the others: unlockTime()). A lock whose
+// date has passed doesn't count as locked any more: its LP can be withdrawn at any moment (ReefGuard, 21 Dec 2026).
+const LOCK_UNTIL_SEL = { "0x030d2466f634022fb93fbdf475ea81faff2525a0": "0x648e85c6", "0x5520cc4e80e86e99c5a6a748c506d80f0d274bb1": "0x251c1aa3", "0x7beae450c08b092317c3d882fb1ba1714c41420f": "0x251c1aa3" };
+async function lockUntil(p, addr) {
+  const sel = LOCK_UNTIL_SEL[String(addr).toLowerCase()]; if (!sel) return null;
+  try { const r = await p.call({ to: addr, data: sel }); return r && r.length === 66 ? Number(BigInt(r)) : null; } catch (e) { return null; }
+}
 const EXPLORER_API = "https://explorer.east.bdag-us.org/api/v2";
 // "Verified code" label: on since 11 Nov 2026, once Reef's own contracts were verified on this explorer,
 // so every token is judged the same way.
@@ -2526,6 +2533,7 @@ async function runTokenCheck(token) {
     const lockers = (pool.lpHolders || []).filter((h) => !BURN_ADDRS.has(String(h.address).toLowerCase()) && h.pct > 0.01);
     const dates = await Promise.all(lockers.map(async (h) => {
       if (h.until) return Number(h.until);
+      const known = await lockUntil(ro, h.address); if (known) return known;
       try { const r = await ro.call({ to: h.address, data: "0x251c1aa3" }); return r && r.length === 66 ? Number(BigInt(r)) : null; } catch (e) { return null; }
     }));
     const until = dates.filter((d) => d && d > Date.now() / 1000).sort((x, y) => x - y)[0];
@@ -3223,7 +3231,10 @@ async function topSafety(x) {
   try {
     v.lockPct = await tryRpcFallback(async (p) => {
       const pair = new ethers.Contract(x.pair, ["function totalSupply() view returns(uint256)", "function balanceOf(address) view returns(uint256)"], p);
-      const [sup, ...bals] = await Promise.all([pair.totalSupply(), ...Object.keys(LP_LOCK_HOLDERS).map((a) => pair.balanceOf(a))]);
+      const holders = Object.keys(LP_LOCK_HOLDERS);
+      const [sup, ...rest] = await Promise.all([pair.totalSupply(), ...holders.map((a) => pair.balanceOf(a)), ...holders.map((a) => lockUntil(p, a))]);
+      const now = Date.now() / 1000;
+      const bals = holders.map((a, i) => (rest[holders.length + i] && rest[holders.length + i] <= now ? 0n : rest[i])); // expired locks don't count
       // The pair's own 1000-wei MINIMUM_LIQUIDITY burn shouldn't read as "locked".
       const locked = bals.reduce((a, b) => a + b, 0n);
       const real = locked > 1000n ? locked : 0n;

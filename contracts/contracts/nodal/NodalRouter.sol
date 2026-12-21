@@ -192,6 +192,7 @@ contract NodalRouter is Ownable, ReentrancyGuard, Pausable {
     {
         Source memory s = sources[sourceId];
         require(s.router != address(0) && s.active, "source unavailable");
+        require(path.length >= 2 && path[0] != path[path.length - 1], "same token in and out");
         uint256[] memory amounts = IDexRouter(s.router).getAmountsOut(amountIn, path);
         grossOut = amounts[amounts.length - 1];
         fee = (grossOut * feeBps) / 10000;
@@ -211,6 +212,8 @@ contract NodalRouter is Ownable, ReentrancyGuard, Pausable {
         grossOuts = new uint256[](n);
         fees = new uint256[](n);
         netOuts = new uint256[](n);
+        // A route that starts and ends in the same token can't be quoted (ReefGuard, 21 Dec 2026): all zeros.
+        if (path.length < 2 || path[0] == path[path.length - 1]) return (ids, grossOuts, fees, netOuts);
 
         for (uint256 i = 0; i < n; i++) {
             bytes32 id = sourceIds[i];
@@ -261,12 +264,16 @@ contract NodalRouter is Ownable, ReentrancyGuard, Pausable {
 
         address tokenIn = path[0];
         address tokenOut = path[path.length - 1];
+        // ReefGuard, 21 Dec 2026: a route that starts and ends in the same token used to leave the trader's
+        // input in the router (the "before" balance was read after pulling it in). Such routes are refused,
+        // and the "before" balance is now read before anything is pulled in.
+        require(tokenIn != tokenOut, "same token in and out");
         _enforceCap(tokenIn, amountIn);
 
+        uint256 balBefore = IERC20(tokenOut).balanceOf(address(this));
         IERC20(tokenIn).safeTransferFrom(msg.sender, address(this), amountIn);
         IERC20(tokenIn).forceApprove(s.router, amountIn);
 
-        uint256 balBefore = IERC20(tokenOut).balanceOf(address(this));
         // Reviewed: output is measured by balance delta, not the router's returned
         // amounts array — deliberately, since balance diffing is safe even against a
         // router that returns an incorrect amounts array, whereas trusting the
