@@ -106,6 +106,15 @@ No critical or high findings. Every finding below except L-5 (a design property)
 | L-4 | Reef | Low | Transfer-tax tokens can be bought but not sold: the router has no fee-on-transfer swap functions. |
 | L-5 | Nodal | Low | The owner can point a source at any contract; users are protected by their minimum-output check. |
 | O-1 | TWAP oracle | Note | `consult()` returns 0 before the first `update()` (its comment says it reverts) and never says how old its average is. Anything reading it should check `blockTimestampLast`. |
+
+### ReefGuard findings (21 Dec 2026)
+
+Reported through ReefGuard, rewarded and fixed in source. The contract fixes take effect with the next deployment of each contract.
+
+| ID | Contract | Severity | Finding |
+|---|---|---|---|
+| RG-1 | Nodal | Moderate | In `swapExactTokensForTokens`, a route that starts and ends in the same token read the "before" balance after pulling the input in, so the trader was paid only the profit and the input stayed in the router. Fixed in source: same-token routes are refused (also in `quote`/`quoteAll`) and the balance is read first. Until the router is redeployed, Nodal's site and MCP refuse such routes; integrators calling the router directly must not use them. |
+| RG-2 | Reef Launchpad | Moderate | Once the refund window opened after a successful sale, anyone could burn the project's bond with `settleBond()` and the launch could still be finalized. Fixed in source: the bond is burned only after refunds have actually started. No sale has run yet. |
 | L-6 | Admin multisig | Low | A transaction whose inner call failed stays executable by anyone until an owner revokes it. |
 
 Reef's contracts are Uniswap V2 ported to Solidity 0.8 and renamed (ETH → BDAG). The only logic differences: the

@@ -28,6 +28,41 @@
       "what": "Nodal and the Kitchen showed the homepage for unknown addresses instead of a 404; real 404 pages added (paid in one transfer with the HSTS report)",
       "shark": 500000,
       "tx": "0xe79a210e96b0419744d2e81085c59f5339f1338b837336fed89bc38497a87657"
+    },
+    {
+      "date": "2026-12-21",
+      "finding": "Moderate",
+      "what": "Reef API: a token reporting a huge decimals() value could stall the pools and tickers data; fixed with limits and per-pool checks (paid in one transfer with the Nodal report)",
+      "shark": 5000000,
+      "tx": "0x6c3e6e20e74d16ddecb0e8753fa68c0dbdf33c7d54435e29befd8ee5340c9361"
+    },
+    {
+      "date": "2026-12-21",
+      "finding": "Moderate",
+      "what": "Nodal router: a route starting and ending in the same token left the trader's input in the router; refused on the site, contract fix ready for the next deployment",
+      "shark": 5000000,
+      "tx": "0x6c3e6e20e74d16ddecb0e8753fa68c0dbdf33c7d54435e29befd8ee5340c9361"
+    },
+    {
+      "date": "2026-12-21",
+      "finding": "Moderate",
+      "what": "Reef safety labels: known LP locks counted with no unlock date check, and REEF's unlock date was missing; fixed",
+      "shark": 5000000,
+      "tx": "0x4687842e1dc9bbc97b699f9e4af305a38d7d505c1edbc2507314feb761324f39"
+    },
+    {
+      "date": "2026-12-21",
+      "finding": "Moderate",
+      "what": "Kitchen profiles: a community manager kept control after selling below 2%; now checked on every change",
+      "shark": 5000000,
+      "tx": "0xa99321655ec08a413d6e112e1285f67cf60b3fcfdc882e2b6f644e8e9c143e66"
+    },
+    {
+      "date": "2026-12-21",
+      "finding": "Moderate",
+      "what": "Reef Launchpad: the project bond could be burned even though the launch then succeeded; fixed before the first sale",
+      "shark": 5000000,
+      "tx": "0x9ff5bcfa5ecd6f4990f49fb3804b233377bcf3a30686897da07226915edb6cfe"
     }
   ]
 }
