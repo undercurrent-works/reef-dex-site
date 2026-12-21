@@ -305,6 +305,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .tcheck .th{display:flex;justify-content:space-between;gap:8px;color:var(--muted);margin-bottom:4px}
 .tcheck .th b{color:var(--text);font-weight:700}
 .tcheck ul{list-style:none;margin:0;padding:0}
+.tcheck .tnote{margin:6px 0 0;color:var(--amber)}
 .tcheck li{display:flex;gap:7px;padding:2px 0}
 .tcheck li i{font-style:normal;flex:none;width:14px;text-align:center;font-weight:700}
 .tcheck li.ok i{color:var(--good)}.tcheck li.warn i{color:var(--sfwarn)}.tcheck li.bad i{color:var(--ember)}.tcheck li.na i{color:var(--muted)}
