@@ -63,6 +63,20 @@
       "what": "Reef Launchpad: the project bond could be burned even though the launch then succeeded; fixed before the first sale",
       "shark": 5000000,
       "tx": "0x9ff5bcfa5ecd6f4990f49fb3804b233377bcf3a30686897da07226915edb6cfe"
+    },
+    {
+      "date": "2026-12-21",
+      "finding": "Moderate",
+      "what": "Approvals checker: could report an all-clear while an approval on a non-Reef token, or to Reef Lock, was still open; failed reads now shown as gaps",
+      "shark": 5000000,
+      "tx": "0x24e2c0dd205b8067533db00a449b1d433a3eea617623bc59e4e5abb3db7cf6d4"
+    },
+    {
+      "date": "2026-12-21",
+      "finding": "Moderate",
+      "what": "Token safety check: checks that couldn't run were shown as passes and some admin powers were missed; now matched by full signature, with role and upgrade checks",
+      "shark": 5000000,
+      "tx": "0x372dbf22ee70f41856db7e13260c86f8ad67b47e564f14bc0d2121c1ede63d96"
     }
   ]
 }
