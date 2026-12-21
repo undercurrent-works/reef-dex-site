@@ -137,7 +137,10 @@ async function logs(p, q, from, to) {
     $("depthT").textContent = fmt(rT, 0) + " " + P.sym;
     $("tvl").textContent = "≈ " + fmt(rB * 2, 0) + " BDAG";
     // LP locked or burned
-    const held = await Promise.all(Object.keys(LP_HOLDERS).map(async (a) => [a, await pair.balanceOf(a)]));
+    // Known locks count only until their unlock date (ReefGuard, 21 Dec 2026); burns always count.
+    const LOCK_UNTIL_SEL = { "0x030d2466f634022fb93fbdf475ea81faff2525a0": "0x648e85c6", "0x5520cc4e80e86e99c5a6a748c506d80f0d274bb1": "0x251c1aa3", "0x7beae450c08b092317c3d882fb1ba1714c41420f": "0x251c1aa3" };
+    const untilOf = async (a) => { const sel = LOCK_UNTIL_SEL[a.toLowerCase()]; if (!sel) return null; try { const r = await p.call({ to: a, data: sel }); return r && r.length === 66 ? Number(BigInt(r)) : null; } catch (e) { return null; } };
+    const held = (await Promise.all(Object.keys(LP_HOLDERS).map(async (a) => { const [b, u] = await Promise.all([pair.balanceOf(a), untilOf(a)]); return [a, u && u <= Date.now() / 1000 ? 0n : b]; })));
     const lockedWei = held.reduce((s, [, b]) => s + b, 0n);
     const pct = sup > 0n ? Number((lockedWei * 10000n) / sup) / 100 : 0;
     $("lp").textContent = fmt(pct, 2) + "%";
