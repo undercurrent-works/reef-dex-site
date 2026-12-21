@@ -71,7 +71,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:8px 0 0;font-
 .mono{font-family:"JetBrains Mono",monospace;font-size:13px}
 .status{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px;color:var(--muted)}
 .status .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
-.status.paid{color:var(--text)}.status.paid .dot{background:var(--good)}.status.fail .dot{background:var(--ember)}
+.status.paid{color:var(--text)}.status.paid .dot{background:var(--good)}.status.fail .dot{background:var(--ember)}.status.seen .dot{background:var(--amber)}
 .status a{color:var(--coral-text)}
 h2{font:700 24px "Bricolage Grotesque",sans-serif;margin:34px 0 6px}
 h3{font:700 17px "Bricolage Grotesque",sans-serif;margin:18px 0 6px}
@@ -129,6 +129,7 @@ td.in{color:var(--good)}td.out{color:var(--coral-text)}
     <dl><dt>To</dt><dd class="mono" id="pTo">–</dd><dt>Token</dt><dd><span id="pToken">–</span> <span class="mono muted" id="pTokenAddr"></span></dd><dt id="pNoteLabel">Note</dt><dd id="pNote"></dd></dl>
     <div class="row"><button class="btn primary" id="payBtn">Pay with my wallet</button><button class="btn" id="copyTo">Copy address</button><button class="btn" id="printBtn" hidden>Print or save as PDF</button></div>
     <div class="err" id="payErr"></div>
+    <p class="note" id="payHint" hidden>A payment of this amount was found above. If you haven't paid this one yet, you can still pay it here.</p>
     <p class="note" id="noWallet" hidden>No wallet found in this browser. On a phone, open this link in your wallet app's browser. Or send exactly the amount above to the address from any wallet.</p>
     <div class="status" id="pStatus"><span class="dot"></span><span id="pStatusText"></span></div>
     <p class="note">Only pay if you know who sent you this link, and check the address with them another way. Payments on a blockchain can't be reversed.</p>
@@ -209,6 +210,8 @@ const ERC20 = ["function balanceOf(address) view returns (uint256)", "function t
 const $ = id => document.getElementById(id);
 const short = a => a.slice(0, 6) + "…" + a.slice(-4);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// The exact amount, every decimal kept: what the payer must send.
+const fmtExact = (v, dec) => { const [i, f = ""] = ethers.formatUnits(v, dec).split("."); const ff = f.replace(/0+$/, ""); return Number(i).toLocaleString("en-GB") + (ff ? "." + ff : ""); };
 const fmt = (v, dec) => { const s = ethers.formatUnits(v, dec); const [i, f = ""] = s.split("."); const ff = f.replace(/0+$/, "").slice(0, 6); return Number(i).toLocaleString("en-GB") + (ff ? "." + ff : ""); };
 let rp = null;
 async function provider() {
@@ -243,8 +246,11 @@ function findToken(key) {
   return BY_SYM[k] || EXTRA.get(k) || null;
 }
 
-// Watches for the first Transfer of exactly `amount` of `token` to `to`, from block `fromBlock` on (tokens only).
-function watchPayment(statusEl, textEl, token, to, amount, fromBlock, onPaid) {
+// Watches for a Transfer of exactly `amount` of `token` to `to`, from block `fromBlock` on (tokens only), and ignores
+// any made before `notBefore` (unix seconds, e.g. the invoice's issue date). A link isn't tied to one payment: anyone
+// can send the same amount, and two links for the same amount match the same transfer. So a match is reported as
+// "a payment of this amount was found", with its sender and time, never as proof that this invoice is paid.
+function watchPayment(statusEl, textEl, token, to, amount, fromBlock, onSeen, notBefore = 0) {
   const set = (cls, html) => { statusEl.className = "status" + (cls ? " " + cls : ""); textEl.innerHTML = html; };
   if (!token.addr) {
     set("", `BDAG payments can't be detected automatically by this page. Check your wallet, or <a href="${CFG.explorer}/address/${to}" target="_blank" rel="noopener">this address on the explorer</a>.`);
@@ -261,8 +267,16 @@ function watchPayment(statusEl, textEl, token, to, amount, fromBlock, onPaid) {
           let logs;
           try { logs = await p.getLogs({ address: token.addr, topics: [TRANSFER, null, ethers.zeroPadValue(to, 32)], fromBlock: scanned + 1, toBlock: end }); }
           catch (e) { if (chunk > 250) { chunk = Math.floor(chunk / 2); continue; } throw e; }
-          const hit = logs.find(l => BigInt(l.data) === amount);
-          if (hit) { set("paid", `<b>Paid ✓</b>&nbsp;${fmt(amount, token.dec)} ${token.sym} received · <a href="${CFG.explorer}/tx/${hit.transactionHash}" target="_blank" rel="noopener">view transaction</a>`); if (onPaid) onPaid(); stopped = true; return; }
+          for (const l of logs.filter(l => BigInt(l.data) === amount)) {
+            const blk = await p.getBlock(l.blockNumber); const ts = blk ? Number(blk.timestamp) : 0;
+            if (ts < notBefore) continue;
+            const from = ethers.getAddress("0x" + l.topics[1].slice(26));
+            const when = ts ? new Date(ts * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+            if (stopped) return;
+            set(onSeen ? "seen" : "paid", `<b>Payment found</b>&nbsp;${fmtExact(amount, token.dec)} ${token.sym} from <code>${short(from)}</code>${when ? " on " + when : ""} · <a href="${CFG.explorer}/tx/${l.transactionHash}" target="_blank" rel="noopener">view transaction</a><br><span class="faint">Anyone can send the same amount, so check this payment is the one for this ${onSeen ? "invoice" : "link"}.</span>`);
+            if (onSeen) onSeen({ hash: l.transactionHash, from });
+            stopped = true; return;
+          }
           scanned = end; await sleep(200);
         }
         fails = 0;
@@ -271,6 +285,22 @@ function watchPayment(statusEl, textEl, token, to, amount, fromBlock, onPaid) {
     }
   })();
   return () => { stopped = true; };
+}
+
+// Checks a payment transaction against a link: it succeeded, it was made after the link (block `fromBlock`), and the
+// recipient got exactly `amount` of the token in it (what arrived, so a token that takes a fee in transit fails).
+// Returns { ok, from, got } or { ok: false, why }.
+async function verifyPayment(hash, token, to, amount, fromBlock) {
+  const p = await provider();
+  const rc = await p.getTransactionReceipt(hash);
+  if (!rc) return { ok: false, why: "not found on the chain yet" };
+  if (rc.status !== 1) return { ok: false, why: "the transaction failed" };
+  if (fromBlock && rc.blockNumber < fromBlock) return { ok: false, why: "it was made before this link was created" };
+  const toTopic = ethers.zeroPadValue(to, 32).toLowerCase();
+  const mine = rc.logs.filter(l => l.address.toLowerCase() === token.addr.toLowerCase() && l.topics[0] === TRANSFER && l.topics[2].toLowerCase() === toTopic);
+  const got = mine.reduce((t, l) => t + BigInt(l.data), 0n);
+  if (got !== amount) return { ok: false, why: `the recipient got ${fmtExact(got, token.dec)} ${token.sym}, not ${fmtExact(amount, token.dec)}`, got };
+  return { ok: true, from: ethers.getAddress("0x" + mine[0].topics[1].slice(26)), got };
 }
 
 // ---- Invoice fields ----
@@ -506,17 +536,35 @@ async function payerView(q) {
   try { to = ethers.getAddress(q.get("to")); token = findToken(tk); if (!token) throw 0; amount = ethers.parseUnits(q.get("a"), token.dec); if (amount <= 0n) throw 0; block = parseInt(q.get("b") || "0", 10); }
   catch { $("getErr").textContent = "That payment link is broken or incomplete. Ask the sender for a new one."; return; }
   $("mainView").hidden = true; $("payView").hidden = false;
-  $("pAmount").textContent = fmt(amount, token.dec) + " " + token.sym;
+  $("pAmount").textContent = fmtExact(amount, token.dec) + " " + token.sym;
   $("pTo").textContent = to; $("pToken").textContent = token.sym; $("pTokenAddr").textContent = token.addr ? (token.extra ? token.addr : short(token.addr)) : "(the chain's own coin)";
   if (token.extra) { const a = document.createElement("a"); a.href = "/token/?a=" + token.addr; a.textContent = " · safety report"; a.target = "_blank"; a.rel = "noopener"; $("pTokenAddr").after(a); }
   const note = (q.get("n") || "").slice(0, 120);
   if (note) $("pNote").textContent = note; else { $("pNote").hidden = true; $("pNoteLabel").hidden = true; }
   const inv = q.get("inv") ? renderInvoice(q, token, amount) : null;
   $("copyTo").onclick = () => navigator.clipboard.writeText(to).then(() => { $("copyTo").textContent = "Copied"; setTimeout(() => $("copyTo").textContent = "Copy address", 1500); });
-  let paid = false;
-  const markPaid = () => { paid = true; $("payBtn").disabled = true; $("payBtn").textContent = "Already paid"; $("noWallet").hidden = true; if (inv) inv.paid(); };
-  if (token.addr) { if (!block) { try { block = Math.max(0, (await (await provider()).getBlockNumber()) - 20000); } catch { block = 0; } } watchPayment($("pStatus"), $("pStatusText"), token, to, amount, block, markPaid); }
-  else $("pStatus").hidden = true;
+  // "Paid" only for a payment proven for this link: one made from this page (its tx is then added to the link, so the
+  // payee can open the same link and see it verified), or a link that already carries such a tx. A transfer that only
+  // matches the amount is shown as "payment found" and the invoice can still be paid.
+  let paid = false, stopWatch = () => {};
+  const markPaid = (hash) => {
+    paid = true; stopWatch();
+    $("payBtn").disabled = true; $("payBtn").textContent = "Already paid"; $("noWallet").hidden = true; if (inv) inv.paid();
+    $("pStatus").hidden = false; $("pStatus").className = "status paid";
+    $("pStatusText").innerHTML = `<b>Paid ✓</b>&nbsp;${fmtExact(amount, token.dec)} ${token.sym} received for this link · <a href="${CFG.explorer}/tx/${hash}" target="_blank" rel="noopener">view transaction</a>`;
+  };
+  const seen = () => { if (!paid && inv) inv.seen(); $("payHint").hidden = false; };
+  const issuedTs = /^\d{4}-\d{2}-\d{2}$/.test(q.get("d") || "") ? Date.parse(q.get("d") + "T00:00:00Z") / 1000 : 0;
+  const linkTx = /^0x[0-9a-fA-F]{64}$/.test(q.get("tx") || "") ? q.get("tx") : null;
+  if (token.addr && linkTx) {
+    try {
+      const v = await verifyPayment(linkTx, token, to, amount, block);
+      if (v.ok) markPaid(linkTx);
+      else $("payErr").textContent = "The payment saved in this link doesn't match it: " + v.why + ".";
+    } catch { $("payErr").textContent = "Couldn't check the payment saved in this link. Try again in a moment."; }
+  }
+  if (token.addr && !paid) { if (!block) { try { block = Math.max(0, (await (await provider()).getBlockNumber()) - 20000); } catch { block = 0; } } stopWatch = watchPayment($("pStatus"), $("pStatusText"), token, to, amount, block, seen, issuedTs); }
+  else if (!token.addr) $("pStatus").hidden = true;
   if (!window.ethereum) { $("noWallet").hidden = false; $("payBtn").disabled = true; return; }
   $("payBtn").onclick = async () => {
     if (paid) return; $("payErr").textContent = ""; $("payBtn").disabled = true;
@@ -541,9 +589,14 @@ async function payerView(q) {
       $("pStatus").hidden = false; $("pStatus").className = "status";
       $("pStatusText").innerHTML = `Sent. Waiting for confirmation… <a href="${CFG.explorer}/tx/${tx.hash}" target="_blank" rel="noopener">view</a>`;
       await tx.wait();
-      $("pStatus").className = "status paid";
-      $("pStatusText").innerHTML = `<b>Paid ✓</b>&nbsp;${fmt(amount, token.dec)} ${token.sym} sent · <a href="${CFG.explorer}/tx/${tx.hash}" target="_blank" rel="noopener">view transaction</a> (send this link to the person you paid)`;
-      markPaid();
+      if (token.addr) {
+        const v = await verifyPayment(tx.hash, token, to, amount, 0);
+        if (!v.ok) { $("pStatus").className = "status fail"; $("pStatusText").innerHTML = `Sent, but ${esc(v.why)}. <a href="${CFG.explorer}/tx/${tx.hash}" target="_blank" rel="noopener">view transaction</a>`; return; }
+      }
+      // Save the payment in the link, so the person paid can open it and see this exact payment verified.
+      const u = new URL(location.href); u.searchParams.set("tx", tx.hash); history.replaceState(null, "", u);
+      markPaid(tx.hash);
+      $("pStatusText").innerHTML += ` <br><span class="faint">Send this page's link to the person you paid: it now includes your payment.</span>`;
     } catch (e) {
       const m = (e && (e.shortMessage || e.message)) || "Payment didn't go through.";
       $("payErr").textContent = /reject|denied/i.test(m) ? "You cancelled in your wallet. Nothing was sent." : m;
@@ -577,7 +630,10 @@ function renderInvoice(q, token, amount) {
     <tfoot><tr><td colspan="3">Total</td><td class="n">${fmt(amount, token.dec)} ${esc(token.sym)}</td></tr></tfoot></table></div>`;
   $("printBtn").hidden = false;
   $("printBtn").onclick = () => window.print();
-  return { paid() { const b = $("invBadge"); if (b) { b.className = "badge ok"; b.textContent = "Paid"; } } };
+  return {
+    paid() { const b = $("invBadge"); if (b) { b.className = "badge ok"; b.textContent = "Paid"; } },
+    seen() { const b = $("invBadge"); if (b && b.textContent !== "Paid") { b.className = "badge due"; b.textContent = "Payment found"; } },
+  };
 }
 const q = new URLSearchParams(location.search);
 if (q.get("to")) payerView(q);
