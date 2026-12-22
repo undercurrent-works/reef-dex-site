@@ -804,3 +804,5 @@ dialog.rpcdlg .rpcname small{white-space:normal;overflow-wrap:anywhere}
 .poollist .pin,.poollist .twin{display:inline-block;white-space:nowrap}
 /* Terminal on small laptops: tighter columns, so "LP locked" isn't cut off at the edge */
 @media (min-width:981px) and (max-width:1120px){.tmtw table{font-size:12.5px}.tmtw th,.tmtw td{padding-left:5px;padding-right:5px}}
+/* Phones: names are hidden in the Terminal to save space, but the address stays when two tokens share a name */
+@media (max-width:640px){.tmtw .tmtok small:has(.twin){display:block;font-size:0}.tmtw .tmtok small .twin{font-size:11px}}
