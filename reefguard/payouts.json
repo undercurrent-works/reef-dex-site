@@ -77,6 +77,20 @@
       "what": "Token safety check: checks that couldn't run were shown as passes and some admin powers were missed; now matched by full signature, with role and upgrade checks",
       "shark": 5000000,
       "tx": "0x372dbf22ee70f41856db7e13260c86f8ad67b47e564f14bc0d2121c1ede63d96"
+    },
+    {
+      "date": "2026-12-22",
+      "finding": "Low",
+      "what": "Reef Lock: a look-alike token could be labelled as an LP; the label now needs Reef's factory to confirm the pool",
+      "shark": 1000000,
+      "tx": "0xda652b985aa2ec01cde4c6eb83e13e677a8754cbd94f526931b2e791b13eb624"
+    },
+    {
+      "date": "2026-12-22",
+      "finding": "High",
+      "what": "Nodal: the per-trade BDAG beta limit could be bypassed with wrapped BDAG or by selling for BDAG; the limit now covers every BDAG step of a trade",
+      "shark": 10000000,
+      "tx": "0xcb761e9782fdcc7c8043d475ccca610fcc5d15812041aea85ff0f20c4e9f8c63"
     }
   ]
 }
