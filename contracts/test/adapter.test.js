@@ -137,4 +137,44 @@ describe("NodalRouter -> NodalReefAdapter -> Reef (real contracts)", function ()
       .to.be.revertedWith("same token in and out");
     await expect(nodal.quote(id, E(100), path)).to.be.revertedWith("same token in and out");
   });
+
+  describe("BDAG cap covers every BDAG step (ReefGuard, 22 Dec 2026)", () => {
+    // Pool: 1,000,000 NOCAP / 1,000 BDAG. Cap: 5 BDAG per trade.
+    beforeEach(async () => {
+      await nodal.setMaxAmountIn(ethers.ZeroAddress, E(5));
+      await nodal.setWrappedNative(await wbdag.getAddress(), true);
+      await wbdag.connect(user).deposit({ value: E(50) });
+      await wbdag.connect(user).approve(await nodal.getAddress(), ethers.MaxUint256);
+    });
+    const W = () => wbdag.getAddress(), N = () => nocap.getAddress(), U = () => usdx.getAddress();
+
+    it("native BDAG in over the cap reverts (unchanged)", async () => {
+      await expect(nodal.connect(user).swapExactBDAGForTokens(SRC, 0, [await W(), await N()], deadline, { value: E(6) })).to.be.revertedWith("exceeds per-tx cap");
+    });
+    it("wrapped BDAG in over the cap reverts (the reported bypass)", async () => {
+      await expect(nodal.connect(user).swapExactTokensForTokens(SRC, E(6), 0, [await W(), await N()], deadline)).to.be.revertedWith("exceeds per-tx cap");
+    });
+    it("wrapped BDAG in under the cap still works", async () => {
+      await nodal.connect(user).swapExactTokensForTokens(SRC, E(4), 0, [await W(), await N()], deadline);
+      await adapterIsEmpty();
+    });
+    it("selling a token for more BDAG than the cap reverts, either way out", async () => {
+      // ~10,000 NOCAP buys ~9.9 BDAG from this pool: over the 5 BDAG cap.
+      await expect(nodal.connect(user).swapExactTokensForBDAG(SRC, E(10_000), 0, [await N(), await W()], deadline)).to.be.revertedWith("exceeds per-tx cap");
+      await expect(nodal.connect(user).swapExactTokensForTokens(SRC, E(10_000), 0, [await N(), await W()], deadline)).to.be.revertedWith("exceeds per-tx cap");
+    });
+    it("selling a token for less BDAG than the cap works", async () => {
+      await nodal.connect(user).swapExactTokensForBDAG(SRC, E(1_000), 0, [await N(), await W()], deadline);
+      await adapterIsEmpty();
+    });
+    it("BDAG in the middle of a route is capped too", async () => {
+      await reef.addLiquidityBDAG(await usdx.getAddress(), E(500_000), 0, 0, owner.address, deadline, { value: E(1000) });
+      await expect(nodal.connect(user).swapExactTokensForTokens(SRC, E(10_000), 0, [await N(), await W(), await U()], deadline)).to.be.revertedWith("exceeds per-tx cap");
+      await nodal.connect(user).swapExactTokensForTokens(SRC, E(1_000), 0, [await N(), await W(), await U()], deadline);
+    });
+    it("routes with no BDAG step are unaffected, and only the owner can mark a wrapped token", async () => {
+      await nodal.connect(user).swapExactTokensForTokens(SRC, E(10_000), 0, [await N(), await U()], deadline);
+      await expect(nodal.connect(user).setWrappedNative(await W(), false)).to.be.reverted;
+    });
+  });
 });

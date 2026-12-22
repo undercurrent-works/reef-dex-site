@@ -96,6 +96,10 @@ contract NodalRouter is Ownable, ReentrancyGuard, Pausable {
 
     event MaxAmountInUpdated(address indexed token, uint256 oldCap, uint256 newCap);
 
+    /// @notice Wrapped-native tokens (such as Reef's WBDAG) that count as BDAG for the BDAG cap.
+    mapping(address => bool) public wrappedNative;
+    event WrappedNativeUpdated(address indexed token, bool isWrapped);
+
     struct Source {
         address router;
         string name;
@@ -171,6 +175,14 @@ contract NodalRouter is Ownable, ReentrancyGuard, Pausable {
 
     /// @notice Set a per-transaction cap on how much of `token` can be swapped in at once.
     /// Pass address(0) to cap native BDAG. 0 = uncapped for that token.
+    /// @notice Marks a wrapped-native token, so every BDAG step of a trade (in, out or in the middle) is held to the
+    /// BDAG cap, maxAmountIn(address(0)). Set Reef's WBDAG straight after deploying.
+    function setWrappedNative(address token, bool isWrapped) external onlyOwner {
+        require(token != address(0), "token=0");
+        wrappedNative[token] = isWrapped;
+        emit WrappedNativeUpdated(token, isWrapped);
+    }
+
     function setMaxAmountIn(address token, uint256 newCap) external onlyOwner {
         emit MaxAmountInUpdated(token, maxAmountIn[token], newCap);
         maxAmountIn[token] = newCap;
@@ -249,6 +261,22 @@ contract NodalRouter is Ownable, ReentrancyGuard, Pausable {
         require(cap == 0 || amountIn <= cap, "exceeds per-tx cap");
     }
 
+    /// @dev The BDAG cap covers BDAG at every step of a route, not only native BDAG sent in (ReefGuard, 22 Dec
+    /// 2026): wrapping BDAG first, selling a token for BDAG, or passing through BDAG in the middle all count.
+    /// Each wrapped-native step is read from the source's own quote for this exact path and amount; the swap
+    /// runs in the same transaction, so the amounts match.
+    function _enforceBdagLegs(address router, uint256 amountIn, address[] calldata path) private view {
+        uint256 cap = maxAmountIn[address(0)];
+        if (cap == 0) return;
+        bool touches;
+        for (uint256 i = 0; i < path.length; i++) if (wrappedNative[path[i]]) { touches = true; break; }
+        if (!touches) return;
+        uint256[] memory amounts = IDexRouter(router).getAmountsOut(amountIn, path);
+        for (uint256 i = 0; i < path.length; i++) {
+            if (wrappedNative[path[i]]) require(amounts[i] <= cap, "exceeds per-tx cap");
+        }
+    }
+
     /// @notice ERC20 -> ERC20 swap routed through a specific registered source.
     /// Caller must have approved this contract for `amountIn` of path[0] beforehand.
     function swapExactTokensForTokens(
@@ -269,6 +297,7 @@ contract NodalRouter is Ownable, ReentrancyGuard, Pausable {
         // and the "before" balance is now read before anything is pulled in.
         require(tokenIn != tokenOut, "same token in and out");
         _enforceCap(tokenIn, amountIn);
+        _enforceBdagLegs(s.router, amountIn, path);
 
         uint256 balBefore = IERC20(tokenOut).balanceOf(address(this));
         IERC20(tokenIn).safeTransferFrom(msg.sender, address(this), amountIn);
@@ -298,6 +327,7 @@ contract NodalRouter is Ownable, ReentrancyGuard, Pausable {
         require(msg.value > 0, "no value sent");
         require(path.length >= 2, "bad path");
         _enforceCap(address(0), msg.value);
+        _enforceBdagLegs(s.router, msg.value, path);
 
         address tokenOut = path[path.length - 1];
 
@@ -326,6 +356,7 @@ contract NodalRouter is Ownable, ReentrancyGuard, Pausable {
 
         address tokenIn = path[0];
         _enforceCap(tokenIn, amountIn);
+        _enforceBdagLegs(s.router, amountIn, path);
 
         IERC20(tokenIn).safeTransferFrom(msg.sender, address(this), amountIn);
         IERC20(tokenIn).forceApprove(s.router, amountIn);
