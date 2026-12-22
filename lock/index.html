@@ -180,6 +180,7 @@ ul.plain{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)} ul.
     chainId: 1404, chainName: "BlockDAG",
     locker: "0xd999d2e6efc1d30143e23c3cc736adedff95c2a1",
     wbdag: "0x62ba5c4F067989a7f6644488C875bEa69Bfa1FBA",
+    factory: "0x9603042044b6B1A1637c508F731ba01219142239", // Reef's pool factory: an LP label is only given to pools it made
     rpcs: ["https://rpc.community.bdag-us.org", "https://rpc.bdagexplorer.com", "https://rpc.dagcore.net"],
     explorer: "https://explorer.east.bdag-us.org",
   };
@@ -246,20 +247,26 @@ ul.plain{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)} ul.
   const locker = (p) => new ethers.Contract(CFG.locker, LOCKER_ABI, p || ro);
   const erc20 = (a, p) => new ethers.Contract(a, ERC20_ABI, p || ro);
 
-  // Token label: an LP token shows as "SHARK/BDAG LP"; anything else as its symbol.
+  // Token label: an LP token shows as "SHARK/BDAG LP"; anything else as its symbol. A token is only called an LP if
+  // Reef's factory confirms it is the real pool for its two tokens: any contract can answer token0()/token1(), so
+  // without this a made-up token could pass itself off as "REEF/BDAG LP" (ReefGuard, 22 Dec 2026).
   const labels = new Map();
   async function tokenMeta(addr) {
     const key = addr.toLowerCase(); if (labels.has(key)) return labels.get(key);
     const t = erc20(addr);
     const [sym, dec, supply] = await Promise.all([t.symbol().catch(() => "?"), t.decimals().catch(() => 18n), t.totalSupply().catch(() => 0n)]);
-    let label = sym, lp = false;
+    let label = sym, lp = false, lookalike = false;
     try {
       const [a, b] = await Promise.all([t.token0(), t.token1()]);
+      const real = await new ethers.Contract(CFG.factory, ["function getPair(address,address) view returns (address)"], ro).getPair(a, b);
+      if (real.toLowerCase() !== key) { lookalike = true; throw new Error("not a Reef pool"); }
       const sa = a.toLowerCase() === CFG.wbdag.toLowerCase() ? "BDAG" : await erc20(a).symbol().catch(() => "?");
       const sb = b.toLowerCase() === CFG.wbdag.toLowerCase() ? "BDAG" : await erc20(b).symbol().catch(() => "?");
       label = sa === "BDAG" ? `${sb}/BDAG LP` : `${sa}/${sb} LP`; lp = true;
     } catch (e) {}
-    const m = { label, decimals: Number(dec), supply, lp }; labels.set(key, m); return m;
+    // A token whose own symbol mentions LP but isn't a Reef pool is flagged too.
+    if (!lp && /\bLP\b/i.test(sym)) lookalike = true;
+    const m = { label, decimals: Number(dec), supply, lp, lookalike }; labels.set(key, m); return m;
   }
 
   async function loadStats() {
@@ -281,7 +288,10 @@ ul.plain{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)} ul.
       const [meta, ids] = await Promise.all([tokenMeta(addr), L.locksForToken(addr)]);
       const sum = {};
       history.replaceState(null, "", "?token=" + addr);
-      if (!ids.length) { $("qOut").innerHTML = `<p style="margin-top:14px">Nothing has been locked in Reef Lock for <b>${esc(meta.label)}</b> yet.</p>`; return; }
+      // Always show which contract this is, and whether it's a real Reef pool, so a look-alike can't borrow a name.
+      const idLine = `<p class="muted" style="margin:14px 0 0">Token ${xlink("address/" + addr, "<code>" + short(addr) + "</code>")}${meta.lp ? " · Reef pool ✓"
+        : meta.lookalike ? ' · <b style="color:var(--ember)">Not a Reef pool</b>: it only looks like an LP token, so these locks say nothing about any pool\'s liquidity' : ""}</p>`;
+      if (!ids.length) { $("qOut").innerHTML = idLine + `<p style="margin-top:14px">Nothing has been locked in Reef Lock for <b>${esc(meta.label)}</b> yet.</p>`; return; }
       const locks = await Promise.all(ids.map((id) => L.getLock(id).then((l) => ({ id: Number(id), ...l.toObject() }))));
       // "Locked now" counts only locks whose date is still ahead. lockedSummary() also counts expired locks that
       // haven't been withdrawn yet, which can be withdrawn any moment (ReefGuard, 21 Dec 2026).
@@ -292,7 +302,7 @@ ul.plain{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)} ul.
       sum.earliestUnlock = live.reduce((m, l) => (m === 0n || BigInt(l.unlockTime) < m ? BigInt(l.unlockTime) : m), 0n);
       const pct = meta.supply > 0n ? Number((sum.amount * 1000000n) / meta.supply) / 10000 : 0;
       locks.sort((x, y) => Number(x.withdrawn) - Number(y.withdrawn) || Number(x.unlockTime) - Number(y.unlockTime));
-      $("qOut").innerHTML = `
+      $("qOut").innerHTML = idLine + `
         <div class="grid" style="margin:16px 0 8px">
           <div class="box"><div class="k">Locked now</div><div class="v">${num(sum.amount, meta.decimals)}</div><div class="s">${esc(meta.label)}</div></div>
           <div class="box"><div class="k">Of total supply</div><div class="v">${pct >= 99.995 ? "100" : pct.toLocaleString("en-US", { maximumFractionDigits: 2 })}%</div><div class="s">${meta.lp ? "of all LP tokens" : "of all tokens"}</div></div>
