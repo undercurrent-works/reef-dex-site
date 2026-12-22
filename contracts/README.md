@@ -14,7 +14,8 @@ Each address below was checked on 2 Oct 2026: the code on chain is byte-for-byte
 | ReefRouter | `0xbd6fbA41Ab84292163A599510a12d6Bf8B7CCc76` | `contracts/reef/ReefRouter.sol` |
 | WBDAG | `0x62ba5c4F067989a7f6644488C875bEa69Bfa1FBA` | `contracts/reef/WBDAG.sol` |
 | Admin multisig (2-of-3) | `0x4E2401bFD24c66166fABF9Cc5cD5B6B2c5c860fc` | `contracts/reef/ReefAdminMultisig.sol` |
-| NodalRouter | `0xA06f8a856896aA1836f04F758C1E5Ac5dbe24672` | `contracts/nodal/NodalRouter.sol` |
+| NodalRouter (since 22 Dec 2026, checked that day) | `0x085f21378683Ca64425c39d751ce44DDe890137D` | `contracts/nodal/NodalRouter.sol` |
+| NodalRouter v1 (retired 22 Dec 2026) | `0xA06f8a856896aA1836f04F758C1E5Ac5dbe24672` | this file before RG-1, in git history |
 | NodalReefAdapter | `0x4b60D344eDA7E3D859739B5AbC1176d756E22d56` | `contracts/nodal/NodalReefAdapter.sol` |
 | Handshake OTCEscrow | `0xD907701A2D96f7D0E7596b02737C9F36446cf5CA` | `contracts/handshake/OTCEscrow.sol` |
 | $COOKED curve | `0xD8a25883dd2576cB7eE7803e23f0309F56bAbA2B` | `contracts/cooked/CookedCurve.sol` (also in the cooked-site repo) |
@@ -113,8 +114,9 @@ Reported through ReefGuard, rewarded and fixed in source. The contract fixes tak
 
 | ID | Contract | Severity | Finding |
 |---|---|---|---|
-| RG-1 | Nodal | Moderate | In `swapExactTokensForTokens`, a route that starts and ends in the same token read the "before" balance after pulling the input in, so the trader was paid only the profit and the input stayed in the router. Fixed in source: same-token routes are refused (also in `quote`/`quoteAll`) and the balance is read first. Until the router is redeployed, Nodal's site and MCP refuse such routes; integrators calling the router directly must not use them. |
+| RG-1 | Nodal | Moderate | In `swapExactTokensForTokens`, a route that starts and ends in the same token read the "before" balance after pulling the input in, so the trader was paid only the profit and the input stayed in the router. Fixed and deployed on 22 Dec 2026 (`0x085f21378683Ca64425c39d751ce44DDe890137D`): same-token routes are refused (also in `quote`/`quoteAll`) and the balance is read first. |
 | RG-2 | Reef Launchpad | Moderate | Once the refund window opened after a successful sale, anyone could burn the project's bond with `settleBond()` and the launch could still be finalized. Fixed in source: the bond is burned only after refunds have actually started. No sale has run yet. |
+| RG-3 | Nodal | High | The per-trade BDAG beta limit only checked native BDAG paid in, so wrapping BDAG first, or selling a token with no limit for BDAG, got past it. No funds at risk. Fixed and deployed on 22 Dec 2026: every BDAG step of a route (in, out or in the middle) is held to the limit. |
 | L-6 | Admin multisig | Low | A transaction whose inner call failed stays executable by anyone until an owner revokes it. |
 
 Reef's contracts are Uniswap V2 ported to Solidity 0.8 and renamed (ETH → BDAG). The only logic differences: the
