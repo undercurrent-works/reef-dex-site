@@ -35,7 +35,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/reef.css?v=7">
+<link rel="stylesheet" href="/reef.css?v=20261222a">
 </head>
 <body>
 
@@ -71,7 +71,7 @@
       <a class="betapill" href="#safety" title="Unaudited beta on an early-stage chain: read Safety before trading">Beta</a>
       <div class="appmenu" id="appMenu" hidden>
         <div class="mgrp"><b>Resources</b>
-          <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/roadmap/">Roadmap</a><a href="/scoreboard/">1404 scoreboard</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview brief (PDF)</a><a href="/reef/">$REEF token &amp; presale info</a>
+          <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/roadmap/">Roadmap</a><a href="/scoreboard/">1404 scoreboard</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview brief (PDF)</a><a href="/reef/">REEF token</a><a href="#partners">Partners</a>
         </div>
         <div class="mgrp"><b>Tools</b>
           <a href="#terminal">Terminal: every token, live</a><a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar: live alerts (Telegram)</a><a href="#airdrop">REEF airdrop check</a><a href="/token/">Token safety reports</a><a href="/pairs/">Pair pages</a><a href="/lock/">Reef Lock</a><a href="/pay/">Get paid</a><a href="/portfolio/">Portfolio</a><a href="/cards/">COOKED &times; NOCAP cards</a><a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>
@@ -1242,10 +1242,11 @@ async function renderPickerList(q) {
   const list = $("#tokList");
   const query = q.trim();
   const opp = oppositeToken();
+  let pickNames = [];
   const make = (t) => {
     const b = el("button", "tokoption");
     const addr = t.native ? "Native coin of chain 1404" : t.address;
-    b.innerHTML = `${dotHtml(t)}<span>${escHtml(t.symbol)}<small>${escHtml(t.name)}</small><span class="addr">${escHtml(addr)}</span></span>`;
+    b.innerHTML = `${dotHtml(t)}<span>${escHtml(t.symbol)}<small>${escHtml(t.name)}</small>${sharedName(t, pickNames) ? '<small class="twin">another token has this name: check the address</small>' : ""}<span class="addr">${escHtml(addr)}</span></span>`;
     b.onclick = () => choosePicked(t);
     return b;
   };
@@ -1272,6 +1273,7 @@ async function renderPickerList(q) {
   catch (e) { tokens = null; }
   if (my !== pickerSeq) return;
   const all = [{ ...NATIVE }, ...(tokens || [])];
+  pickNames = all;
   if (!query) {
     show(all, "Paste a token contract address.");
     if (!tokens && my === pickerSeq) list.insertAdjacentHTML("beforeend", '<div class="empty">Couldn\'t load the pool list right now. You can still paste a contract address.</div>');
@@ -1358,10 +1360,11 @@ function renderTokButtons() {
     $("tmWinChg").textContent = wl;
     document.querySelectorAll('#view-terminal th[data-s="vol"]').forEach((th) => (th.textContent = (th.classList.contains("mob") ? "Vol " : "Volume ") + wl));
     document.querySelector('#view-terminal th[data-s="txns"]').textContent = "Txns " + wl;
+    const twins = ROWS.map((p) => ({ address: p.token, symbol: p.symbol }));
     $("tmRows").innerHTML = list.length ? list.map((p) => {
       const [b, s] = p.txns[WIN], lp = p.lpLockedPct;
       return `<tr data-t="${esc(p.token)}">
-        <td><div class="tmtok">${logo(p)}<div><b>${esc(p.symbol)}</b>${p.warning ? `<span class="tmwarn" title="${esc(p.warning.text + (p.warning.at ? " on " + new Date(p.warning.at * 1000).toUTCString().slice(5, 22) + " UTC" : "") + ". Treat any price move here with care.")}">⚠ ${esc(p.warning.kind === "drained" ? "Drained" : "Crashed")}</span>` : ""}<small>${esc(p.name || "")}</small></div></div></td>
+        <td><div class="tmtok">${logo(p)}<div><b>${esc(p.symbol)}</b>${p.warning ? `<span class="tmwarn" title="${esc(p.warning.text + (p.warning.at ? " on " + new Date(p.warning.at * 1000).toUTCString().slice(5, 22) + " UTC" : "") + ". Treat any price move here with care.")}">⚠ ${esc(p.warning.kind === "drained" ? "Drained" : "Crashed")}</span>` : ""}<small>${esc(p.name || "")}${sharedName({ address: p.token, symbol: p.symbol }, twins) ? ` <span class="twin" title="Another token on Reef has the same name">${esc(p.token.slice(0, 6) + "…" + p.token.slice(-4))}</span>` : ""}</small></div></div></td>
         <td class="h-sm">${age(p.created)}</td>
         <td class="tmmono">${compact(p.price)}</td>
         <td class="h-md">${chg(p.change.m5)}</td><td class="h-sm">${chg(p.change.h1)}</td><td class="h-md">${chg(p.change.h4)}</td><td class="h-xs">${chg(p.change.d1)}</td><td class="mob">${chg(p.change[WIN])}</td><td class="mob tmmono">${p.vol[WIN] ? compact(p.vol[WIN]) : "–"}</td>
@@ -1954,7 +1957,7 @@ async function loadTwapBadge(pairAddr) {
   box.innerHTML = `${icon}<span><b>${fmtPrice(price)}</b> ${quote.symbol} per ${subject.symbol} &mdash; 24h time-weighted average from an on-chain oracle (${short}), not a live quote.${ageNote}</span>`;
 }
 // ---------- FDV (fully diluted value) in BDAG ----------
-// FDV = the token's total supply x its price in this BDAG pool. Read from the chain only, no price feed.
+// FDV = the token's supply after burns x its price in this BDAG pool. Read from the chain only, no price feed.
 // Quoted in BDAG until BDAG has a reliable USD price. Shown next to the pool's liquidity, because on a
 // thin pool the FDV says little about what the tokens could actually be sold for.
 const FDV_THIN_RATIO = 100n; // FDV above 100x the pool's liquidity (both sides) gets the "thin liquidity" note
@@ -1972,6 +1975,14 @@ function fdvFrom(rB, rT, supply) {
   const liq = rB * 2n;
   return { fdv, liq, thin: fdv > liq * FDV_THIN_RATIO };
 }
+// Supply that still exists: total supply minus what sits at the dead and zero addresses.
+async function supplyLeft(token) {
+  const c = new ethers.Contract(token, ["function totalSupply() view returns (uint256)", "function balanceOf(address) view returns (uint256)"], ro);
+  const [total, dead, zero] = await Promise.all([c.totalSupply(), c.balanceOf("0x000000000000000000000000000000000000dEaD").catch(() => 0n), c.balanceOf(ethers.ZeroAddress).catch(() => 0n)]);
+  return dead + zero < total ? total - dead - zero : total;
+}
+// Two tokens can carry the same name (Mauro and MAURO): show which is which by address.
+const sharedName = (t, list) => !!t.address && list.some((x) => x && x.address && x.address.toLowerCase() !== t.address.toLowerCase() && String(x.symbol).toLowerCase() === String(t.symbol).toLowerCase());
 function hideFdvBadge() { const b = $("#fdvBadge"); b.style.display = "none"; b.innerHTML = ""; }
 async function loadFdvBadge(pairAddr) {
   try {
@@ -1983,16 +1994,16 @@ async function loadFdvBadge(pairAddr) {
     const token = bdagIs0 ? t1 : t0;
     const rB = bdagIs0 ? r[0] : r[1], rT = bdagIs0 ? r[1] : r[0];
     const tok = new ethers.Contract(token, ["function totalSupply() view returns (uint256)", "function symbol() view returns (string)", "function decimals() view returns (uint8)"], ro);
-    const [supply, sym, dec] = await Promise.all([tok.totalSupply(), tok.symbol().catch(() => "tokens"), tok.decimals().catch(() => 18)]);
+    const [supply, sym, dec] = await Promise.all([supplyLeft(token), tok.symbol().catch(() => "tokens"), tok.decimals().catch(() => 18)]);
     const f = fdvFrom(rB, rT, supply);
     if (!f) { hideFdvBadge(); return; }
     const box = $("#fdvBadge");
     box.style.display = "flex";
     box.classList.toggle("warn", f.thin);
-    box.title = "FDV = total supply x price in this pool: a theoretical value, not realisable. Liquidity = both sides of the pool, in BDAG.";
+    box.title = "FDV = supply after burns x price in this pool: a theoretical value, not realisable. Liquidity = both sides of the pool, in BDAG.";
     box.innerHTML = `<svg class="lockicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>
       <span><b>FDV ${fmtCompact(ethers.formatUnits(f.fdv, 18))} BDAG</b> · liquidity ${fmtCompact(ethers.formatUnits(f.liq, 18))} BDAG · supply ${fmtCompact(ethers.formatUnits(supply, dec))} ${escHtml(sym)}.
-      ${f.thin ? " Thin liquidity: the FDV is a rough guide only." : ""} FDV = total supply × this pool's price: a theoretical value, not what the tokens could actually be sold for, since selling moves the price. <a href="/token/?a=${token}">Full safety report →</a></span>`;
+      ${f.thin ? " Thin liquidity: the FDV is a rough guide only." : ""} FDV = supply after burns × this pool's price: a theoretical value, not what the tokens could actually be sold for, since selling moves the price. <a href="/token/?a=${token}">Full safety report →</a></span>`;
   } catch (e) { hideFdvBadge(); }
 }
 async function loadLockBadge(pairAddr) {
@@ -3100,11 +3111,18 @@ function renderPoolRows(rows) {
   const isPinned = (r) => r && [r.t0a, r.t1a].some((a) => a.toLowerCase() === AIRDROP_CFG.token.toLowerCase());
   poolRows = [];
   list.innerHTML = "";
+  const names = rows.filter(Boolean).map((r) => r.t0);
+  // Biggest pools first; pools without BDAG go last. Reef's own pool stays at the top.
+  const size = (r) => (!r ? -2n : isBdag(r.t1) ? r.r1 : -1n);
+  rows = [...rows].sort((a, b) => (isPinned(b) ? 1 : 0) - (isPinned(a) ? 1 : 0) || (size(b) > size(a) ? 1 : size(b) < size(a) ? -1 : 0));
   for (const row of rows) {
       if (!row) continue;
       const { addr, t0, t1, r0, r1, t0a, t1a } = row;
       const li = el("li");
-      li.innerHTML = `<div class="pair">${t0.symbol} / ${t1.symbol}${isPinned(row) ? ' <span class="pin">Reef\'s own token</span>' : ""}</div><div class="res">${fmt(ethers.formatUnits(r0, t0.decimals), 2)} ${t0.symbol} · ${fmt(ethers.formatUnits(r1, t1.decimals), 2)} ${t1.symbol}</div>`;
+const hasBdag = isBdag(t1), twin = sharedName(t0, names);
+      li.className = "pl";
+      const hue = tickerHue(t0.address || "0x0"), art = !t0.native && logoUrl(t0.address);
+      li.innerHTML = `<span class="pdot" data-token="${escHtml(t0.address || "")}"${art ? ` style="background-image:url('${art}')"` : ` style="background-image:radial-gradient(circle at 50% 22%,hsl(${hue} 85% 85%),hsl(${hue} 62% 48%) 62%,hsl(${hue} 70% 16%))"`}>${art ? "" : escHtml(String(t0.symbol || "?").slice(0, 1))}</span><div class="pair">${escHtml(t0.symbol)} / ${escHtml(t1.symbol)}${isPinned(row) ? ' <span class="pin">Reef\'s own token</span>' : ""}${twin ? ` <span class="twin" title="Another token on Reef has the same name. Check the address: ${escHtml(t0.address)}">${short(t0.address)}</span>` : ""}</div><div class="res">${fmtCompact(ethers.formatUnits(r0, t0.decimals))} ${escHtml(t0.symbol)} · ${fmtCompact(ethers.formatUnits(r1, t1.decimals))} ${escHtml(t1.symbol)}</div>${hasBdag ? `<div class="plq">${fmtCompact(ethers.formatUnits(r1 * 2n, 18))}<small>BDAG liquidity</small></div>` : ""}`;
       li.title = `Pool ${addr}`;
       li.onclick = () => selectPoolPair(t0, t1);
       list.appendChild(li);
@@ -3143,9 +3161,6 @@ async function loadPoolList() {
       if (isBdag(t0) && !isBdag(t1)) { [t0, t1] = [t1, t0]; [r0, r1] = [r1, r0]; }
       return { addr, t0, t1, r0, r1, t0a, t1a };
     }));
-    // Pin Reef's own REEF/BDAG pool to the top; the rest keep their on-chain order.
-    const isPinned = (r) => r && [r.t0a, r.t1a].some((a) => a.toLowerCase() === AIRDROP_CFG.token.toLowerCase());
-    rows.sort((a, b) => (isPinned(b) ? 1 : 0) - (isPinned(a) ? 1 : 0));
     if (gen !== loadPoolList.gen) return;
     loadPoolList.tries = 0;
     lkg.set("pools", rows.map((r) => r && { ...r, r0: r.r0.toString(), r1: r.r1.toString() }));
@@ -3238,15 +3253,15 @@ async function loadTopTokens() {
       : "No trades in the last 24 hours, so ranked by pool liquidity. Tap one to swap. Not an endorsement: check the contract first.";
     const infos = await Promise.all(rows.top.map((x) => tokenInfoOrLabel(x.token)));
     const safety = await Promise.all(rows.top.map((x) => topSafety(x).catch(() => ({}))));
-    const supplies = await Promise.all(rows.top.map((x) => new ethers.Contract(x.token, ["function totalSupply() view returns (uint256)"], ro).totalSupply().catch(() => null)));
+    const supplies = await Promise.all(rows.top.map((x) => supplyLeft(x.token).catch(() => null)));
     list.innerHTML = "";
     rows.top.forEach((x, i) => {
       const t = infos[i];
       const li = el("li");
-      const main = rows.byVol ? x.vol : x.liq;
+      const main = rows.byVol ? x.vol : x.liq * 2n; // both sides of the pool, as in the Terminal and on Pairs
       const mainLabel = rows.byVol ? "BDAG 24h" : "BDAG liquidity";
       const f = fdvFrom(x.rB, x.rT, supplies[i]);
-      const fdvHtml = f ? `<span class="fdv${f.thin ? " thin" : ""}" title="Fully diluted value: total supply x price in its BDAG pool. A theoretical value, not what the tokens could be sold for: selling moves the price. Pool liquidity ${fmtCompact(ethers.formatUnits(f.liq, 18))} BDAG (both sides).${f.thin ? " Thin liquidity: a rough guide only." : ""}">FDV ${fmtCompact(ethers.formatUnits(f.fdv, 18))}${f.thin ? " · thin" : ""}</span>` : "";
+      const fdvHtml = f ? `<span class="fdv${f.thin ? " thin" : ""}" title="Fully diluted value: supply after burns x price in its BDAG pool. A theoretical value, not what the tokens could be sold for: selling moves the price. Pool liquidity ${fmtCompact(ethers.formatUnits(f.liq, 18))} BDAG (both sides).${f.thin ? " Thin liquidity: a rough guide only." : ""}">FDV ${fmtCompact(ethers.formatUnits(f.fdv, 18))}${f.thin ? " · thin" : ""}</span>` : "";
       li.dataset.token = String(x.token).toLowerCase();
       const hh = tickerHue(x.token), ini = escHtml(String(t.symbol || "?").slice(0, 1));
       li.innerHTML = `${logoUrl(x.token) ? `<span class="tlg" style="background-image:url('${logoUrl(x.token)}')"></span>` : `<span class="tlg letter" style="background:radial-gradient(circle at 50% 22%,hsl(${hh} 85% 85%),hsl(${hh} 62% 48%) 62%,hsl(${hh} 70% 16%))">${ini}</span>`}<div class="tk"><b></b><span></span><div class="safety"></div></div><div class="v"><b>${fmt(ethers.formatUnits(main, 18), 0)}</b>${mainLabel}${fdvHtml}</div>`;
@@ -3463,6 +3478,7 @@ async function loadLogos() {
   } catch (e) { return; }
   try { renderTokButtons(); } catch (e) {}
   document.querySelectorAll(".ticker .chip[data-token]").forEach((c) => { const u = logoUrl(c.dataset.token), d = c.querySelector(".tdot"); if (u && d) { d.className = "tdot img"; d.textContent = ""; d.style.background = ""; d.style.backgroundImage = `url('${u}')`; } });
+  document.querySelectorAll(".pdot[data-token]").forEach((d) => { const u = logoUrl(d.dataset.token); if (u) { d.textContent = ""; d.style.backgroundImage = `url('${u}')`; } });
   document.querySelectorAll(".toplist li[data-token]").forEach((li) => { const u = logoUrl(li.dataset.token), d = li.querySelector(".tlg"); if (u && d && d.classList.contains("letter")) { d.className = "tlg"; d.textContent = ""; d.style.background = ""; d.style.backgroundImage = `url('${u}')`; } });
 }
 document.addEventListener("DOMContentLoaded", loadLogos);

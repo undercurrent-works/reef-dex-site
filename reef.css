@@ -790,3 +790,17 @@ dialog.rpcdlg .rpcname small{white-space:normal;overflow-wrap:anywhere}
   dialog.rpcdlg .rpcstat{grid-row:2;grid-column:2;white-space:normal}
   dialog.rpcdlg .dbody{padding:14px}
 }
+/* Header fits at every width (22 Dec 2026): Partners is in the logo menu too, so its tab goes first when space runs out. */
+@media (max-width:1060px){nav.tabs a[href$="#partners"]{display:none}}
+@media (min-width:761px) and (max-width:980px){a.wallet{padding-left:12px;padding-right:12px}header.top #rpcBadge{font-size:0;gap:0;padding:8px}header.top #rpcBadge .rpcdot{margin:0}}
+@media (max-width:380px){header.top #rpcBadge{font-size:0;padding:8px}header.top #rpcBadge .rpcdot{margin:0}}
+/* Pools list: logo, pair, and the pool's size on the right */
+.poollist li.pl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 11px;align-items:center}
+.pdot{grid-row:1 / span 2;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background-size:cover;background-position:center;color:#fff;font:700 14px "Instrument Sans",sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.poollist li.pl .res{grid-column:2}
+.poollist li.pl .plq{grid-column:3;grid-row:1 / span 2;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-size:14px}
+.poollist li.pl .plq small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.twin,.tokoption small.twin{color:var(--sfwarn);font-size:12px;font-weight:500;white-space:nowrap}
+.poollist .pin,.poollist .twin{display:inline-block;white-space:nowrap}
+/* Terminal on small laptops: tighter columns, so "LP locked" isn't cut off at the edge */
+@media (min-width:981px) and (max-width:1120px){.tmtw table{font-size:12.5px}.tmtw th,.tmtw td{padding-left:5px;padding-right:5px}}
