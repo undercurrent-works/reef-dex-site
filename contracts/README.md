@@ -108,7 +108,7 @@ No critical or high findings. Every finding below except L-5 (a design property)
 | L-5 | Nodal | Low | The owner can point a source at any contract; users are protected by their minimum-output check. |
 | O-1 | TWAP oracle | Note | `consult()` returns 0 before the first `update()` (its comment says it reverts) and never says how old its average is. Anything reading it should check `blockTimestampLast`. |
 
-### ReefGuard findings (21 Dec 2026)
+### ReefGuard findings (from 21 Dec 2026)
 
 Reported through ReefGuard, rewarded and fixed in source. The contract fixes take effect with the next deployment of each contract.
 
@@ -117,6 +117,7 @@ Reported through ReefGuard, rewarded and fixed in source. The contract fixes tak
 | RG-1 | Nodal | Moderate | In `swapExactTokensForTokens`, a route that starts and ends in the same token read the "before" balance after pulling the input in, so the trader was paid only the profit and the input stayed in the router. Fixed and deployed on 22 Dec 2026 (`0x085f21378683Ca64425c39d751ce44DDe890137D`): same-token routes are refused (also in `quote`/`quoteAll`) and the balance is read first. |
 | RG-2 | Reef Launchpad | Moderate | Once the refund window opened after a successful sale, anyone could burn the project's bond with `settleBond()` and the launch could still be finalized. Fixed in source: the bond is burned only after refunds have actually started. No sale has run yet. |
 | RG-3 | Nodal | High | The per-trade BDAG beta limit only checked native BDAG paid in, so wrapping BDAG first, or selling a token with no limit for BDAG, got past it. No funds at risk. Fixed and deployed on 22 Dec 2026: every BDAG step of a route (in, out or in the middle) is held to the limit. |
+| RG-4 | Nodal | Moderate | `minNetAmountOut` was checked before the last transfer to the trader, so a transfer-tax token as the output could leave them with less than the minimum they signed. No token on Nodal has such a tax. Fixed in source: the minimum is now held against what reaches the wallet. Until the next deployment, Nodal's site refuses tokens with a transfer tax. |
 | L-6 | Admin multisig | Low | A transaction whose inner call failed stays executable by anyone until an owner revokes it. |
 
 Reef's contracts are Uniswap V2 ported to Solidity 0.8 and renamed (ETH → BDAG). The only logic differences: the

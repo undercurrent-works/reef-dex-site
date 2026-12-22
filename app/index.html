@@ -35,7 +35,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/reef.css?v=20261222b">
+<link rel="stylesheet" href="/reef.css?v=20261222c">
 </head>
 <body>
 
@@ -133,8 +133,9 @@
           <button data-bp="50" class="on" onclick="setSlip(50)">0.5%</button>
           <button data-bp="100" onclick="setSlip(100)">1%</button>
           <button data-bp="300" onclick="setSlip(300)">3%</button>
-          <input id="slipCustom" type="text" inputmode="decimal" placeholder="Custom %">
+          <input id="slipCustom" class="slipCustom" type="text" inputmode="decimal" placeholder="Custom %" aria-label="Custom slippage in percent">
         </div>
+        <div class="hint slipmsg" aria-live="polite"></div>
         <div class="hint" style="margin-top:8px">Keep this as low as works. A high tolerance lets bots trade just before you (front-running) and you'd still get only the minimum. 0.5% suits most swaps; raise it only if a swap keeps failing.</div>
       </div>
 
@@ -244,8 +245,9 @@
           <button data-bp="50" class="on" onclick="setSlip(50)">0.5%</button>
           <button data-bp="100" onclick="setSlip(100)">1%</button>
           <button data-bp="300" onclick="setSlip(300)">3%</button>
-          <input type="text" inputmode="decimal" placeholder="Custom %" oninput="setSlip(Math.round(parseFloat(this.value||0)*100))">
+          <input type="text" inputmode="decimal" placeholder="Custom %" class="slipCustom" aria-label="Custom slippage in percent">
         </div>
+        <div class="hint slipmsg" aria-live="polite"></div>
       </div>
 
       <div class="pooltoggle">
@@ -1473,15 +1475,35 @@ function setPoolSub(s) {
 }
 
 // ---------- Slippage ----------
-function setSlip(bp) {
+// One slippage setting for Swap and Pool. Every change goes through setSlip, which checks it, shows it in both places and
+// redraws "Minimum received", so the number on screen is always the one that gets signed (ReefGuard, 22 Dec 2026).
+const SLIP_MIN_BP = 1, SLIP_MAX_BP = 5000, SLIP_HIGH_BP = 500; // 0.01% to 50%; from 5% there's a warning
+function setSlip(bp, typedIn) {
+  if (!Number.isInteger(bp) || bp < SLIP_MIN_BP || bp > SLIP_MAX_BP) return false;
   slippageBp = bp;
-  document.querySelectorAll(".slip button").forEach((b) => b.classList.toggle("on", Number(b.dataset.bp) === bp));
-  $("#slipCustom").value = "";
+  document.querySelectorAll(".sliprow button[data-bp]").forEach((b) => b.classList.toggle("on", !typedIn && Number(b.dataset.bp) === bp));
+  document.querySelectorAll(".slipCustom").forEach((i) => { if (i !== typedIn) i.value = typedIn ? String(bp / 100) : ""; });
+  slipNote(bp >= SLIP_HIGH_BP ? `${bp / 100}% is high: you could receive up to ${bp / 100}% less than quoted, and bots look for swaps like that.` : "", "warn");
+  impactArmed = false; riskArmed = false;
+  if (lastSwap) setSwapInfo(lastSwap);
+  return true;
 }
-$("#slipCustom") && $("#slipCustom").addEventListener("input", (e) => {
-  const v = parseFloat(e.target.value);
-  document.querySelectorAll(".slip button").forEach((b) => b.classList.remove("on"));
-  if (isFinite(v) && v > 0 && v <= 50) slippageBp = Math.round(v * 100);
+function slipNote(text, kind) { document.querySelectorAll(".slipmsg").forEach((m) => { m.textContent = text; m.className = "hint slipmsg" + (text && kind ? " " + kind : ""); }); }
+document.querySelectorAll(".slipCustom").forEach((el) => {
+  el.addEventListener("input", () => {
+    const t = el.value.trim().replace(",", ".").replace(/%$/, "").trim();
+    // Not a usable number: say so, and keep the last good setting (shown in the note) instead of guessing.
+    if (/^\d{1,3}(\.\d*)?$|^\.\d+$/.test(t) && setSlip(Math.round(Number(t) * 100), el)) return;
+    slipNote(t ? `Use a number from 0.01 to 50. Slippage is still ${slippageBp / 100}%.` : `Slippage is still ${slippageBp / 100}%.`, t ? "bad" : "");
+  });
+  // Leaving the box empty or wrong puts the setting in use back on screen.
+  el.addEventListener("blur", () => {
+    const t = Number(el.value.trim().replace(",", ".").replace(/%$/, ""));
+    if (el.value.trim() && Math.round(t * 100) === slippageBp) return;
+    const preset = [50, 100, 300].includes(slippageBp);
+    setSlip(slippageBp, preset ? null : el);
+    el.value = preset ? "" : String(slippageBp / 100);
+  });
 });
 
 // ---------- Messages ----------
@@ -2678,6 +2700,8 @@ function syncSwapBtn() {
   }
   b.textContent = "Swap";
 }
+// The floor for a swap: used for the number shown and for the one signed.
+function minReceived(out, bp) { return out - (out * BigInt(bp)) / 10000n; }
 function setSwapInfo(info) {
   lastSwap = info;
   const box = $("#swapInfo");
@@ -2691,7 +2715,7 @@ function setSwapInfo(info) {
   const feeAmt = info.amountIn - (info.amountIn * keep) / whole;           // what the 0.30% per hop costs, in the token you pay
   const nice = (v, d) => Number(ethers.formatUnits(v, d)).toLocaleString("en-US", { maximumFractionDigits: 6 });
   const feeTxt = `${nHops > 1 ? "0.30% per hop" : "0.30%"} \u2248 ${nice(feeAmt, tokFrom.decimals)} ${escHtml(tokFrom.symbol)}`;
-  const minTxt = nice(info.amountOut - (info.amountOut * BigInt(slippageBp)) / 10000n, tokTo.decimals);
+  const minTxt = nice(minReceived(info.amountOut, slippageBp), tokTo.decimals);
   const ip = info.impactPct;
   const impactRow = ip == null ? "" :
     `<div><span>Price impact</span><b class="${ip >= HIGH_IMPACT_PCT ? "warn" : ip >= WARN_IMPACT_PCT ? "hot" : ""}">${fmtImpact(ip)}</b></div>`;
@@ -2753,15 +2777,17 @@ async function doSwap() {
   try {
     const router = new ethers.Contract(ADDR.ROUTER, ROUTER_ABI, signer);
     const deadline = Math.floor(Date.now() / 1000) + DEADLINE_SECS;
-    const minOut = lastSwap.amountOut - (lastSwap.amountOut * BigInt(slippageBp)) / 10000n;
+    // What was on screen when the button was pressed is what gets signed, even if the form changes while an approval waits.
+    const q = lastSwap, bp = slippageBp, from = tokFrom, to = tokTo;
+    const minOut = minReceived(q.amountOut, bp);
     let tx;
-    const ctx = { from: tokFrom, to: tokTo, path: lastSwap.path, amountIn: lastSwap.amountIn, quotedOut: lastSwap.amountOut, minOut, slippageBp, impactPct: lastSwap.impactPct };
-    if (tokFrom.native) {
-      tx = await router.swapExactBDAGForTokens(minOut, lastSwap.path, account, deadline, { value: lastSwap.amountIn });
+    const ctx = { from, to, path: q.path, amountIn: q.amountIn, quotedOut: q.amountOut, minOut, slippageBp: bp, impactPct: q.impactPct };
+    if (from.native) {
+      tx = await router.swapExactBDAGForTokens(minOut, q.path, account, deadline, { value: q.amountIn });
     } else {
-      await ensureAllowance(tokFrom, ADDR.ROUTER, lastSwap.amountIn, "swap");
-      if (tokTo.native) tx = await router.swapExactTokensForBDAG(lastSwap.amountIn, minOut, lastSwap.path, account, deadline);
-      else tx = await router.swapExactTokensForTokens(lastSwap.amountIn, minOut, lastSwap.path, account, deadline);
+      await ensureAllowance(from, ADDR.ROUTER, q.amountIn, "swap");
+      if (to.native) tx = await router.swapExactTokensForBDAG(q.amountIn, minOut, q.path, account, deadline);
+      else tx = await router.swapExactTokensForTokens(q.amountIn, minOut, q.path, account, deadline);
     }
     $("#swapBtn").innerHTML = '<span class="spin"></span>Confirming…';
     showTxMsg("swap", "Transaction sent:", tx.hash, "info");
@@ -2876,11 +2902,12 @@ async function doAddLiquidity() {
   if (!vA || !vB || Number(vA) <= 0 || Number(vB) <= 0) { showMsg("pool", "Enter both amounts.", "err"); return; }
   const short = await liqShortfall(vA, vB);
   if (short) { showMsg("pool", short, "err"); return; }
+  const bp = slippageBp;
   $("#addBtn").disabled = true; $("#addBtn").innerHTML = '<span class="spin"></span>Confirm in wallet…';
   try {
     const router = new ethers.Contract(ADDR.ROUTER, ROUTER_ABI, signer);
     const deadline = Math.floor(Date.now() / 1000) + DEADLINE_SECS;
-    const slipMul = (x) => x - (x * BigInt(slippageBp)) / 10000n;
+    const slipMul = (x) => minReceived(x, bp);
     let tx;
     if (liqTokA.native || liqTokB.native) {
       const tok = liqTokA.native ? liqTokB : liqTokA;
@@ -2964,7 +2991,7 @@ async function doZap() {
   clearMsg("pool");
   const A = liqTokA, B = liqTokB, a = zapPlan.a;
   const router = new ethers.Contract(ADDR.ROUTER, ROUTER_ABI, signer);
-  const slipMul = (x) => x - (x * BigInt(slippageBp)) / 10000n;
+  const bp = slippageBp, slipMul = (x) => minReceived(x, bp); // the same setting for both steps
   let step = 1, got = 0n;
   $("#zapBtn").disabled = true;
   try {
@@ -3038,6 +3065,7 @@ function updateRemovePct(p) {
 async function doRemoveLiquidity() {
   if (!account || !isReef1404 || !removePair || removeLpBal === 0n) return;
   clearMsg("pool");
+  const bp = slippageBp;
   $("#removeBtn").disabled = true; $("#removeBtn").innerHTML = '<span class="spin"></span>Confirm in wallet…';
   try {
     const liquidity = (removeLpBal * BigInt(removePct)) / 100n;
@@ -3048,7 +3076,7 @@ async function doRemoveLiquidity() {
     // Slippage protection: estimate what this share of the pool is worth right now from reserves,
     // then require at least (1 - slippage) of that — same protection swaps and add-liquidity get,
     // instead of the 0/0 "accept anything" minimums this used to send.
-    const slipMul = (x) => x - (x * BigInt(slippageBp)) / 10000n;
+    const slipMul = (x) => minReceived(x, bp);
     const [reserves, totalSupply, token0] = await Promise.all([pair.getReserves(), pair.totalSupply(), pair.token0()]);
     const expect0 = (reserves[0] * liquidity) / totalSupply;
     const expect1 = (reserves[1] * liquidity) / totalSupply;
