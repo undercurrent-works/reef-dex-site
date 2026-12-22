@@ -1982,7 +1982,10 @@ async function supplyLeft(token) {
   return dead + zero < total ? total - dead - zero : total;
 }
 // Two tokens can carry the same name (Mauro and MAURO): show which is which by address.
-const sharedName = (t, list) => !!t.address && list.some((x) => x && x.address && x.address.toLowerCase() !== t.address.toLowerCase() && String(x.symbol).toLowerCase() === String(t.symbol).toLowerCase());
+// A plain function, not a const: the Terminal draws its saved figures before the script gets this far.
+function sharedName(t, list) {
+  return !!t.address && list.some((x) => x && x.address && x.address.toLowerCase() !== t.address.toLowerCase() && String(x.symbol).toLowerCase() === String(t.symbol).toLowerCase());
+}
 function hideFdvBadge() { const b = $("#fdvBadge"); b.style.display = "none"; b.innerHTML = ""; }
 async function loadFdvBadge(pairAddr) {
   try {
