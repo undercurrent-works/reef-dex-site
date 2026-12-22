@@ -91,6 +91,20 @@
       "what": "Nodal: the per-trade BDAG beta limit could be bypassed with wrapped BDAG or by selling for BDAG; the limit now covers every BDAG step of a trade",
       "shark": 10000000,
       "tx": "0xcb761e9782fdcc7c8043d475ccca610fcc5d15812041aea85ff0f20c4e9f8c63"
+    },
+    {
+      "date": "2026-12-22",
+      "finding": "Moderate",
+      "what": "Reef app: changing slippage didn't update the minimum received, and the Pool tab's custom slippage had no limit; the minimum shown is now always the one signed (paid in one transfer with the Nodal report)",
+      "shark": 5000000,
+      "tx": "0x5baeb430f9f2478216d41ff5d2cbc08f464e48b93037769cd54e8a96809f3434"
+    },
+    {
+      "date": "2026-12-22",
+      "finding": "Moderate",
+      "what": "Nodal router: the minimum was checked before the last transfer, so a transfer-tax token could pay less than it; contract fix ready for the next deployment, and the site refuses such tokens until then (paid in one transfer with the Reef report)",
+      "shark": 5000000,
+      "tx": "0x5baeb430f9f2478216d41ff5d2cbc08f464e48b93037769cd54e8a96809f3434"
     }
   ]
 }
