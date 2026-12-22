@@ -74,13 +74,15 @@ async function rankRpcs() {
   const heights = []; // in the order they answered
   await new Promise((done) => {
     let left = RPCS.length, timer = null;
+    const stop = new AbortController(), finish = () => { done(); stop.abort(); }; // free the slow connections: Workers allow six at a time
+    setTimeout(finish, 4000);
     for (const url of RPCS) {
-      fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }), signal: AbortSignal.timeout(4000) })
+      fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }), signal: stop.signal })
         .then((r) => r.json()).then((j) => {
           if (!j || !j.result) return;
           heights.push({ url, h: Number(BigInt(j.result)) });
-          if (heights.length >= ENOUGH) done(); else timer ||= setTimeout(done, GRACE_MS);
-        }).catch(() => {}).finally(() => { if (--left === 0) done(); });
+          if (heights.length >= ENOUGH) finish(); else timer ||= setTimeout(finish, GRACE_MS);
+        }).catch(() => {}).finally(() => { if (--left === 0) finish(); });
     }
   });
   const got = heights.slice();
@@ -215,11 +217,27 @@ async function blockAt(target, h, now, bt) {
   return b;
 }
 
-// eth_getLogs, halving the block range whenever a node refuses it as too large.
+// eth_getLogs. Most public nodes can't scan a day of blocks (measured 22 Dec 2026: two time out after 10 s, one allows
+// 5,000 blocks at most, rpc.capedag.com answers in 2-3 s), so the same question goes to three nodes at once and the
+// first real answer wins. If none can, the range is tried once more in four parts.
+const LOGS_FIRST = "https://rpc.capedag.com";
+async function askLogs(filter, a, b) {
+  const all = await freshRpcs(), urls = [...all.filter((u) => u === LOGS_FIRST), ...all.filter((u) => u !== LOGS_FIRST)].slice(0, 3);
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12000);
+  const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getLogs", params: [{ ...filter, fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16) }] });
+  try {
+    return await Promise.any(urls.map(async (url) => {
+      const j = await (await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body, signal: stop.signal })).json();
+      if (!j || !Array.isArray(j.result)) throw new Error("logs refused");
+      return j.result;
+    }));
+  } finally { clearTimeout(timer); stop.abort(); }
+}
 async function getLogs(filter, a, b) {
-  const [r] = await rpc([{ method: "eth_getLogs", params: [{ ...filter, fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16) }] }]);
-  if (r === null || r === undefined) { if (b - a < 2) throw new Error("logs refused"); const m = Math.floor((a + b) / 2); return [...await getLogs(filter, a, m), ...await getLogs(filter, m + 1, b)]; }
-  return r;
+  try { return await askLogs(filter, a, b); } catch (e) { if (b - a < 4) throw e; }
+  const step = Math.ceil((b - a + 1) / 4), out = [];
+  for (let x = a; x <= b; x += step) out.push(...await askLogs(filter, x, Math.min(b, x + step - 1)));
+  return out;
 }
 const priceOf = (rB, rT, dec) => (dec !== null && rT > 0n ? Number(rB) / 1e18 / (Number(rT) / 10 ** dec) : null);
 
@@ -263,12 +281,7 @@ async function tickers() {
 
 const dayWindow = async () => { const { h, bt, now } = await chainClock(); return { h, from: await blockAt(now - 86400, h, now, bt) }; };
 async function volume24h(p, { h, from }) {
-  async function logs(a, b) {
-    const [r] = await rpc([{ method: "eth_getLogs", params: [{ address: p.pair, topics: [SWAP_TOPIC], fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16) }] }]);
-    if (r === null) { if (b - a < 2) throw new Error("logs refused"); const m = Math.floor((a + b) / 2); return [...await logs(a, m), ...await logs(m + 1, b)]; }
-    return r;
-  }
-  const ev = await logs(from, h);
+  const ev = await getLogs({ address: p.pair, topics: [SWAP_TOPIC] }, from, h);
   let vol = 0n;
   for (const l of ev) { const d = l.data; vol += p._bdagIs0 ? big(d, 0) + big(d, 2) : big(d, 1) + big(d, 3); }
   return { volume24hBDAG: units(vol, 18), swaps24h: ev.length, block: h };
