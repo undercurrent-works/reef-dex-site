@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>REEF · Reef DEX</title>
 <link rel="canonical" href="https://reefdex.fyi/reef/">
-<meta name="description" content="REEF is Reef's own token: a thank-you to people who use Reef, plus a small presale that seeds Reef's own pool. Fixed 21,000,000 supply on BlockDAG (chain 1404).">
+<meta name="description" content="REEF is Reef's own token: live price, supply, claims, tokenomics and contracts. Trading on Reef since 6 Nov 2026, on BlockDAG (chain 1404).">
 <meta name="theme-color" content="#050f14">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="reef.dex">
 <meta property="og:title" content="REEF · Reef's own token">
-<meta property="og:description" content="Fixed 21,000,000 supply. Presale Oct 7 – Nov 6, 2026 at 150 BDAG; every BDAG raised seeds the REEF/BDAG pool at 225. Airdrop for the first 1,000 Reef users.">
+<meta property="og:description" content="REEF trades on Reef since 6 Nov 2026. Live price and supply, claims, tokenomics and every contract. 21,000,000 minted, no mint function, no owner.">
 <meta property="og:url" content="https://reefdex.fyi/reef/">
 <meta property="og:image" content="https://reefdex.fyi/assets/og-image.jpg?v=5">
 <meta property="og:image:width" content="1200">
@@ -151,6 +151,9 @@ dl.terms dt:last-of-type,dl.terms dd:last-of-type{border-bottom:0}
 .tier .m{font:800 30px "Bricolage Grotesque",sans-serif;color:var(--accent);margin:4px 0}
 .tier .m small{font-size:14px;font-weight:600;color:var(--muted)}
 .tier p{margin:0;font-size:14px}
+.tier h3{margin:6px 0 4px;font-size:18px}
+.rh-acts{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 22px}
+#launch,#buy{position:absolute;scroll-margin-top:84px}
 
 /* not list */
 ul.nots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -226,60 +229,85 @@ footer a{text-decoration:underline}
 /* Links inside grey helper text stand out from it (6 Nov 2026) */
 .hint a,.adout a,.adclaimnote a,.muted a,.how a,.rf-note a{color:var(--coral-text);font-weight:500;text-decoration:underline;text-underline-offset:2px}
 </style>
+<link rel="stylesheet" href="/head.css?v=1">
 </head>
 <body>
 
-<div class="betabar">BETA &mdash; unaudited smart contracts on an early-stage chain. US and UK persons may not take part. <a href="#faq">Read the FAQ</a></div>
-
-<header class="top">
-  <div class="topwrap">
-    <a class="brand" href="/" title="reef.dex">
-      <img class="logo-mark" src="/assets/reef-dex-wordmark.png?v=2" alt="reef.dex" width="846" height="175">
-      <span class="tokentag">$REEF</span>
-    </a>
-    <div class="spacer"></div>
-    <nav class="jump" aria-label="Sections">
-      <a href="#buy">Buy</a>
-      <a href="#tokenomics">Tokenomics</a>
-      <a href="#presale">Presale</a>
-      <a href="#airdrop">Airdrop</a>
-      <a href="#contracts">Contracts</a>
-      <a href="#faq">FAQ</a>
+<header class="rh">
+  <div class="rh-wrap">
+    <div class="rh-brand">
+      <button type="button" class="rh-btn" id="brandBtn" aria-haspopup="true" aria-expanded="false" aria-controls="appMenu" title="Menu">
+        <img class="rh-logo" src="/assets/reef-dex-wordmark.png?v=2" alt="reef.dex" width="846" height="175">
+        <svg class="rh-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <a class="rh-beta" href="/app/#safety" title="Unaudited beta on an early-stage chain">Beta</a>
+      <div class="rh-menu" id="appMenu" hidden>
+        <div class="mgrp"><b>Resources</b>
+          <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/roadmap/">Roadmap</a><a href="/scoreboard/">1404 scoreboard</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview brief (PDF)</a><a href="/reef/">REEF token</a><a href="/app/#partners">Partners</a>
+        </div>
+        <div class="mgrp"><b>Tools</b>
+          <a href="/app/#terminal">Terminal: every token, live</a><a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar: live alerts (Telegram)</a><a href="/app/#airdrop">REEF airdrop check</a><a href="/token/">Token safety reports</a><a href="/pairs/">Pair pages</a><a href="/lock/">Reef Lock</a><a href="/pay/">Get paid</a><a href="/portfolio/">Portfolio</a><a href="/cards/">COOKED &times; NOCAP cards</a><a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>
+        </div>
+        <div class="mgrp"><b>Legal</b>
+          <a href="/app/#safety">Safety, risks &amp; contracts</a><a href="/app/#faq">Read before you trade (FAQ)</a>
+        </div>
+        <div class="msoc">
+          <a href="https://x.com/undercurrent107" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20" /></svg></a>
+          <a href="https://t.me/undercurrentworks" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24"><path d="m21 4-18 7 6 2 2 6 3-4 5 4 2-15Z"/></svg></a>
+          <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <nav class="rh-tabs" aria-label="Sections">
+      <a href="/">Home</a>
+      <a href="/app/#swap">Swap</a>
+      <a href="/app/#pools">Pools</a>
+      <a href="/app/#terminal">Terminal</a>
+      <a href="/app/#launch">Launchpad</a>
+      <a href="/app/#partners">Partners</a>
     </nav>
-    <a class="btn ghost" href="/">Open Reef</a>
+    <div class="rh-spacer"></div>
+    <a class="rh-rpc" id="rpcBadge" href="/app/?rpcs=1" title="BlockDAG network status: tap to see every public RPC"><span class="rh-dot"></span><span id="rpcTxt">RPC</span></a>
+    <button class="rh-theme" id="themeBtn" type="button" aria-label="Switch theme"></button>
+    <a class="rh-open" href="/app/">Open Reef</a>
   </div>
 </header>
+<div class="betabar">BETA &mdash; unaudited smart contracts on an early-stage chain. US and UK persons may not take part. <a href="#faq">Read the FAQ</a></div>
 
+<nav class="rh-jump" aria-label="On this page"><a href="#claim">Claim</a><a href="#tokenomics">Tokenomics</a><a href="#contracts">Contracts</a><a href="#launch">How it launched</a><a href="#faq">FAQ</a></nav>
 <main class="wrap">
 
   <!-- ============================================================ HERO -->
   <section class="hero">
     <div class="eyebrow">Reef's own token · BlockDAG chain 1404</div>
     <h1>A thank-you to the people <br>who use <span class="c">Reef</span>.</h1>
-    <p class="lede"><b>$REEF</b> rewards early Reef users with an airdrop, and a small presale seeds Reef's own pool: <b>every BDAG raised goes into the REEF/BDAG pool</b>, locked for 12 months. It is not a governance token, it pays no revenue share, and nobody promises it will be worth anything.</p>
-
-    <div class="status" id="status">
-      <span class="dot"></span>
-      <span id="statusText"><b>Presale opens Wed Oct 7, 2026, 09:00</b> <span class="tz">(UTC+7) · 02:00 UTC</span></span>
-      <span class="count" id="countdown"></span>
-    </div>
+    <p class="lede"><b>REEF</b> has traded on Reef since 6 November 2026. Every BDAG raised in its presale went into the REEF/BDAG pool, locked for 12 months. It is not a governance token, it pays no revenue share, and nobody promises it will be worth anything.</p>
+    <div class="rh-acts"><a class="btn" href="/app/?from=bdag&amp;to=0xb7a1e198767bf0fd4C1C3805b9757369e1c3F416">Trade REEF on Reef</a><a class="btn ghost" href="/token/?a=0xb7a1e198767bf0fd4C1C3805b9757369e1c3F416">Safety report</a></div>
 
     <div class="stats">
-      <div class="stat"><div class="k">Total supply</div><div class="v">21,000,000</div><div class="s">Fixed. No mint, no owner.</div></div>
-      <div class="stat"><div class="k">Presale price</div><div class="v">150 BDAG</div><div class="s">per REEF</div></div>
-      <div class="stat"><div class="k">Pool opened at</div><div class="v">225 BDAG</div><div class="s">per REEF (1.5×) on Nov 6, LP locked 12 months</div></div>
-      <div class="stat"><div class="k">Sale window</div><div class="v">Oct 7 &ndash; Nov 6</div><div class="s">2026 · 30 days · 09:00 UTC+7</div></div>
+      <div class="stat"><div class="k">Price</div><div class="v" id="lvPrice">&ndash;</div><div class="s">BDAG per REEF, from its pool on Reef</div></div>
+      <div class="stat"><div class="k">Pool liquidity</div><div class="v" id="lvLiq">&ndash;</div><div class="s">BDAG, both sides · launch liquidity locked until 6 Nov 2027</div></div>
+      <div class="stat"><div class="k">Circulating</div><div class="v" id="lvCirc">&ndash;</div><div class="s">REEF · the rest is vesting, unclaimed or in team wallets</div></div>
+      <div class="stat"><div class="k">Supply after burns</div><div class="v" id="lvLeft">&ndash;</div><div class="s" id="lvBurn">of 21,000,000. No mint, no owner.</div></div>
     </div>
-    <p class="muted small" style="margin:14px 0 0">What's next on Reef: check any token with a <a href="/token/">safety report</a>, or <a href="/launch/">launch your own token</a> with a locked BDAG pool. Projects launching on <a href="/launchpad/">Reef Launchpad</a> (beta) post a 1,000 REEF bond, and part of each raise opens a TOKEN/REEF pool.</p>
   </section>
 
+  <!-- ==================================================== OPEN NOW -->
+  <section class="block" id="now">
+    <div class="sechead"><h2>Open now</h2><p>Dates are UTC+7.</p></div>
+    <div class="tiers">
+      <div class="tier"><div class="t">Until 4 Feb 2027, 09:00</div><h3>Airdrop claim</h3><p>For the 20 wallets that qualified. <span id="lvDrop"></span>After that date, unclaimed REEF is burned. <a href="/app/#airdrop">Check and claim</a></p></div>
+      <div class="tier"><div class="t">No deadline</div><h3>Presale claim</h3><p>If you bought in the presale, your REEF is waiting for you. <span id="lvPre"></span><a href="#claim">Claim below</a></p></div>
+      <div class="tier"><div class="t">Until 11 Jan 2027, 09:00</div><h3>LP reward</h3><p>5,000 REEF shared between people who provide REEF/BDAG liquidity. Nothing to stake. <a href="/docs/#lp-reward">How it works</a></p></div>
+    </div>
+  </section>
 
   <!-- ==================================================== BUY & CLAIM -->
-  <section class="block" id="buy">
-    <div class="sechead"><h2>Buy &amp; claim</h2><p>Straight to the presale contract. Your wallet signs everything; nothing here holds your funds.</p></div>
+  <section class="block" id="claim"><span id="buy"></span>
+    <div class="sechead"><h2>Claim your presale REEF</h2><p>Straight from the presale contract. Your wallet signs everything.</p></div>
     <div class="rf-grid">
       <div class="card">
-        <div class="rf-top"><h3>Sale progress</h3><span class="rf-pill wait" id="rfPhasePill"><i></i><span id="rfPhase">Loading&hellip;</span></span></div>
+        <div class="rf-top"><h3>Presale result</h3><span class="rf-pill wait" id="rfPhasePill"><i></i><span id="rfPhase">Loading&hellip;</span></span></div>
         <div class="muted small">Raised</div>
         <div class="rf-big"><span id="rfRaised">&ndash;</span> <span class="muted small">/ 157,500,000 BDAG</span></div>
         <div class="rf-progress"><span id="rfBar"></span></div>
@@ -290,14 +318,13 @@ footer a{text-decoration:underline}
           <dt>Your wallet</dt><dd id="rfAcct">Not connected</dd>
           <dt>You've put in</dt><dd id="rfPaid">&ndash;</dd>
           <dt>Your REEF</dt><dd id="rfReef">&ndash;</dd>
-          <dt>Your remaining cap</dt><dd id="rfCapLeft">&ndash;</dd>
         </dl>
         <p class="rf-note" id="rfPoolNote"></p>
       </div>
       <div class="card">
-        <div class="rf-top"><h3 id="rfActTitle">Buy REEF</h3><span class="rf-pill" id="rfNetPill"><i></i><span id="rfNet">Wallet not connected</span></span></div>
+        <div class="rf-top"><h3 id="rfActTitle">Claim your REEF</h3><span class="rf-pill" id="rfNetPill"><i></i><span id="rfNet">Wallet not connected</span></span></div>
 
-        <div id="rfBuyBox">
+        <div id="rfBuyBox" class="rf-hide">
           <div class="rf-field">
             <div class="row1"><span>You pay</span><span>Balance: <span id="rfBal">&ndash;</span> <button id="rfMax" type="button">Max</button></span></div>
             <div class="row2"><input id="rfAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span class="rf-unit">BDAG</span></div>
@@ -336,102 +363,48 @@ footer a{text-decoration:underline}
           <tr><td><span class="sw" style="background:var(--tide)"></span><b>Liquidity</b><div class="how">154,623 REEF was paired with all 34,790,196 BDAG raised when the pool opened on Nov 6. The remaining 9,295,377 is locked in its own vesting contract: nothing until 5 May 2027, then a straight line to 100% on 5 Nov 2029.</div></td><td class="num">45%</td><td class="num">9,450,000</td></tr>
           <tr><td><span class="sw" style="background:var(--polyp)"></span><b>Treasury</b><div class="how">Held in a vesting contract: nothing for 6 months, then a straight line to 100% at 36 months.</div></td><td class="num">25%</td><td class="num">5,250,000</td></tr>
           <tr><td><span class="sw" style="background:var(--amber)"></span><b>Dev</b><div class="how">Held in a vesting contract: nothing for 12 months, then a straight line to 100% at 36 months.</div></td><td class="num">10%</td><td class="num">2,100,000</td></tr>
-          <tr><td><span class="sw" style="background:var(--good)"></span><b>Airdrop</b><div class="how">79,800 REEF for the 20 qualifying wallets in the main round, claimable from Nov 9. The other 2,020,200 was sent to the dead address: 1,547,700 on Nov 6, and the 472,500 held for the COOKED &times; NOCAP card round on <a href="https://explorer.east.bdag-us.org/tx/0xc2563b0291167d630365afc8632511647b0e005cc91ce2b9fb097d88bfda074d" target="_blank" rel="noopener">Nov 14</a>, because no new wallets qualified.</div></td><td class="num">10%</td><td class="num">2,100,000</td></tr>
+          <tr><td><span class="sw" style="background:var(--good)"></span><b>Airdrop</b><div class="how">79,800 REEF for the 20 qualifying wallets in the main round, claimable since Nov 9. The other 2,020,200 was sent to the dead address: 1,547,700 on Nov 6, and the 472,500 held for the COOKED &times; NOCAP card round on <a href="https://explorer.east.bdag-us.org/tx/0xc2563b0291167d630365afc8632511647b0e005cc91ce2b9fb097d88bfda074d" target="_blank" rel="noopener">Nov 14</a>, because no new wallets qualified.</div></td><td class="num">10%</td><td class="num">2,100,000</td></tr>
           <tr><td><span class="sw" style="background:var(--coral)"></span><b>Presale</b><div class="how">Sold at 150 BDAG each: 231,935 REEF sold. The unsold 818,065 went to the dead address when the pool launched, not to the team.</div></td><td class="num">5%</td><td class="num">1,050,000</td></tr>
           <tr><td><span class="sw" style="background:var(--steel)"></span><b>Marketing</b><div class="how">10,000 went to the tester thank-you vesting. 940,000 is locked in vesting (nothing until 5 May 2027, fully vested 5 Nov 2029). 100,000 stays unlocked for future community and marketing use.</div></td><td class="num">5%</td><td class="num">1,050,000</td></tr>
         </tbody>
       </table>
-      <p class="muted small" style="margin:16px 0 0">All the vesting contracts release <b style="color:var(--text)">zero</b> when the cliff ends (no lump sum), then vest in a straight line. Their clocks started when each contract was deployed; anyone can read the exact times on-chain with <code>cliffEnd()</code> and <code>end()</code>. Their source is published, and on 4 Nov 2026 it was checked to compile to exactly the code deployed at the dev and treasury addresses; the liquidity and marketing locks deployed on 6 Nov run the same code (<a href="https://github.com/undercurrent-works/reef-dex-site/tree/main/contracts/remix" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">source and check</a>). <b style="color:var(--text)">No REEF leaves any team wallet before the pool is live</b> &mdash; not for testers, the airdrop or marketing.</p>
-    </div>
-  </section>
-
-  <!-- ========================================================= PRESALE -->
-  <section class="block" id="presale">
-    <div class="sechead"><h2>Presale</h2><p>One small contract. No owner, no admin, no way for anyone to withdraw the BDAG.</p></div>
-    <div class="grid2">
-      <div class="card">
-        <h3>Terms</h3>
-        <dl class="terms">
-          <dt>Price</dt><dd>150 BDAG per REEF</dd>
-          <dt>For sale</dt><dd>1,050,000 REEF</dd>
-          <dt>Maximum raise</dt><dd>157,500,000 BDAG</dd>
-          <dt>Per-wallet cap</dt><dd>2,500,000 BDAG<small>≈ 16,666.67 REEF</small></dd>
-          <dt>Opens</dt><dd>Wed Oct 7, 2026, 09:00<small>UTC+7 · 02:00 UTC</small></dd>
-          <dt>Closes</dt><dd>Fri Nov 6, 2026, 09:00<small>UTC+7 · 02:00 UTC · or earlier if it sells out</small></dd>
-          <dt>Pool opened at</dt><dd>225 BDAG per REEF</dd>
-          <dt>LP lock</dt><dd>365 days from launch<small>held inside the presale contract</small></dd>
-          <dt>Refund fallback</dt><dd>If not launched within 7 days of close<small>i.e. after Fri Nov 13, 2026, 09:00 UTC+7</small></dd>
-        </dl>
-        <p class="muted small" style="margin:14px 0 0">Your local time: <span id="localTimes">&hellip;</span></p>
-      </div>
-      <div class="card">
-        <h3>How it works</h3>
-        <ol class="steps">
-          <li><b>Buy with BDAG</b> during the window. You receive nothing yet &mdash; no presale REEF circulates before the pool exists.</li>
-          <li><b>Anyone launches the pool</b> by calling <code>finalize()</code> once the sale ends or sells out. <span class="muted">The contract pairs every BDAG raised with REEF at exactly 225 BDAG each and sends unsold presale REEF to the dead address.</span></li>
-          <li><b>Claim your REEF</b> from the presale contract. <span class="muted">You get what you paid ÷ 150.</span></li>
-          <li><b>LP stays locked</b> in the presale contract for 365 days, then can only go to Reef's liquidity wallet. <span class="muted">Check it any time with <code>lpUnlockTime()</code>.</span></li>
-          <li><b>If the pool can't be launched</b> within 7 days after the close, everyone can <code>refund()</code> their BDAG in full, and the launch is permanently cancelled.</li>
-        </ol>
-      </div>
-    </div>
-    <div class="risk" style="margin-top:16px"><b>Read this before buying.</b> The pool opening at 225 is <b>not</b> a promise that REEF will trade at 225 or anywhere near 150. It opens thin, and the first people who sell will move the price, possibly a long way below what you paid. There is no established outside market for BDAG on this chain, so there is no dollar value here either. Only use BDAG you are fully prepared to lose. The contracts are not independently audited.</div>
-    <div class="note" style="margin-top:10px"><b>Where to buy:</b> only through the presale contract address listed under <a href="#contracts">Contracts</a> on this page: <code>0x030d2466f634022FB93fbdF475ea81faFf2525a0</code>. Anyone sending you a different address, a DM, or a &ldquo;whitelist&rdquo; link is not us.</div>
-  </section>
-
-  <!-- ========================================================= AIRDROP -->
-  <section class="block" id="airdrop">
-    <div class="sechead"><h2>Airdrop</h2><p>2,100,000 REEF for the first 1,000 wallets that use Reef during the sale window.</p></div>
-    <div class="tiers">
-      <div class="tier"><div class="t">Tier 1</div><div class="m">1 <small>share</small></div><p>A swap on Reef moving at least <b>1,000 BDAG</b>.</p></div>
-      <div class="tier"><div class="t">Tier 2</div><div class="m">3 <small>shares</small></div><p>Adding at least <b>5,000 BDAG</b> of liquidity to a Reef pool in one go.</p></div>
-      <div class="tier"><div class="t">Tier 3</div><div class="m">10 <small>shares</small></div><p>Deploying your own token and creating its <b>first</b> Reef pair, with at least <b>25,000 BDAG</b> of your own liquidity in it.</p></div>
-    </div>
-    <div class="card" style="margin-top:16px">
-      <ol class="steps">
-        <li><b>Window: Wed Oct 7, 09:00 to Fri Nov 6, 09:00 (UTC+7).</b> <span class="muted">Anything before or after doesn't count. Only BDAG pairs on Reef count, and each action is credited to the wallet that signed it.</span></li>
-        <li><b>Rounding: amounts within 0.001 BDAG of a minimum count.</b> <span class="muted">Reef's router maths can record an add or swap a few millionths of a BDAG under the round number you typed (5,000 can land as 4,999.999&hellip;), so that difference is ignored.</span></li>
-        <li><b>First 1,000 wallets are in</b>, ranked by their first qualifying action. <span class="muted">One claim per wallet, at the highest tier it reached. Team wallets are excluded.</span></li>
-        <li><b>Size:</b> 2,100,000 REEF shared across all shares, at most 2,100 REEF per share. <span class="muted">1,000 Tier-1 wallets would get 2,100 each; a mix of tiers makes one share smaller. Nothing is split beyond the cap.</span></li>
-        <li><b>Claims open Mon Nov 9, 09:00 (UTC+7)</b> and close <b>Thu Feb 4, 2027, 09:00 (UTC+7)</b>. <span class="muted">Claim from the airdrop card on <a href="/">Reef's home page</a>, with the wallet that's on the list. The list and the claim contract are published below; the contract is funded at 09:00 on Nov 9, which is what opens claims. Every unclaimed or unallocated REEF then goes to the dead address, never to the team.</span></li>
-        <li><b>Check it yourself.</b> <span class="muted">The full list (<a href="/reef/airdrop.csv">CSV</a>, or <a href="/reef/airdrop.json">JSON</a> with every Merkle proof) and <a href="https://github.com/undercurrent-works/reef-dex-site/tree/main/contracts/scripts/airdrop" target="_blank" rel="noopener">the script that produced it</a> are published, so anyone can recompute the result from Reef's public on-chain events.</span></li>
-      </ol>
+      <p class="muted small" style="margin:16px 0 0">All the vesting contracts release <b style="color:var(--text)">zero</b> when the cliff ends (no lump sum), then vest in a straight line. Their clocks started when each contract was deployed; anyone can read the exact times on-chain with <code>cliffEnd()</code> and <code>end()</code>. Their source is published, and on 4 Nov 2026 it was checked to compile to exactly the code deployed at the dev and treasury addresses; the liquidity and marketing locks deployed on 6 Nov run the same code (<a href="https://github.com/undercurrent-works/reef-dex-site/tree/main/contracts/remix" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">source and check</a>).</p>
     </div>
   </section>
 
   <!-- ============================================================ NOT -->
   <section class="block" id="not">
-    <div class="sechead"><h2>What $REEF is not</h2><p>Plainly, so nobody buys it for the wrong reasons.</p></div>
+    <div class="sechead"><h2>What REEF is not</h2><p>Plainly, so nobody buys it for the wrong reasons.</p></div>
     <ul class="nots">
       <li><b>Not a governance token</b><span>Holding REEF gives no vote over Reef or anything else.</span></li>
       <li><b>Not a revenue share</b><span>REEF has no claim on Reef's trading fees. The 0.05% protocol fee goes to Reef's treasury, not to holders.</span></li>
       <li><b>Not a promise of value</b><span>No price target, no listing promise, no roadmap that depends on the price.</span></li>
-      <li><b>Not connected to BlockDAG Network&rsquo;s token or listings</b><span>$REEF lives on the community-run network and is separate from BlockDAG Network&rsquo;s own BDAG token, its migration and its exchange listings.</span></li>
+      <li><b>Not connected to BlockDAG Network&rsquo;s token or listings</b><span>REEF lives on the community-run network and is separate from BlockDAG Network&rsquo;s own BDAG token, its migration and its exchange listings.</span></li>
     </ul>
   </section>
 
   <!-- ======================================================= CONTRACTS -->
   <section class="block" id="contracts">
     <div class="sechead"><h2>Contracts</h2><p>Chain ID 1404 &mdash; the community chain (<code>rpc.community.bdag-us.org</code>). Always check the address, not the name.</p></div>
-    <div class="subh">$REEF</div>
+    <div class="subh">REEF</div>
     <div class="addrs" id="addrsReef">
       <div class="addr"><div class="lbl"><b>ReefToken</b>Fixed supply, no owner</div><code data-a="0xb7a1e198767bf0fd4C1C3805b9757369e1c3F416"></code><button>Copy</button></div>
-      <div class="addr" id="rfPresaleRow"><div class="lbl"><b>Presale</b>Buy &amp; claim here only</div><span class="pending">Posted here before the sale opens on Oct 7</span><span></span></div>
+      <div class="addr" id="rfPresaleRow"><div class="lbl"><b>Presale</b>Claims, and the locked launch liquidity</div><span class="pending">Loading&hellip;</span><span></span></div>
       <div class="addr"><div class="lbl"><b>Dev vesting</b>12-month cliff (ends 29 Sep 2027), fully vested 28 Sep 2029</div><code data-a="0x5468821749B936ffa6C3aF840841058b026E288f"></code><button>Copy</button></div>
       <div class="addr"><div class="lbl"><b>Treasury vesting</b>6-month cliff (ends 28 Mar 2027), fully vested 28 Sep 2029</div><code data-a="0x8750aC546e0B6234B292F3830958F780E3e304BD"></code><button>Copy</button></div>
       <div class="addr"><div class="lbl"><b>Tester thank-you vesting</b>10,000 REEF in five 2,000 REEF tranches, 9 Nov 2026 to 9 Nov 2027. Anyone can trigger a release; it only pays the beneficiary.<span class="tv-state" id="tvState"></span></div><code data-a="0x5a316575b4096fE04D6C5bFb8eBe55Fef6A00eff"></code><span class="tv-btns"><button>Copy</button><button class="tv-release" id="tvRelease" hidden>Release</button></span></div>
-      <div class="addr"><div class="lbl"><b>Airdrop claim</b>Claims open Nov 9, 09:00 (UTC+7), close Feb 4, 2027. No owner.</div><code data-a="0xA08EB30F91f999282dd737a2f0c9FDF469B5Cabb"></code><button>Copy</button></div>
+      <div class="addr"><div class="lbl"><b>Airdrop claim</b>Claims close Feb 4, 2027, 09:00 (UTC+7). No owner.</div><code data-a="0xA08EB30F91f999282dd737a2f0c9FDF469B5Cabb"></code><button>Copy</button></div>
       <div class="addr"><div class="lbl"><b>Liquidity vesting</b>6-month cliff (ends 5 May 2027), fully vested 5 Nov 2029</div><code data-a="0xa3892120BC98e3AFB95730D9Dc37572e1D1A3455"></code><button>Copy</button></div>
       <div class="addr"><div class="lbl"><b>Marketing vesting</b>6-month cliff (ends 5 May 2027), fully vested 5 Nov 2029</div><code data-a="0xF821AFc03d2aCcdad3Ebfb9b16E8847EeA4eBC46"></code><button>Copy</button></div>
       <div class="addr"><div class="lbl"><b>REEF/BDAG pool</b>Live since Nov 6, 2026; LP locked until Nov 6, 2027</div><code data-a="0x1Ea359266c19635c4e92B8dEf5933AbFc6A9182D"></code><button>Copy</button></div>
     </div>
-    <p class="muted small" style="margin:10px 0 0">Reef creates every pool at an address calculated from the two tokens, so the REEF/BDAG pool&rsquo;s address is known before it exists. The presale contract&rsquo;s <code>finalize()</code> seeded it on Nov 6, 2026, at 225 BDAG per REEF.</p>
+    <p class="muted small" style="margin:10px 0 0">The presale contract&rsquo;s <code>finalize()</code> seeded the pool on Nov 6, 2026, at 225 BDAG per REEF.</p>
     <p class="muted small" style="margin:8px 0 0">The presale&rsquo;s source code and exact compiler settings are <a href="https://github.com/undercurrent-works/reef-dex-site/tree/main/contracts/reef-token" target="_blank" rel="noopener">published on GitHub</a>, with steps to check that they match the code at the presale address. The block explorer can&rsquo;t verify it yet, because its upload limit is smaller than the source file.</p>
     <div class="subh">Allocation wallets</div>
     <div class="addrs">
       <div class="addr"><div class="lbl"><b>Liquidity</b>Paired REEF at launch; receives vested REEF and, after the lock, the LP</div><code data-a="0xa07C0993E37e50E6DD4Cfd0F190A4c976b273418"></code><button>Copy</button></div>
-      <div class="addr"><div class="lbl"><b>Presale holder</b>Funds the presale contract</div><code data-a="0xdFa06aE38addc9aa11Df033bE457CD6D00153942"></code><button>Copy</button></div>
-      <div class="addr"><div class="lbl"><b>Airdrop holder</b>Funds the claim contract on Nov 9; holds the card-round REEF</div><code data-a="0xC87ac8FDDB6EF32a2fEE40500FBb24E4ea54Acc6"></code><button>Copy</button></div>
+      <div class="addr"><div class="lbl"><b>Presale holder</b>Funded the presale contract; now empty</div><code data-a="0xdFa06aE38addc9aa11Df033bE457CD6D00153942"></code><button>Copy</button></div>
+      <div class="addr"><div class="lbl"><b>Airdrop holder</b>Funded the claim contract on Nov 9; now empty</div><code data-a="0xC87ac8FDDB6EF32a2fEE40500FBb24E4ea54Acc6"></code><button>Copy</button></div>
       <div class="addr"><div class="lbl"><b>Marketing</b>100,000 unlocked; the rest is in vesting</div><code data-a="0xaFb7f412dE83978188fAc2248e3A5f9A71dCf386"></code><button>Copy</button></div>
     </div>
     <div class="subh">Reef DEX</div>
@@ -442,32 +415,73 @@ footer a{text-decoration:underline}
     </div>
   </section>
 
+  <!-- ========================================================= PRESALE -->
+  <section class="block" id="presale"><span id="launch"></span>
+    <div class="sechead"><h2>How it launched: the presale</h2><p>Closed 6 Nov 2026. One small contract: no owner, no admin, no way for anyone to withdraw the BDAG.</p></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Terms</h3>
+        <dl class="terms">
+          <dt>Price</dt><dd>150 BDAG per REEF</dd>
+          <dt>For sale</dt><dd>1,050,000 REEF</dd>
+          <dt>Raised</dt><dd>34,790,196 BDAG<small>of a 157,500,000 maximum</small></dd>
+          <dt>Per-wallet cap</dt><dd>2,500,000 BDAG<small>≈ 16,666.67 REEF</small></dd>
+          <dt>Opened</dt><dd>Wed Oct 7, 2026, 09:00<small>UTC+7 · 02:00 UTC</small></dd>
+          <dt>Closed</dt><dd>Fri Nov 6, 2026, 09:00<small>UTC+7 · 02:00 UTC</small></dd>
+          <dt>Pool opened at</dt><dd>225 BDAG per REEF</dd>
+          <dt>LP lock</dt><dd>365 days from launch<small>held inside the presale contract</small></dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h3>How it works</h3>
+        <ol class="steps">
+          <li><b>People bought with BDAG</b> from 7 October to 6 November. <span class="muted">No presale REEF moved before the pool existed.</span></li>
+          <li><b>The pool was launched</b> with <code>finalize()</code> on 6 November. <span class="muted">The contract paired every BDAG raised with REEF at exactly 225 BDAG each, and sent the unsold presale REEF to the dead address.</span></li>
+          <li><b>Buyers claim their REEF</b> from the presale contract. <span class="muted">You get what you paid ÷ 150.</span></li>
+          <li><b>The liquidity stays locked</b> in the presale contract until 6 November 2027, then can only go to Reef's liquidity wallet. <span class="muted">Check it any time with <code>lpUnlockTime()</code>.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="risk" style="margin-top:16px"><b>Read this before you trade.</b> REEF opened at 225 BDAG and its price moves with every trade. There is no established outside market for BDAG on this chain, so there is no dollar value here. Only use BDAG you are fully prepared to lose. The contracts are not independently audited.</div>
+    <div class="note" style="margin-top:10px"><b>Presale contract:</b> <code>0x030d2466f634022FB93fbdF475ea81faFf2525a0</code>. The sale is over, so anyone offering you presale REEF now, by DM or by &ldquo;whitelist&rdquo; link, is not us.</div>
+  </section>
+
+  <!-- ========================================================= AIRDROP -->
+  <section class="block" id="airdrop">
+    <div class="sechead"><h2>How it launched: the airdrop</h2><p>For wallets that used Reef between 7 Oct and 6 Nov 2026. 20 wallets qualified.</p></div>
+    <div class="tiers">
+      <div class="tier"><div class="t">Tier 1</div><div class="m">1 <small>share</small></div><p>A swap on Reef moving at least <b>1,000 BDAG</b>.</p></div>
+      <div class="tier"><div class="t">Tier 2</div><div class="m">3 <small>shares</small></div><p>Adding at least <b>5,000 BDAG</b> of liquidity to a Reef pool in one go.</p></div>
+      <div class="tier"><div class="t">Tier 3</div><div class="m">10 <small>shares</small></div><p>Deploying your own token and creating its <b>first</b> Reef pair, with at least <b>25,000 BDAG</b> of your own liquidity in it.</p></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <ol class="steps">
+        <li><b>What counted:</b> actions on BDAG pairs on Reef from Wed Oct 7, 09:00 to Fri Nov 6, 09:00. <span class="muted">Each action was credited to the wallet that signed it, and amounts within 0.001 BDAG of a minimum counted.</span></li>
+        <li><b>One claim per wallet</b>, at the highest tier it reached, up to 2,100 REEF per share. <span class="muted">Team wallets were excluded.</span></li>
+        <li><b>Claims are open until Thu Feb 4, 2027, 09:00.</b> <span class="muted">Claim from the <a href="/app/#airdrop">airdrop card on Reef</a> with the wallet that's on the list. Every unclaimed REEF then goes to the dead address, never to the team.</span></li>
+        <li><b>Check it yourself.</b> <span class="muted">The full list (<a href="/reef/airdrop.csv">CSV</a>, or <a href="/reef/airdrop.json">JSON</a> with every Merkle proof) and <a href="https://github.com/undercurrent-works/reef-dex-site/tree/main/contracts/scripts/airdrop" target="_blank" rel="noopener">the script that produced it</a> are published, so anyone can recompute the result from Reef's public on-chain events.</span></li>
+      </ol>
+    </div>
+  </section>
+
   <!-- ============================================================= FAQ -->
   <section class="block" id="faq">
     <div class="sechead"><h2>FAQ</h2></div>
     <details><summary>Why is there no dollar price anywhere?</summary>
       <p>The community chain's BDAG isn't listed on any outside exchange, so it has no established market price. Anything written in dollars would be made up. Every figure here is in BDAG on purpose. Don't confuse it with the BDAG token that BlockDAG Network lists on exchanges &mdash; that is on a different network.</p></details>
     <details><summary>Which chain is this? I've seen two.</summary>
-      <p>Chain ID 1404 is currently used by two separate networks with different histories. $REEF and Reef live on the <b>community-run network</b> (<code>rpc.community.bdag-us.org</code>, <code>explorer.east.bdag-us.org</code>). Reef's own site has an RPC status panel that cross-checks endpoints. If your wallet shows something different from this page, stop and check before signing.</p></details>
+      <p>Chain ID 1404 is currently used by two separate networks with different histories. REEF and Reef live on the <b>community-run network</b> (<code>rpc.community.bdag-us.org</code>, <code>explorer.east.bdag-us.org</code>). Reef's own site has an RPC status panel that cross-checks endpoints. If your wallet shows something different from this page, stop and check before signing.</p></details>
     <details><summary>Does REEF pay passive income?</summary>
       <p>No. Holding REEF pays nothing: no staking yield, no share of Reef's fees, no buybacks. REEF can't mint new tokens, so any &ldquo;yield&rdquo; would only be the project handing out its own supply, and we'd rather not pretend that's income.</p>
       <p>The income that does exist on Reef comes from <b>providing liquidity</b>. Anyone who adds REEF and BDAG to the REEF/BDAG pool earns 0.25% of every trade through it, in proportion to their share, paid by the traders, not by the project. That is market income, it goes up and down with trading, and liquidity providers carry real risks (including impermanent loss if the price moves). On top of that, there's a one-off <a href="/docs/#lp-reward">REEF/BDAG LP reward</a>: 5,000 REEF shared among liquidity providers from 16 Nov 2026 to 11 Jan 2027, with nothing to stake.</p></details>
     <details><summary>So what is REEF for?</summary>
-      <p>Today: thanking early users and testers (the airdrop), and giving Reef its own pool. Planned, not promised: REEF as a <b>bond</b> across Reef, Nodal and Handshake &mdash; for example, a pool creator locking REEF for a &ldquo;bonded&rdquo; badge that is burned automatically if they pull the liquidity soon after launch. You put REEF at risk to be trusted; you don't get paid for holding it. Each of these would be a separate contract, published and tested before it goes live, and announced here.</p></details>
-    <details><summary>Does buying in the presale qualify me for the airdrop?</summary>
-      <p>No. The airdrop rewards using Reef, not buying REEF. Buying in the presale doesn&rsquo;t count towards it, and not buying doesn&rsquo;t rule you out. To qualify, make one of the actions in the <a href="#airdrop">Airdrop</a> section from your own wallet before Fri Nov 6, 09:00 (UTC+7): swap 1,000+ BDAG, add 5,000+ BDAG of liquidity, or launch a token with a 25,000+ BDAG pair.</p></details>
-    <details><summary>What can I swap to qualify right now?</summary>
-      <p>Only BDAG pairs on Reef count, and for now the tokens with a BDAG pair to swap are NOCAP and COOKED. More pairs will appear as new tokens launch on Reef, and the REEF/BDAG pool only opens after the presale closes. A swap has to move at least 1,000 BDAG to count. Check the Airdrop section for the exact rules.</p></details>
-    <details><summary>Does buying at 150 and a pool opening at 225 mean a profit?</summary>
-      <p>No. The 225 is only the ratio the pool starts at. The pool is small, so the first sales will push the price down, and there may be many sellers. You could end up with REEF worth less than you paid, or very little.</p></details>
-    <details><summary>What if the presale doesn't sell out?</summary>
-      <p>The pool still opens at exactly 225 BDAG per REEF, just with less depth: it pairs whatever was raised. Every unsold presale REEF goes to the dead address, so an under-filled sale can't benefit the team.</p></details>
-    <details><summary>What stops the team from taking the BDAG?</summary>
-      <p>The presale contract has no owner and no withdraw function for BDAG. The only ways BDAG leaves it are into the pool (<code>finalize()</code>) or back to buyers (<code>refund()</code>). The LP tokens stay inside the same contract for 365 days.</p></details>
-    <details><summary>What happens if the pool can't be launched?</summary>
-      <p>If <code>finalize()</code> hasn't succeeded within 7 days after the sale closes (after Fri Nov 13, 2026, 09:00 UTC+7), every buyer can call <code>refund()</code> and get their BDAG back in full. After the first refund, the launch is permanently cancelled, and the presale REEF stays locked in the contract forever.</p></details>
+      <p>Today: thanking early users and testers (the airdrop), giving Reef its own pool, and as a <b>bond</b> on <a href="/launchpad/">Reef Launchpad</a> (beta), where a project launching a token puts up 1,000 REEF. Planned, not promised: more bonds across Reef, Nodal and Handshake &mdash; for example, a pool creator locking REEF for a &ldquo;bonded&rdquo; badge that is burned automatically if they pull the liquidity soon after launch. You put REEF at risk to be trusted; you don't get paid for holding it. Each of these would be a separate contract, published and tested before it goes live, and announced here.</p></details>
+    <details><summary>The presale didn't sell out. What happened to the rest?</summary>
+      <p>The pool still opened at exactly 225 BDAG per REEF, with less depth: it paired whatever was raised. All 818,065 unsold REEF went to the dead address, so an under-filled sale couldn't benefit the team.</p></details>
+    <details><summary>Could the team have taken the BDAG?</summary>
+      <p>No. The presale contract has no owner and no withdraw function for BDAG. It all went into the pool, and the launch liquidity stays inside the same contract until 6 November 2027.</p></details>
     <details><summary>Has this been audited?</summary>
-      <p>No independent audit. The contracts were tested against Reef's real contracts with the real sale dates, including deliberate attempts to break them, and those tests will be published with the source. That is not the same as an audit. Treat everything here as experimental.</p></details>
+      <p>No independent audit. The contracts were tested against Reef's real contracts with the real sale dates, including deliberate attempts to break them, and those tests are in the public repository. That is not the same as an audit. Treat everything here as experimental.</p></details>
     <details><summary>Could the ticker or name change?</summary>
       <p>The community chain's own ticker might change one day. That would be display-only: nothing in these contracts depends on the name &ldquo;BDAG&rdquo;.</p></details>
     <details><summary>I'm on my phone and it says &ldquo;No wallet found&rdquo;. What do I do?</summary>
@@ -478,15 +492,11 @@ footer a{text-decoration:underline}
 
 </main>
 
-<footer>
-  <span>$REEF on BlockDAG chain 1404 (community chain). Nothing here is financial, legal or tax advice.</span>
-  <span><a href="/">Open Reef</a> · <a href="/reef/overview.pdf" target="_blank" rel="noopener">Token overview (PDF)</a> · <a href="https://explorer.east.bdag-us.org/" rel="noopener">Explorer</a></span>
-</footer>
 
 <script src="/assets/vendor/ethers-6.17.0.umd.min.js"></script>
 <script>
 // =====================================================================
-// $REEF presale: buy & claim panel
+// REEF presale: buy & claim panel
 // Set `presale` to the deployed ReefPresale address before the sale opens.
 // Until then the panel shows the sale as "coming soon" and every action is off.
 // =====================================================================
@@ -647,10 +657,9 @@ const REEF_CFG = {
     if (me) {
       $("rfPaid").textContent = fmt(me.paid) + " BDAG";
       $("rfReef").textContent = me.settled ? (s.fin ? "Claimed" : "Refunded") : fmt(me.paid / PRICE) + " REEF";
-      $("rfCapLeft").textContent = ["before", "unfunded", "live"].includes(ph) ? fmt(s.cap - me.paid) + " BDAG" : "–";
       $("rfBal").textContent = fmt(me.bal, 2);
     } else {
-      ["rfPaid", "rfReef", "rfCapLeft", "rfBal"].forEach((id) => ($(id).textContent = "–"));
+      ["rfPaid", "rfReef", "rfBal"].forEach((id) => ($(id).textContent = "–"));
     }
 
     const labels = {
@@ -832,7 +841,7 @@ const REEF_CFG = {
   // Show the presale address under Contracts once it is configured
   if (REEF_CFG.presale) {
     const row = $("rfPresaleRow");
-    if (row) row.innerHTML = `<div class="lbl"><b>Presale</b>Buy &amp; claim here only</div><code data-a="${REEF_CFG.presale}"></code><button>Copy</button>`;
+    if (row) row.innerHTML = `<div class="lbl"><b>Presale</b>Claims, and the locked launch liquidity</div><code data-a="${REEF_CFG.presale}"></code><button>Copy</button>`;
   }
 
   load();
@@ -841,7 +850,6 @@ const REEF_CFG = {
 </script>
 <script>
 (function(){
-  var START = 1791338400, END = 1793930400, REFUND = END + 7*86400;
   var EXPLORER = "https://explorer.east.bdag-us.org/address/";
 
   // addresses: render full address as explorer link + copy button
@@ -857,23 +865,19 @@ const REEF_CFG = {
     });
   });
 
-  // viewer's local times
-  try {
-    var f = new Intl.DateTimeFormat(undefined, { weekday:"short", month:"short", day:"numeric", hour:"2-digit", minute:"2-digit", timeZoneName:"short" });
-    document.getElementById("localTimes").textContent = "opens " + f.format(new Date(START*1000)) + ", closes " + f.format(new Date(END*1000));
-  } catch (e) { document.getElementById("localTimes").textContent = "see UTC times above"; }
-
-  // status + countdown (time-based only; the page does not read the chain)
-  var box = document.getElementById("status"), txt = document.getElementById("statusText"), cd = document.getElementById("countdown");
-  function span(s){ var d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60), x=Math.floor(s%60);
-    return (d? d+"d ":"") + String(h).padStart(2,"0")+"h "+String(m).padStart(2,"0")+"m "+String(x).padStart(2,"0")+"s"; }
-  function tick(){
-    var now = Date.now()/1000;
-    if (now < START) { box.className = "status"; cd.textContent = "opens in " + span(START-now); }
-    else if (now <= END) { box.className = "status live"; txt.innerHTML = "<b>Presale and airdrop window are open</b> <span class=\"tz\">until Fri Nov 6, 09:00 UTC+7 (02:00 UTC), or until it sells out</span>"; cd.textContent = "closes in " + span(END-now); }
-    else { box.className = "status closed"; txt.innerHTML = "<b>The sale closed Fri Nov 6 and the REEF/BDAG pool is live.</b> <span class=\"tz\">Presale buyers can claim now, below. Airdrop claims open Mon Nov 9, 09:00 UTC+7 on Reef's home page.</span>"; cd.textContent = ""; }
-  }
-  tick(); setInterval(tick, 1000);
+  // Live figures from Reef's own API. A figure that can't be read stays as a dash.
+  var get = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
+  var set = function (id, v) { document.getElementById(id).textContent = v; };
+  var n0 = function (x) { return Number(x).toLocaleString("en-US", { maximumFractionDigits: 0 }); };
+  get("/api/v1/pairs/reef").then(function (p) { set("lvPrice", Number(p.priceBDAG).toLocaleString("en-US", { maximumFractionDigits: 2 })); set("lvLiq", n0(p.liquidityBDAG)); }).catch(function () {});
+  get("/api/v1/reef/supply").then(function (x) {
+    set("lvCirc", n0(x.circulatingSupply)); set("lvLeft", n0(x.supplyAfterBurns));
+    set("lvBurn", n0(x.burned) + " burned of 21,000,000. No mint, no owner.");
+    var held = function (re) { var h = (x.heldBackBy || []).find(function (b) { return re.test(b.label); }); return h ? Number(h.amount) : 0; };
+    var drop = held(/^Airdrop claim/), pre = held(/^Presale contract/);
+    if (drop > 0) set("lvDrop", n0(drop) + " REEF is still unclaimed. ");
+    if (pre > 0) set("lvPre", n0(pre) + " REEF is still unclaimed. ");
+  }).catch(function () {});
 })();
 </script>
 <script>
@@ -929,5 +933,14 @@ const REEF_CFG = {
   refresh();
 })();
 </script>
+<footer class="rh-foot"><p>REEF on BlockDAG chain 1404 (community chain). Nothing here is financial, legal or tax advice. <a href="/reef/overview.pdf" target="_blank" rel="noopener">Token overview (PDF)</a> · <a href="https://explorer.east.bdag-us.org/" target="_blank" rel="noopener">Explorer</a></p><p><a href="/docs/">Docs</a> · <a href="/roadmap/">Roadmap</a> · <a href="/scoreboard/">Scoreboard</a> · <a href="/launch/">Launch a token</a> · <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a> · <a href="/launchpad/">Launchpad</a> · <a href="/pairs/">Pairs</a> · <a href="/lock/">Reef Lock</a> · <a href="/pay/">Get paid</a> · <a href="/developers/">Developers</a> · <a href="/app/#terminal">Terminal</a> · <a href="/mcp/">Reef MCP</a> · <a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar alerts</a> · <a href="/security/">Security</a> · <a href="/reefguard/">ReefGuard</a> · <a href="/reef/">REEF token</a> · <a href="/portfolio/">Portfolio</a> · <a href="/token/">Token safety reports</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code (GitHub)</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview &amp; testing brief (PDF)</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p></footer>
+<nav class="rh-bottom" aria-label="Sections">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg><span>Home</span></a>
+  <a href="/app/#swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14M7 18l-3-3M7 18l3-3M17 20V6M17 6l-3 3M17 6l3 3"/></svg><span>Swap</span></a>
+  <a href="/app/#pools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c2 0 2-1.5 4.5-1.5S10 15 12 15s2-1.5 4.5-1.5S19 15 21 15M3 19c2 0 2-1.5 4.5-1.5S10 19 12 19s2-1.5 4.5-1.5S19 19 21 19M8 11V5h8v6"/></svg><span>Pools</span></a>
+  <a href="/app/#terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v3M6 15v6M18 3v5M18 17v4M12 3v9M12 18v3M4 6h4v9H4zM16 8h4v9h-4zM10 12h4v6h-4z"/></svg><span>Terminal</span></a>
+  <a href="/app/#launch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 2 5 5.5 5 9.5L15 15H9l-2-2.5C7 8.5 9 5 12 3ZM12 10.5a1.5 1.5 0 1 0 0-.01M9 15l-2 4 3.5-1.5M15 15l2 4-3.5-1.5"/></svg><span>Launchpad</span></a>
+</nav>
+<script src="/head.js?v=1" defer></script>
 </body>
 </html>

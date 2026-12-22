@@ -116,6 +116,7 @@ async function addReefLocks(pools) {
   } catch (e) { /* Reef Lock unreadable: report the other locks and burns only */ }
 }
 
+const BURN_ADDRS = ["0x000000000000000000000000000000000000dead", "0x0000000000000000000000000000000000000000"];
 async function readPairs() {
   const [n] = await rpc([call(FACTORY, SEL.allPairsLength)]);
   const count = Number(big(n));
@@ -140,23 +141,29 @@ async function readPairs() {
   }).filter((p) => p.t0 === WBDAG || p.t1 === WBDAG);
   await addReefLocks(pools);
   const tokens = pools.map((p) => (p.t0 === WBDAG ? p.t1 : p.t0));
-  const meta = await rpc(tokens.flatMap((t) => [call(t, SEL.symbol), call(t, SEL.name), call(t, SEL.decimals), call(t, SEL.totalSupply)]));
+  const meta = await rpc(tokens.flatMap((t) => [call(t, SEL.symbol), call(t, SEL.name), call(t, SEL.decimals), call(t, SEL.totalSupply),
+    ...BURN_ADDRS.map((a) => call(t, SEL.balanceOf + addrWord(a)))]));
+  const M = 4 + BURN_ADDRS.length;
   // One bad token must never break the whole list (ReefGuard, 21 Dec 2026): decimals() outside 0-36 is treated as
   // unreadable (amounts and price come back null), and each pool is built inside its own try.
   return pools.map((p, i) => { try {
-    const rawDec = meta[i * 4 + 2] ? big(meta[i * 4 + 2]) : 18n;
+    const rawDec = meta[i * M + 2] ? big(meta[i * M + 2]) : 18n;
     const token = tokens[i], dec = rawDec <= BigInt(MAX_DEC) ? Number(rawDec) : null;
     const bdagIs0 = p.t0 === WBDAG;
     const rB = bdagIs0 ? p.r0 : p.r1, rT = bdagIs0 ? p.r1 : p.r0;
     const price = dec !== null && rT > 0n ? Number(rB) / 1e18 / (Number(rT) / 10 ** dec) : null;
-    const supply = meta[i * 4 + 3] ? big(meta[i * 4 + 3]) : null;
-    const fdv = supply !== null && rT > 0n ? supply * rB / rT : null; // total supply x pool price, in BDAG wei
+    const supply = meta[i * M + 3] ? big(meta[i * M + 3]) : null;
+    // Tokens sent to the dead or zero address are gone for good, so they don't count towards the FDV.
+    const burned = BURN_ADDRS.reduce((n, _, k) => n + (meta[i * M + 4 + k] ? big(meta[i * M + 4 + k]) : 0n), 0n);
+    const left = supply !== null && burned < supply ? supply - burned : supply;
+    const fdv = left !== null && rT > 0n ? left * rB / rT : null; // supply after burns x pool price, in BDAG wei
     return {
-      pair: p.pair, token, symbol: str(meta[i * 4]), name: str(meta[i * 4 + 1]), decimals: dec,
+      pair: p.pair, token, symbol: str(meta[i * M]), name: str(meta[i * M + 1]), decimals: dec,
       reserveBDAG: units(rB, 18), reserveToken: units(rT, dec),
       priceBDAG: price, // BDAG per 1 token, from this pool's reserves (not a price feed)
       totalSupply: supply !== null ? units(supply, dec) : null,
-      fdvBDAG: fdv !== null ? units(fdv, 18) : null, // fully diluted value = total supply x priceBDAG
+      supplyAfterBurns: left !== null ? units(left, dec) : null, // without what sits at the dead and zero addresses
+      fdvBDAG: fdv !== null ? units(fdv, 18) : null, // fully diluted value = supply after burns x priceBDAG
       liquidityBDAG: units(rB * 2n, 18), // both sides of the pool, valued in BDAG
       lpLockedOrBurnedPct: p.supply > 0n ? Number((p.locked * 10000n) / p.supply) / 100 : 0, lpHeldBy: p.heldBy,
       lpHolders: p.lpHolders, // each known lock or burn address holding this pool's LP, with its share
