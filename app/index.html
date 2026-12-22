@@ -35,7 +35,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/reef.css?v=20261222c">
+<link rel="stylesheet" href="/reef.css?v=20261223a">
 </head>
 <body>
 
@@ -321,6 +321,11 @@
       </div>
 
       <div class="msg" id="poolMsg"></div>
+      <div class="lpcard" id="lpCard" hidden>
+        <div class="lptop"><b id="lpName"></b><span id="lpBal"></span></div>
+        <div class="crow"><a id="lpLink" target="_blank" rel="noopener"></a><button type="button" class="copybtn" id="lpCopy">Copy</button><button type="button" class="qbtn" id="lpAdd" hidden>Add to wallet</button></div>
+        <p>Wallets show every Reef LP token as REEF-LP. The address tells you which pool it belongs to. <a id="lpAll" href="/portfolio/">See all your positions</a></p>
+      </div>
       <p class="swapsafe">Providing liquidity carries impermanent-loss risk. <a href="#safety">Safety</a></p>
     </section>
     </div>
@@ -3033,7 +3038,7 @@ async function doZap() {
     if (step === 2) showMsg("pool", `Step 1 went through (you now hold about ${fmt(ethers.formatUnits(got, B.decimals), 6)} ${B.symbol}), but adding liquidity didn't: ${walletErr(e)} Nothing is lost: use Add with both tokens to finish, or keep the tokens.`, "err");
     else showMsg("pool", walletErr(e), "err");
   } finally {
-    refreshBalances(); quoteZap();
+    refreshBalances(); quoteZap(); renderLpCard();
   }
 }
 
@@ -3093,7 +3098,7 @@ async function doRemoveLiquidity() {
     showTxMsg("pool", "Transaction sent:", tx.hash, "info");
     await tx.wait();
     showMsg("pool", "Liquidity removed.", "ok");
-    refreshRemove(); refreshBalances();
+    refreshRemove(); refreshBalances(); renderLpCard();
   } catch (e) {
     showMsg("pool", walletErr(e), "err");
   } finally {
@@ -3410,7 +3415,38 @@ async function refreshBalances() {
   show("#liqABal", () => liqTokA, liqTokA);
   show("#liqBBal", () => liqTokB, liqTokB);
 }
+// Which LP token belongs to the chosen pool: its pair, its address, and what you hold (Solstice1's suggestion, Dec 2026).
+// Every pool's LP token has the same name and symbol on-chain, so a wallet can't tell them apart.
+var lpCardRun = 0; // var: the page can open on Pools before the script gets this far
+async function renderLpCard() {
+  const run = ++lpCardRun, card = $("#lpCard"), a = liqTokA, b = liqTokB, who = account;
+  if (!a || !b) { card.hidden = true; return; }
+  const pair = await pairFor(a, b).catch(() => undefined);
+  if (run !== lpCardRun) return; // another pool was picked meanwhile
+  if (!pair) { card.hidden = true; return; }
+  const [x, y] = isBdagTok(a) ? [b, a] : [a, b];
+  $("#lpName").textContent = `${x.symbol} / ${y.symbol} LP token`;
+  $("#lpLink").textContent = short(pair); $("#lpLink").href = `${EXPLORER}/address/${pair}`; $("#lpLink").title = pair;
+  $("#lpCopy").setAttribute("data-copy", pair); $("#lpCopy").textContent = "Copy";
+  $("#lpAdd").hidden = !window.ethereum; $("#lpAdd").dataset.pair = pair; $("#lpAdd").textContent = "Add to wallet";
+  $("#lpAll").href = "/portfolio/" + (who ? "#address=" + who : "");
+  $("#lpBal").textContent = "";
+  card.hidden = false;
+  if (!who) return;
+  const bal = await new ethers.Contract(pair, PAIR_ABI, ro).balanceOf(who).catch(() => null);
+  if (run === lpCardRun && bal !== null) $("#lpBal").textContent = bal > 0n ? `You hold ${fmt(ethers.formatUnits(bal, 18), 6)}` : "You hold none";
+}
+$("#lpAdd").addEventListener("click", async (e) => {
+  const btn = e.currentTarget, idle = "Add to wallet", say = (t) => { btn.textContent = t; setTimeout(() => { if (btn.textContent === t) btn.textContent = idle; }, 2500); };
+  try {
+    // The wallet adds a token to the network it is on, so it has to be on BlockDAG first.
+    if (Number(await window.ethereum.request({ method: "eth_chainId" })) !== 1404) return say("Switch to BlockDAG first");
+    const ok = await window.ethereum.request({ method: "wallet_watchAsset", params: { type: "ERC20", options: { address: btn.dataset.pair, symbol: "REEF-LP", decimals: 18 } } });
+    say(ok ? "Added" : "Not added");
+  } catch (err) { say("Not added"); }
+});
 function refreshPool() {
+  renderLpCard();
   if (poolSub === "add") quoteLiqFrom("A"); else if (poolSub === "zap") quoteZap(); else refreshRemove();
 }
 function refreshAll() { refreshSwapQuote(); refreshBalances(); if (mode === "pool") refreshPool(); }

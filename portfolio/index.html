@@ -152,7 +152,7 @@ footer a{color:var(--muted)}
 
     <h2>Liquidity positions</h2>
     <div class="tablewrap panel" style="padding:6px 10px"><table><thead><tr><th>Pool</th><th class="num">LP tokens and share</th><th class="num">Your part of the pool</th></tr></thead><tbody id="lpBody"></tbody></table></div>
-    <p class="note">LP tokens (REEF-LP, 18 decimals) are what you receive when you add liquidity, and what you hand back to withdraw it. Each pool has its own LP token contract: the address under the pool name. "Add to wallet" shows that balance in MetaMask and similar wallets. Only LP tokens held by this address count here: liquidity locked in a lock contract belongs to the lock, so it shows under the lock's address instead.</p>
+    <p class="note">LP tokens (REEF-LP, 18 decimals) are what you receive when you add liquidity, and what you hand back to withdraw it. Wallets show every one of them as REEF-LP, so go by the address under the pool name: each pool has its own LP token contract. "Add to wallet" shows that balance in MetaMask and similar wallets. Only LP tokens held by this address count here: liquidity locked in a lock contract belongs to the lock, so it shows under the lock's address instead.</p>
 
     <div class="row"><a class="btn" id="historyLink">Recent transfers in Reef Pay</a><a class="btn" id="explorerLink" target="_blank" rel="noopener">Address on the explorer</a></div>
     <p class="note" id="scanNote"></p>
@@ -250,7 +250,8 @@ async function lookUp(input) {
     $("lpBody").innerHTML = mine.length ? mine.map(m => {
       const pct = Number(m.b * 1000000n / m.ts) / 10000;
       const add = window.ethereum ? `<div><button class="btn small addlp" data-pair="${m.x.addr}">Add to wallet</button></div>` : "";
-      return `<tr><td>${esc(m.x.i0.sym)} / ${esc(m.x.i1.sym)}<div>${link(m.x.addr)}</div></td>
+      const copy = `<div><button class="btn small addlp copylp" data-pair="${m.x.addr}">Copy address</button></div>`;
+      return `<tr><td>${esc(m.x.i0.sym)} / ${esc(m.x.i1.sym)}<div>${link(m.x.addr)}</div>${copy}</td>
         <td class="num"><span class="amt">${fmtLp(m.b)} REEF-LP</span><div class="faint lpof">${pct < 0.01 ? "<0.01" : pct.toFixed(2)}% of the pool's <span class="amt">${fmtLp(m.ts)}</span></div>${add}</td>
         <td class="num"><span class="amt">${fmt(m.r0 * m.b / m.ts, m.x.i0.dec)} ${esc(m.x.i0.sym)}</span><br><span class="amt">${fmt(m.r1 * m.b / m.ts, m.x.i1.dec)} ${esc(m.x.i1.sym)}</span></td></tr>`;
     }).join("") : `<tr><td colspan="3" class="faint">No Reef liquidity held by this address.</td></tr>`;
@@ -264,8 +265,15 @@ async function lookUp(input) {
 }
 // Adds a pool's LP token to the visitor's wallet so the balance shows there too. Asks the wallet; signs nothing.
 $("lpBody").addEventListener("click", async e => {
-  const b = e.target.closest(".addlp"); if (!b || !window.ethereum) return;
+  const b = e.target.closest(".addlp"); if (!b) return;
+  if (b.classList.contains("copylp")) {
+    let ok = true; try { await navigator.clipboard.writeText(b.dataset.pair); } catch { ok = false; }
+    b.textContent = ok ? "Copied" : "Couldn't copy"; setTimeout(() => { b.textContent = "Copy address"; }, 2000); return;
+  }
+  if (!window.ethereum) return;
   try {
+    // The wallet adds a token to the network it is on, so it has to be on BlockDAG first.
+    if (Number(await window.ethereum.request({ method: "eth_chainId" })) !== 1404) { b.textContent = "Switch to BlockDAG first"; setTimeout(() => { b.textContent = "Add to wallet"; }, 2500); return; }
     const ok = await window.ethereum.request({ method: "wallet_watchAsset", params: { type: "ERC20", options: { address: b.dataset.pair, symbol: "REEF-LP", decimals: 18 } } });
     b.textContent = ok ? "Added" : "Not added";
   } catch { b.textContent = "Wallet said no"; }
