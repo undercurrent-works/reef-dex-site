@@ -30,6 +30,10 @@ const SYNC_TOPIC = "0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9ff
 const PAIR_CREATED_TOPIC = "0x0d3648bd0f6ba80134a33ba9275ac585d9d315f0ad8355cddefde31afa28d0e9";
 const FRESH_SECONDS = { tickers: 300, pairs: 120, supply: 300 }; // how long an answer is served before a background refresh
 const KEEP_SECONDS = 1800; // how long a stale answer may still be served while the chain is slow or a refresh fails
+// ?quick=1 (Reef's home page): the last stored answer straight away, up to a day old, while a new one is read in the
+// background. The page checks "updated", says it is updating, and asks again. Everyone else never gets an answer older
+// than KEEP_SECONDS.
+const QUICK_SECONDS = 86400;
 
 const SEL = { allPairsLength: "0x574f2ba3", allPairs: "0x1e3dd18b", token0: "0x0dfe1681", token1: "0xd21220a7", getReserves: "0x0902f1ac", totalSupply: "0x18160ddd", balanceOf: "0x70a08231", symbol: "0x95d89b41", name: "0x06fdde03", decimals: "0x313ce567" };
 const word = (n) => BigInt(n).toString(16).padStart(64, "0");
@@ -58,20 +62,33 @@ const units = (v, d = 18) => {
 // Public nodes can fall hundreds of blocks behind (rpc.capedag.com was ~480 behind on 15 Nov 2026, so a new pool
 // was missing from the list). Once per isolate every 30s, ask every node for its block height and only use nodes
 // within MAX_LAG blocks of the highest, highest first; fall back to the full list if that check fails.
-const MAX_LAG = 20;
-let ranked = null, rankedAt = 0;
-async function freshRpcs() {
-  if (ranked && Date.now() - rankedAt < 30000) return ranked;
-  const heights = await Promise.all(RPCS.map(async (url) => {
-    try {
-      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }), signal: AbortSignal.timeout(4000) });
-      const j = await r.json();
-      return { url, h: j && j.result ? Number(BigInt(j.result)) : -1 };
-    } catch (e) { return { url, h: -1 }; }
-  }));
-  const top = Math.max(...heights.map((x) => x.h));
-  if (top < 0) return RPCS;
-  ranked = heights.filter((x) => x.h >= top - MAX_LAG).sort((a, b) => b.h - a.h).map((x) => x.url);
+// It doesn't wait for the slowest node: three answers are enough, or whatever has answered 1.2 s after the first one.
+// Of the nodes that are up to date, the quickest goes first.
+const MAX_LAG = 20, ENOUGH = 3, GRACE_MS = 1200;
+let ranked = null, rankedAt = 0, ranking = null;
+function freshRpcs() {
+  if (ranked && Date.now() - rankedAt < 30000) return Promise.resolve(ranked);
+  return (ranking ||= rankRpcs().finally(() => { ranking = null; }));
+}
+async function rankRpcs() {
+  const heights = []; // in the order they answered
+  await new Promise((done) => {
+    let left = RPCS.length, timer = null;
+    for (const url of RPCS) {
+      fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }), signal: AbortSignal.timeout(4000) })
+        .then((r) => r.json()).then((j) => {
+          if (!j || !j.result) return;
+          heights.push({ url, h: Number(BigInt(j.result)) });
+          if (heights.length >= ENOUGH) done(); else timer ||= setTimeout(done, GRACE_MS);
+        }).catch(() => {}).finally(() => { if (--left === 0) done(); });
+    }
+  });
+  const got = heights.slice();
+  if (!got.length) return RPCS;
+  const top = Math.max(...got.map((x) => x.h));
+  const good = got.filter((x) => x.h >= top - MAX_LAG).map((x) => x.url);
+  // Nodes that hadn't answered yet stay as a last resort; nodes known to be behind are left out.
+  ranked = [...good, ...RPCS.filter((u) => !got.some((x) => x.url === u))];
   rankedAt = Date.now();
   return ranked;
 }
@@ -122,11 +139,11 @@ async function readPairs() {
   const count = Number(big(n));
   const idx = [...Array(count).keys()].filter((i) => !HIDDEN_PAIR_INDEXES.has(i));
   const addrs = (await rpc(idx.map((i) => call(FACTORY, SEL.allPairs + word(i))))).map(toAddr);
-  const base = await rpc(addrs.flatMap((a) => [call(a, SEL.token0), call(a, SEL.token1), call(a, SEL.getReserves), call(a, SEL.totalSupply),
-    ...Object.keys(LP_HOLDERS).map((h) => call(a, SEL.balanceOf + addrWord(h)))]));
-  const per = 4 + Object.keys(LP_HOLDERS).length;
   const lockAddrs = Object.keys(KNOWN_LOCK_GETTER);
-  const untilRaw = await rpc(lockAddrs.map((a) => call(a, KNOWN_LOCK_GETTER[a]))).catch(() => []);
+  const [base, untilRaw] = await Promise.all([rpc(addrs.flatMap((a) => [call(a, SEL.token0), call(a, SEL.token1), call(a, SEL.getReserves), call(a, SEL.totalSupply),
+    ...Object.keys(LP_HOLDERS).map((h) => call(a, SEL.balanceOf + addrWord(h)))])),
+    rpc(lockAddrs.map((a) => call(a, KNOWN_LOCK_GETTER[a]))).catch(() => [])]);
+  const per = 4 + Object.keys(LP_HOLDERS).length;
   const lockUntil = Object.fromEntries(lockAddrs.map((a, k) => [a, untilRaw[k] && untilRaw[k].length >= 66 ? Number(big(untilRaw[k])) : 0]));
   const nowS = Math.floor(Date.now() / 1000);
   const pools = addrs.map((pair, i) => {
@@ -139,10 +156,9 @@ async function readPairs() {
     return { pair, t0, t1, r0, r1, supply, locked, heldBy: held.map(([h]) => LP_HOLDERS[h]),
       lpHolders: held.map(([h, v]) => ({ address: h, label: LP_HOLDERS[h], pct: supply > 0n ? Number((v * 10000n) / supply) / 100 : 0, ...(lockUntil[h] ? { until: lockUntil[h] } : {}) })) };
   }).filter((p) => p.t0 === WBDAG || p.t1 === WBDAG);
-  await addReefLocks(pools);
   const tokens = pools.map((p) => (p.t0 === WBDAG ? p.t1 : p.t0));
-  const meta = await rpc(tokens.flatMap((t) => [call(t, SEL.symbol), call(t, SEL.name), call(t, SEL.decimals), call(t, SEL.totalSupply),
-    ...BURN_ADDRS.map((a) => call(t, SEL.balanceOf + addrWord(a)))]));
+  const [meta] = await Promise.all([rpc(tokens.flatMap((t) => [call(t, SEL.symbol), call(t, SEL.name), call(t, SEL.decimals), call(t, SEL.totalSupply),
+    ...BURN_ADDRS.map((a) => call(t, SEL.balanceOf + addrWord(a)))])), addReefLocks(pools)]);
   const M = 4 + BURN_ADDRS.length;
   // One bad token must never break the whole list (ReefGuard, 21 Dec 2026): decimals() outside 0-36 is treated as
   // unreadable (amounts and price come back null), and each pool is built inside its own try.
@@ -211,9 +227,12 @@ const priceOf = (rB, rT, dec) => (dec !== null && rT > 0n ? Number(rB) / 1e18 / 
 // add and remove ends with Sync(reserves after); a swap's Swap event follows its Sync in the same transaction, so
 // reserves before = reserves after - amounts in + amounts out. Adds and removes don't move the price. No event in
 // the window means the price hasn't moved.
-async function tickers(pools) {
-  const { h, bt, now } = await chainClock();
-  const from = await blockAt(now - 86400, h, now, bt), from7 = await blockAt(now - 7 * 86400, h, now, bt);
+async function tickers() {
+  // The pools and the time window don't depend on each other, so they are read side by side.
+  const [pools, { h, from, from7 }] = await Promise.all([readPairs(), chainClock().then(async ({ h, bt, now }) => {
+    const [from, from7] = await Promise.all([blockAt(now - 86400, h, now, bt), blockAt(now - 7 * 86400, h, now, bt)]);
+    return { h, from, from7 };
+  })]);
   const [ev, created] = await Promise.all([
     getLogs({ address: pools.map((p) => p.pair), topics: [[SYNC_TOPIC, SWAP_TOPIC]] }, from, h).catch(() => null),
     getLogs({ address: FACTORY, topics: [PAIR_CREATED_TOPIC] }, from7, h).catch(() => []),
@@ -242,12 +261,8 @@ async function tickers(pools) {
   });
 }
 
-async function volume24h(p) {
-  const [head] = await rpc([{ method: "eth_blockNumber", params: [] }]);
-  const h = Number(big(head));
-  const [nowB, backB] = await rpc([{ method: "eth_getBlockByNumber", params: ["0x" + h.toString(16), false] }, { method: "eth_getBlockByNumber", params: ["0x" + Math.max(0, h - 20000).toString(16), false] }]);
-  const bt = (Number(nowB.timestamp) - Number(backB.timestamp)) / Math.min(20000, h || 1);
-  const from = await blockAt(Number(nowB.timestamp) - 86400, h, Number(nowB.timestamp), bt || 1);
+const dayWindow = async () => { const { h, bt, now } = await chainClock(); return { h, from: await blockAt(now - 86400, h, now, bt) }; };
+async function volume24h(p, { h, from }) {
   async function logs(a, b) {
     const [r] = await rpc([{ method: "eth_getLogs", params: [{ address: p.pair, topics: [SWAP_TOPIC], fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16) }] }]);
     if (r === null) { if (b - a < 2) throw new Error("logs refused"); const m = Math.floor((a + b) / 2); return [...await logs(a, m), ...await logs(m + 1, b)]; }
@@ -294,8 +309,7 @@ const clean = ({ _bdagIs0, ...rest }) => rest;
 // Builds one answer from the chain. Throws when the chain can't be read.
 async function build(parts) {
   if (parts[0] === "tickers" && parts.length === 1) {
-    const pools = await readPairs();
-    return { kind: "tickers", body: { chainId: 1404, quote: "BDAG", updated: new Date().toISOString(), tickers: await tickers(pools) } };
+    return { kind: "tickers", body: { chainId: 1404, quote: "BDAG", updated: new Date().toISOString(), tickers: await tickers() } };
   }
   if (parts[0] === "reef" && parts.length === 2 && ["supply", "circulating", "total"].includes(parts[1])) {
     const sup = await reefSupply();
@@ -304,19 +318,21 @@ async function build(parts) {
     return { kind: "supply", body };
   }
   if (parts[0] !== "pairs" || parts.length > 2) return null;
+  const win = parts.length === 2 ? dayWindow() : null; // read side by side with the pools
+  if (win) win.catch(() => {}); // a failure is raised where it is used, below
   const pools = await readPairs();
   if (parts.length === 1) return { kind: "pairs", body: { chainId: 1404, quote: "BDAG", updated: new Date().toISOString(), pairs: pools.map(clean) } };
   const want = ALIASES[parts[1]] || parts[1];
   const p = pools.find((x) => x.token === want || x.pair.toLowerCase() === want);
   if (!p) return { kind: "pairs", status: 404, body: { error: "no BDAG pool on Reef for that token or pool address" } };
-  return { kind: "pairs", body: { chainId: 1404, quote: "BDAG", updated: new Date().toISOString(), ...clean(p), ...(await volume24h(p)) } };
+  return { kind: "pairs", body: { chainId: 1404, quote: "BDAG", updated: new Date().toISOString(), ...clean(p), ...(await volume24h(p, await win)) } };
 }
 
-// Stored copies carry the time they were made, and are kept for KEEP_SECONDS so a stale copy can be served.
+// Stored copies carry the time they were made, and are kept for a day; how old a copy may be served is decided on each request.
 async function store(cache, key, made, built) {
   const text = JSON.stringify(built.body);
   await cache.put(key, new Response(text, { status: built.status || 200, headers: {
-    "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${KEEP_SECONDS}`, "x-made": String(made), "x-kind": built.kind } }));
+    "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${QUICK_SECONDS}`, "x-made": String(made), "x-kind": built.kind } }));
   return text;
 }
 const refreshing = new Set(); // one background refresh per answer per isolate
@@ -328,9 +344,11 @@ export async function onRequestGet(ctx) {
   // One cache key per answer: query strings (cache-busters) don't force a fresh read of the chain.
   const key = new Request(url.origin + "/api/v1/" + parts.join("/"));
   const now = Math.floor(Date.now() / 1000);
+  const quick = url.searchParams.get("quick") === "1";
   const hit = await cache.match(key);
-  if (hit) {
-    const made = Number(hit.headers.get("x-made")) || 0, kind = hit.headers.get("x-kind") || "pairs";
+  const made = hit ? Number(hit.headers.get("x-made")) || 0 : 0;
+  if (hit && now - made < (quick ? QUICK_SECONDS : KEEP_SECONDS)) {
+    const kind = hit.headers.get("x-kind") || "pairs";
     const fresh = FRESH_SECONDS[kind] || 120, age = now - made;
     if (age >= fresh && !refreshing.has(key.url)) {
       // Serve the stored copy now; refresh it after the response is sent. If the refresh fails or runs out of CPU,
@@ -340,7 +358,7 @@ export async function onRequestGet(ctx) {
     }
     const body = await hit.text();
     return new Response(body, { status: hit.status, headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*",
-      "cache-control": `public, max-age=${Math.max(30, Math.min(fresh, fresh - age))}` } });
+      "cache-control": quick && age >= fresh ? "no-store" : `public, max-age=${Math.max(30, Math.min(fresh, fresh - age))}` } });
   }
   let built;
   try {

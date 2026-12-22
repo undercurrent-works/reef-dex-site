@@ -95,7 +95,7 @@
   </section>
 
   <section class="sec reefstats" aria-label="REEF token">
-    <div class="rshead"><h2>REEF</h2><span id="rPrice">&ndash;</span><a href="/reef/">About REEF &rarr;</a></div>
+    <div class="rshead"><h2>REEF</h2><span id="rPrice">&ndash;</span><small id="rUpd" hidden>updating&hellip;</small><a href="/reef/">About REEF &rarr;</a></div>
     <div class="g3s">
       <div class="card stat"><span>Market cap</span><b id="rMcap">&ndash;</b><small id="rMcapCh"></small></div>
       <div class="card stat"><span>FDV</span><b id="rFdv">&ndash;</b><small id="rFdvCh"></small></div>
@@ -194,34 +194,52 @@
   var nf = new Intl.NumberFormat("en-GB"), nf1 = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
   var big = function (x) { return x >= 1e6 ? nf1.format(x / 1e6) + "M" : x >= 1e4 ? nf1.format(x / 1e3) + "k" : nf.format(Math.round(x)); };
   var set = function (id, v) { document.getElementById(id).textContent = v; };
-  // REEF at a glance: price, 24h change and volume from Reef's API, supply from /api/v1/reef/supply. Shows dashes,
-  // not zeros, if either can't be read.
+  // REEF at a glance. Each figure appears as soon as its own answer arrives: price from /api/v1/pairs, supply from
+  // /api/v1/reef/supply, 24h volume and change from /api/v1/tickers. ?quick=1 gives the last stored answer at once; if
+  // it is old, the page says so and asks again. Shows dashes, not zeros, for anything that can't be read.
   var cmp = function (x) { return cmp2(x).replace(/\.00(?=[KMB]?$)/, ""); };
   var cmp2 = function (x) { var a = Math.abs(x); return a >= 1e9 ? (x / 1e9).toFixed(2) + "B" : a >= 1e6 ? (x / 1e6).toFixed(2) + "M" : a >= 1e3 ? (x / 1e3).toFixed(2) + "K" : x === 0 ? "0" : x.toFixed(2); };
   var chg = function (id, pct) {
     var el = document.getElementById(id); if (pct === null || pct === undefined || !isFinite(pct)) { el.textContent = ""; return; }
     el.className = pct > 0 ? "up" : pct < 0 ? "down" : ""; el.textContent = (pct > 0 ? "\u25B2 " : pct < 0 ? "\u25BC " : "") + Math.abs(pct).toFixed(2) + "% 24h";
   };
-  var getJ = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
-  Promise.all([getJ("/api/v1/pairs/reef"), getJ("/api/v1/reef/supply").catch(function () { return null; })]).then(function (x) {
-    var p = x[0], s = x[1], price = Number(p.priceBDAG);
-    if (!(price > 0)) return;
-    document.getElementById("rPrice").textContent = (price >= 1 ? price.toFixed(2) : price.toPrecision(4)) + " BDAG";
-    set("rVol", cmp(Number(p.volume24hBDAG || 0)) + " BDAG");
-    document.getElementById("rSwaps").textContent = p.swaps24h != null ? nf.format(p.swaps24h) + " swap" + (p.swaps24h === 1 ? "" : "s") : "";
-    var after = s ? Number(s.supplyAfterBurns) : Number(p.totalSupply);
-    var full = Number((s && s.totalSupply) || p.totalSupply);
+  var REEF = "0xb7a1e198767bf0fd4c1c3805b9757369e1c3f416", got = {}, OLD = 15 * 60e3;
+  var isReef = function (p) { return p && String(p.token).toLowerCase() === REEF; };
+  var paintReef = function () {
+    var p = got.pairs && (got.pairs.pairs || []).filter(isReef)[0], t = got.tickers && (got.tickers.tickers || []).filter(isReef)[0], s = got.supply;
+    // Price from whichever of the two answers was read last.
+    var newer = t && (!p || Date.parse(got.tickers.updated) > Date.parse(got.pairs.updated)) ? t : p;
+    var price = newer ? Number(newer.priceBDAG) : 0;
+    if (price > 0) set("rPrice", (price >= 1 ? price.toFixed(2) : price.toPrecision(4)) + " BDAG");
+    if (t) {
+      set("rVol", cmp(Number(t.volume24hBDAG || 0)) + " BDAG");
+      set("rSwaps", t.swaps24h != null ? nf.format(t.swaps24h) + " swap" + (t.swaps24h === 1 ? "" : "s") : "");
+    }
+    var full = Number((s && s.totalSupply) || (p && p.totalSupply)), after = Number((s && s.supplyAfterBurns) || (p && p.supplyAfterBurns));
     if (full > 0) set("rTotal", cmp(full) + " REEF");
-    if (s) { set("rAfter", cmp(after) + " REEF"); document.getElementById("rBurned").textContent = cmp(Number(s.burned)) + " burned (" + (Number(s.burned) / full * 100).toFixed(1) + "%)"; }
-    set("rFdv", cmp(after * price) + " BDAG"); chg("rFdvCh", p.change24hPct);
+    if (after > 0) {
+      set("rAfter", cmp(after) + " REEF");
+      if (full > 0) set("rBurned", cmp(full - after) + " burned (" + ((full - after) / full * 100).toFixed(1) + "%)");
+      if (price > 0) { set("rFdv", cmp(after * price) + " BDAG"); if (t) chg("rFdvCh", t.change24hPct); }
+    }
     if (s) {
       var circ = Number(s.circulatingSupply);
-      set("rMcap", cmp(circ * price) + " BDAG"); chg("rMcapCh", p.change24hPct);
-      set("rCirc", cmp(circ) + " REEF");
-      document.getElementById("rCircPct").textContent = (circ / after * 100).toFixed(1) + "% of supply after burns";
+      set("rCirc", cmp(circ) + " REEF"); set("rCircPct", (circ / after * 100).toFixed(1) + "% of supply after burns");
+      if (price > 0) { set("rMcap", cmp(circ * price) + " BDAG"); if (t) chg("rMcapCh", t.change24hPct); }
     }
-  }).catch(function () {});
-  getJ("/api/v1/pairs").then(function (j) { var n = (j.pairs || j.pools || j).length; if (n > 0) set("gPools", nf.format(n)); }).catch(function () {});
+    if (got.pairs) set("gPools", nf.format(got.pairs.pairs.length));
+    var old = Object.keys(got).some(function (k) { return Date.now() - Date.parse(got[k].updated) > OLD; });
+    document.getElementById("rUpd").hidden = !old;
+  };
+  var load = function (k, u, tries) {
+    var c = new AbortController(), timer = setTimeout(function () { c.abort(); }, 25000);
+    var again = function (ms) { if (tries > 0) setTimeout(function () { load(k, u, tries - 1); }, ms); };
+    fetch(u + "?quick=1", { signal: c.signal, cache: tries < 3 ? "no-store" : "default" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      clearTimeout(timer); got[k] = j; paintReef();
+      if (Date.now() - Date.parse(j.updated) > OLD) again(6000);
+    }).catch(function () { clearTimeout(timer); again(3000); });
+  };
+  load("pairs", "/api/v1/pairs", 3); load("supply", "/api/v1/reef/supply", 3); load("tickers", "/api/v1/tickers", 3);
   fetch("https://data.reefdex.fyi/api/scoreboard?days=7").then(function (r) { return r.json(); }).then(function (s) {
     var w = s.reef.week.this;
     set("gSwaps", nf.format(w.swaps)); set("gWallets", nf.format(w.traders)); set("gVol", big(w.volumeBDAG));
