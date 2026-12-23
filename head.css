@@ -34,8 +34,9 @@ header.rh::before{content:"";display:block;height:3px;background:linear-gradient
 .rh-logo{height:34px;width:auto;display:block;filter:drop-shadow(0 0 10px rgba(235,240,255,.22))}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .rh-logo{filter:invert(1) hue-rotate(180deg)}}
 :root[data-theme="light"] .rh-logo{filter:invert(1) hue-rotate(180deg)}
+/* Sits 2px low on purpose on wide screens: most of the logo's letters are low ones, so true centre looks high. On phones it lines up with the Open Reef button instead. */
 /* The site menu: the usual three lines in a small box, a cross while it's open (Dec 2026: the old arrow was easy to miss) */
-.rh-btn .rh-chev{flex:none;box-sizing:border-box;width:32px;height:32px;padding:6px;border:1px solid var(--line2);border-radius:10px;background:var(--raised);color:var(--text);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rh-btn .rh-chev{flex:none;position:relative;top:2px;box-sizing:border-box;width:32px;height:32px;padding:6px;border:1px solid var(--line2);border-radius:10px;background:var(--raised);color:var(--text);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .rh-btn:hover .rh-chev,.rh-btn[aria-expanded="true"] .rh-chev{border-color:var(--polyp)}
 .rh-btn .mshut,.rh-btn[aria-expanded="true"] .mopen{display:none}
 .rh-btn[aria-expanded="true"] .mshut{display:inline}
@@ -98,7 +99,7 @@ html{scroll-padding-top:84px}
 }
 @media (max-width:440px){.rh-beta{display:none}.rh-logo{height:22px}.rh-wrap{gap:6px;padding-left:12px;padding-right:12px}}
 @media (max-width:380px){.rh-rpc #rpcTxt{display:none}.rh-rpc .rh-dot{margin:0}}
-@media (max-width:440px){.rh-btn .rh-chev{width:30px;height:30px}}
+@media (max-width:440px){.rh-btn .rh-chev{width:30px;height:30px;top:0}}
 @media (max-width:350px){.rh-logo{height:18px}.rh-btn .rh-chev{width:28px;height:28px}.rh-open{padding:8px;font-size:12.5px}}
 @media print{header.rh,.rh-bottom,footer.rh-foot,.rh-jump{display:none}body::before{display:none}}
 @media (max-width:760px){html{scroll-padding-top:120px}nav.toc{top:59px}}

@@ -465,8 +465,9 @@ dialog.contact::backdrop{background:rgba(2,8,11,.6);backdrop-filter:blur(2px)}
 .brand{position:relative}
 header.top{position:relative;z-index:50}
 .brandbtn{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 4px 2px 0;cursor:pointer;color:var(--muted)}
+/* Sits 2px low on purpose on wide screens: most of the logo's letters are low ones, so true centre looks high. On phones it lines up with the Open Reef button instead. */
 /* The site menu: the usual three lines in a small box, a cross while it's open (Dec 2026: the old arrow was easy to miss) */
-.brandbtn .chev{flex:none;box-sizing:border-box;width:32px;height:32px;padding:6px;border:1px solid var(--line2);border-radius:10px;background:var(--raised);color:var(--text);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.brandbtn .chev{flex:none;position:relative;top:2px;box-sizing:border-box;width:32px;height:32px;padding:6px;border:1px solid var(--line2);border-radius:10px;background:var(--raised);color:var(--text);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .brandbtn:hover .chev,.brandbtn[aria-expanded="true"] .chev{border-color:var(--polyp)}
 .brandbtn .mshut,.brandbtn[aria-expanded="true"] .mopen{display:none}
 .brandbtn[aria-expanded="true"] .mshut{display:inline}
@@ -807,7 +808,7 @@ dialog.rpcdlg .rpcname small{white-space:normal;overflow-wrap:anywhere}
 @media (max-width:1060px){nav.tabs a[href$="#partners"]{display:none}}
 @media (min-width:761px) and (max-width:980px){a.wallet{padding-left:12px;padding-right:12px}header.top #rpcBadge{font-size:0;gap:0;padding:8px}header.top #rpcBadge .rpcdot{margin:0}}
 @media (max-width:440px){header.top #rpcBadge{font-size:0;padding:8px}header.top #rpcBadge .rpcdot{margin:0}}
-@media (max-width:440px){.brandbtn .chev{width:30px;height:30px}}
+@media (max-width:440px){.brandbtn .chev{width:30px;height:30px;top:0}}
 @media (max-width:350px){.brand .logo-mark{height:18px}.brandbtn .chev{width:28px;height:28px}header.top .topwrap .btn,header.top .topwrap button.wallet,header.top .topwrap a.wallet{padding:8px;font-size:12.5px}}
 /* Pools list: logo, pair, and the pool's size on the right */
 .poollist li.pl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 11px;align-items:center}
