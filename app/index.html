@@ -324,7 +324,7 @@
       <div class="lpcard" id="lpCard" hidden>
         <div class="lptop"><b id="lpName"></b><span id="lpBal"></span></div>
         <div class="crow"><a id="lpLink" target="_blank" rel="noopener"></a><button type="button" class="copybtn" id="lpCopy">Copy</button><button type="button" class="qbtn" id="lpAdd" hidden>Add to wallet</button></div>
-        <p>Wallets show every Reef LP token as REEF-LP. The address tells you which pool it belongs to. <a id="lpAll" href="/portfolio/">See all your positions</a></p>
+        <p>Wallets show every Reef LP token as REEF-LP, because that name is fixed in the contract. Add to wallet includes the token&rsquo;s logo if it has one, and the address tells you which pool it belongs to. <a id="lpAll" href="/portfolio/">See all your positions</a></p>
       </div>
       <p class="swapsafe">Providing liquidity carries impermanent-loss risk. <a href="#safety">Safety</a></p>
     </section>
@@ -3428,7 +3428,7 @@ async function renderLpCard() {
   $("#lpName").textContent = `${x.symbol} / ${y.symbol} LP token`;
   $("#lpLink").textContent = short(pair); $("#lpLink").href = `${EXPLORER}/address/${pair}`; $("#lpLink").title = pair;
   $("#lpCopy").setAttribute("data-copy", pair); $("#lpCopy").textContent = "Copy";
-  $("#lpAdd").hidden = !window.ethereum; $("#lpAdd").dataset.pair = pair; $("#lpAdd").textContent = "Add to wallet";
+  $("#lpAdd").hidden = !window.ethereum; $("#lpAdd").dataset.pair = pair; $("#lpAdd").dataset.token = x.native ? "" : x.address; $("#lpAdd").textContent = "Add to wallet";
   $("#lpAll").href = "/portfolio/" + (who ? "#address=" + who : "");
   $("#lpBal").textContent = "";
   card.hidden = false;
@@ -3441,7 +3441,9 @@ $("#lpAdd").addEventListener("click", async (e) => {
   try {
     // The wallet adds a token to the network it is on, so it has to be on BlockDAG first.
     if (Number(await window.ethereum.request({ method: "eth_chainId" })) !== 1404) return say("Switch to BlockDAG first");
-    const ok = await window.ethereum.request({ method: "wallet_watchAsset", params: { type: "ERC20", options: { address: btn.dataset.pair, symbol: "REEF-LP", decimals: 18 } } });
+    // The symbol has to be the contract's own (MetaMask refuses any other), so the token's logo tells the LP tokens apart.
+    const image = logoUrl(btn.dataset.token);
+    const ok = await window.ethereum.request({ method: "wallet_watchAsset", params: { type: "ERC20", options: { address: btn.dataset.pair, symbol: "REEF-LP", decimals: 18, ...(image ? { image } : {}) } } });
     say(ok ? "Added" : "Not added");
   } catch (err) { say("Not added"); }
 });
