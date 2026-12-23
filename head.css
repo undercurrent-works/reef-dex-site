@@ -34,8 +34,11 @@ header.rh::before{content:"";display:block;height:3px;background:linear-gradient
 .rh-logo{height:34px;width:auto;display:block;filter:drop-shadow(0 0 10px rgba(235,240,255,.22))}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .rh-logo{filter:invert(1) hue-rotate(180deg)}}
 :root[data-theme="light"] .rh-logo{filter:invert(1) hue-rotate(180deg)}
-.rh-chev{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
-.rh-btn[aria-expanded="true"] .rh-chev{transform:rotate(180deg)}
+/* The site menu: the usual three lines in a small box, a cross while it's open (Dec 2026: the old arrow was easy to miss) */
+.rh-btn .rh-chev{flex:none;box-sizing:border-box;width:32px;height:32px;padding:6px;border:1px solid var(--line2);border-radius:10px;background:var(--raised);color:var(--text);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rh-btn:hover .rh-chev,.rh-btn[aria-expanded="true"] .rh-chev{border-color:var(--polyp)}
+.rh-btn .mshut,.rh-btn[aria-expanded="true"] .mopen{display:none}
+.rh-btn[aria-expanded="true"] .mshut{display:inline}
 .rh-beta{font:700 10.5px/1.4 "Instrument Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--coral-text);border:1px solid var(--coral-soft);border-radius:999px;padding:3px 8px;text-decoration:none;white-space:nowrap}
 .rh-menu{position:absolute;top:calc(100% + 10px);left:0;z-index:60;width:250px;max-height:calc(100vh - 90px);overflow:auto;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .rh-menu[hidden]{display:none}
@@ -95,6 +98,8 @@ html{scroll-padding-top:84px}
 }
 @media (max-width:440px){.rh-beta{display:none}.rh-logo{height:22px}.rh-wrap{gap:6px;padding-left:12px;padding-right:12px}}
 @media (max-width:380px){.rh-rpc #rpcTxt{display:none}.rh-rpc .rh-dot{margin:0}}
+@media (max-width:440px){.rh-btn .rh-chev{width:30px;height:30px}}
+@media (max-width:350px){.rh-logo{height:18px}.rh-btn .rh-chev{width:28px;height:28px}.rh-open{padding:8px;font-size:12.5px}}
 @media print{header.rh,.rh-bottom,footer.rh-foot,.rh-jump{display:none}body::before{display:none}}
 @media (max-width:760px){html{scroll-padding-top:120px}nav.toc{top:59px}}
 @media (max-width:440px){main code{overflow-wrap:anywhere}main table{font-size:12.5px}main td code{word-break:break-word}}

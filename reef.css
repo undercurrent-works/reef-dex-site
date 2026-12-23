@@ -465,8 +465,11 @@ dialog.contact::backdrop{background:rgba(2,8,11,.6);backdrop-filter:blur(2px)}
 .brand{position:relative}
 header.top{position:relative;z-index:50}
 .brandbtn{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 4px 2px 0;cursor:pointer;color:var(--muted)}
-.brandbtn .chev{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
-.brandbtn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+/* The site menu: the usual three lines in a small box, a cross while it's open (Dec 2026: the old arrow was easy to miss) */
+.brandbtn .chev{flex:none;box-sizing:border-box;width:32px;height:32px;padding:6px;border:1px solid var(--line2);border-radius:10px;background:var(--raised);color:var(--text);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.brandbtn:hover .chev,.brandbtn[aria-expanded="true"] .chev{border-color:var(--polyp)}
+.brandbtn .mshut,.brandbtn[aria-expanded="true"] .mopen{display:none}
+.brandbtn[aria-expanded="true"] .mshut{display:inline}
 .appmenu{position:absolute;top:calc(100% + 10px);left:0;z-index:60;width:250px;max-height:calc(100vh - 90px);overflow:auto;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .appmenu .mgrp{display:flex;flex-direction:column;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
 .appmenu .mgrp b{font:700 15px "Bricolage Grotesque",sans-serif;color:var(--head);margin-bottom:4px}
@@ -756,10 +759,11 @@ main.home{display:block;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
 .home .trust{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:13.5px}
 .home .trust a{color:var(--muted)}
 .home .fine{margin-top:14px;font-size:12.5px;color:var(--muted);opacity:.85}
+@media (min-width:861px){.home .g3.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){.home .g3{grid-template-columns:1fr}.home .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Three hero buttons on one line on phones */
-@media (max-width:460px){.home .hero .ctas{gap:8px;flex-wrap:nowrap}.home .hero .ctas .btn{flex:1 1 auto;padding:13px 8px;white-space:nowrap}}
-@media (max-width:360px){.home .hero .ctas .btn{padding:13px 4px;font-size:13.5px}}
+@media (max-width:460px){.home .hero .ctas{gap:8px;flex-wrap:nowrap}.home .hero .ctas .btn{flex:1 1 auto;padding:13px 6px;font-size:14.5px;white-space:nowrap}}
+@media (max-width:360px){.home .hero .ctas{gap:6px}.home .hero .ctas .btn{padding:13px 3px;font-size:13px}}
 @media (max-width:620px){.home .hero h1{font-size:36px}.home .sec>h2{font-size:24px}}
 a.wallet{display:inline-flex;align-items:center;background:var(--tide);color:#fff;font:600 14px "Instrument Sans",sans-serif;padding:10px 16px;border-radius:11px;white-space:nowrap;text-decoration:none}
 a.wallet:hover{box-shadow:0 0 20px -6px var(--coral-soft)}
@@ -802,7 +806,9 @@ dialog.rpcdlg .rpcname small{white-space:normal;overflow-wrap:anywhere}
 /* Header fits at every width (22 Dec 2026): Partners is in the logo menu too, so its tab goes first when space runs out. */
 @media (max-width:1060px){nav.tabs a[href$="#partners"]{display:none}}
 @media (min-width:761px) and (max-width:980px){a.wallet{padding-left:12px;padding-right:12px}header.top #rpcBadge{font-size:0;gap:0;padding:8px}header.top #rpcBadge .rpcdot{margin:0}}
-@media (max-width:380px){header.top #rpcBadge{font-size:0;padding:8px}header.top #rpcBadge .rpcdot{margin:0}}
+@media (max-width:440px){header.top #rpcBadge{font-size:0;padding:8px}header.top #rpcBadge .rpcdot{margin:0}}
+@media (max-width:440px){.brandbtn .chev{width:30px;height:30px}}
+@media (max-width:350px){.brand .logo-mark{height:18px}.brandbtn .chev{width:28px;height:28px}header.top .topwrap .btn,header.top .topwrap button.wallet,header.top .topwrap a.wallet{padding:8px;font-size:12.5px}}
 /* Pools list: logo, pair, and the pool's size on the right */
 .poollist li.pl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 11px;align-items:center}
 .pdot{grid-row:1 / span 2;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background-size:cover;background-position:center;color:#fff;font:700 14px "Instrument Sans",sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.55)}
