@@ -757,6 +757,9 @@ main.home{display:block;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
 .home .trust a{color:var(--muted)}
 .home .fine{margin-top:14px;font-size:12.5px;color:var(--muted);opacity:.85}
 @media (max-width:860px){.home .g3{grid-template-columns:1fr}.home .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Three hero buttons on one line on phones */
+@media (max-width:460px){.home .hero .ctas{gap:8px;flex-wrap:nowrap}.home .hero .ctas .btn{flex:1 1 auto;padding:13px 8px;white-space:nowrap}}
+@media (max-width:360px){.home .hero .ctas .btn{padding:13px 4px;font-size:13.5px}}
 @media (max-width:620px){.home .hero h1{font-size:36px}.home .sec>h2{font-size:24px}}
 a.wallet{display:inline-flex;align-items:center;background:var(--tide);color:#fff;font:600 14px "Instrument Sans",sans-serif;padding:10px 16px;border-radius:11px;white-space:nowrap;text-decoration:none}
 a.wallet:hover{box-shadow:0 0 20px -6px var(--coral-soft)}
