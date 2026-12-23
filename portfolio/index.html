@@ -249,7 +249,7 @@ async function lookUp(input) {
     const mine = lp.filter(Boolean);
     $("lpBody").innerHTML = mine.length ? mine.map(m => {
       const pct = Number(m.b * 1000000n / m.ts) / 10000;
-      const add = window.ethereum ? `<div><button class="btn small addlp" data-pair="${m.x.addr}">Add to wallet</button></div>` : "";
+      const add = window.ethereum ? `<div><button class="btn small addlp" data-pair="${m.x.addr}" data-tokens="${m.x.i0.addr},${m.x.i1.addr}">Add to wallet</button></div>` : "";
       const copy = `<div><button class="btn small addlp copylp" data-pair="${m.x.addr}">Copy address</button></div>`;
       return `<tr><td>${esc(m.x.i0.sym)} / ${esc(m.x.i1.sym)}<div>${link(m.x.addr)}</div>${copy}</td>
         <td class="num"><span class="amt">${fmtLp(m.b)} REEF-LP</span><div class="faint lpof">${pct < 0.01 ? "<0.01" : pct.toFixed(2)}% of the pool's <span class="amt">${fmtLp(m.ts)}</span></div>${add}</td>
@@ -263,6 +263,7 @@ async function lookUp(input) {
   }
   $("lookBtn").disabled = false;
 }
+let logos = null; // token logos, read once when first needed
 // Adds a pool's LP token to the visitor's wallet so the balance shows there too. Asks the wallet; signs nothing.
 $("lpBody").addEventListener("click", async e => {
   const b = e.target.closest(".addlp"); if (!b) return;
@@ -274,7 +275,12 @@ $("lpBody").addEventListener("click", async e => {
   try {
     // The wallet adds a token to the network it is on, so it has to be on BlockDAG first.
     if (Number(await window.ethereum.request({ method: "eth_chainId" })) !== 1404) { b.textContent = "Switch to BlockDAG first"; setTimeout(() => { b.textContent = "Add to wallet"; }, 2500); return; }
-    const ok = await window.ethereum.request({ method: "wallet_watchAsset", params: { type: "ERC20", options: { address: b.dataset.pair, symbol: "REEF-LP", decimals: 18 } } });
+    // Every LP token is called REEF-LP, so the token's logo (if it has one) tells them apart in the wallet.
+    const LOGO_API = "https://logos.reefdex.fyi";
+    logos ||= await fetch(LOGO_API + "/logos/1404", { signal: AbortSignal.timeout(4000) }).then(r => r.json()).then(j => j.tokens || {}).catch(() => null);
+    const withLogo = b.dataset.tokens.toLowerCase().split(",").find(a => logos && /^[0-9a-f]{1,64}$/.test(logos[a] || ""));
+    const image = withLogo ? `${LOGO_API}/logo/1404/${withLogo}?v=${logos[withLogo]}` : null;
+    const ok = await window.ethereum.request({ method: "wallet_watchAsset", params: { type: "ERC20", options: { address: b.dataset.pair, symbol: "REEF-LP", decimals: 18, ...(image ? { image } : {}) } } });
     b.textContent = ok ? "Added" : "Not added";
   } catch { b.textContent = "Wallet said no"; }
 });
