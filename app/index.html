@@ -2869,13 +2869,13 @@ async function quoteLiqFrom(side) {
   try {
     if (side === "A") {
       const vA = $("#liqAAmt").value.trim();
-      if (!vA || Number(vA) <= 0) { $("#liqBAmt").value = ""; renderPoolAirdrop(); return; }
+      if (!vA || Number(vA) <= 0) { $("#liqBAmt").value = ""; renderPoolAirdrop(); setAddBtn("Enter an amount", false); return; }
       const aIn = ethers.parseUnits(vA, liqTokA.decimals);
       const bOut = (aIn * rB) / rA;
       $("#liqBAmt").value = ethers.formatUnits(bOut, liqTokB.decimals);
     } else {
       const vB = $("#liqBAmt").value.trim();
-      if (!vB || Number(vB) <= 0) { $("#liqAAmt").value = ""; renderPoolAirdrop(); return; }
+      if (!vB || Number(vB) <= 0) { $("#liqAAmt").value = ""; renderPoolAirdrop(); setAddBtn("Enter an amount", false); return; }
       const bIn = ethers.parseUnits(vB, liqTokB.decimals);
       const aOut = (bIn * rA) / rB;
       $("#liqAAmt").value = ethers.formatUnits(aOut, liqTokA.decimals);
