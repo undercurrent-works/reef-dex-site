@@ -159,6 +159,10 @@ td.in{color:var(--good)}td.out{color:var(--coral-text)}
 </header>
 <div class="betabar">No contract, nothing held: a link sends tokens straight from the payer's wallet to the address in it. Payments can't be reversed.</div>
 <main>
+<section id="loadView" hidden>
+  <h1>Payment request</h1>
+  <p class="lede" role="status">Loading the payment…</p>
+</section>
 <section id="payView" hidden>
   <h1>Payment request</h1>
   <p class="lede">Someone has asked you to pay them on BlockDAG (chain 1404). The payment goes straight from your wallet to their address.</p>
@@ -235,6 +239,7 @@ td.in{color:var(--good)}td.out{color:var(--coral-text)}
 <script>
 "use strict";
 const CFG = { chainId: 1404, chainHex: "0x57c", name: "BlockDAG", explorer: "https://explorer.east.bdag-us.org",
+  factory: "0x9603042044b6B1A1637c508F731ba01219142239", wbdag: "0x62ba5c4F067989a7f6644488C875bEa69Bfa1FBA",
   rpcs: ["https://rpc.community.bdag-us.org", "https://rpc.capedag.com", "https://rpc.bdagexplorer.com", "https://rpc.england.bdag-us.org"] };
 // Native BDAG plus the tokens with Reef's main pools. Matched by contract address only.
 const TOKENS = [
@@ -285,6 +290,18 @@ function findToken(key) {
   return BY_SYM[k] || EXTRA.get(k) || null;
 }
 
+// The same, straight from the chain: Reef's API can take a while or fail when nobody has asked it for some time, and a
+// good link must still open. Same rule as the list: the token needs a BDAG pool on Reef. null = it has none.
+async function readReefToken(addr) {
+  const p = await provider(), a = ethers.getAddress(addr);
+  const c = new ethers.Contract(a, ["function symbol() view returns (string)", "function decimals() view returns (uint8)"], p);
+  const f = new ethers.Contract(CFG.factory, ["function getPair(address,address) view returns (address)"], p);
+  if (await f.getPair(a, CFG.wbdag) === ethers.ZeroAddress) return null;
+  const [sym, dec] = await Promise.all([c.symbol(), c.decimals()]);
+  if (!EXTRA.has(a.toLowerCase())) EXTRA.set(a.toLowerCase(), { sym: String(sym || "token").slice(0, 16), name: "", addr: a, dec: Number(dec), extra: true });
+  return EXTRA.get(a.toLowerCase());
+}
+
 // Watches for a Transfer of exactly `amount` of `token` to `to`, from block `fromBlock` on (tokens only), and ignores
 // any made before `notBefore` (unix seconds, e.g. the invoice's issue date). A link isn't tied to one payment: anyone
 // can send the same amount, and two links for the same amount match the same transfer. So a match is reported as
@@ -312,7 +329,7 @@ function watchPayment(statusEl, textEl, token, to, amount, fromBlock, onSeen, no
             const from = ethers.getAddress("0x" + l.topics[1].slice(26));
             const when = ts ? new Date(ts * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
             if (stopped) return;
-            set(onSeen ? "seen" : "paid", `<b>Payment found</b>&nbsp;${fmtExact(amount, token.dec)} ${token.sym} from <code>${short(from)}</code>${when ? " on " + when : ""} · <a href="${CFG.explorer}/tx/${l.transactionHash}" target="_blank" rel="noopener">view transaction</a><br><span class="faint">Anyone can send the same amount, so check this payment is the one for this ${onSeen ? "invoice" : "link"}.</span>`);
+            set(onSeen ? "seen" : "paid", `<b>Payment found</b>&nbsp;${fmtExact(amount, token.dec)} ${esc(token.sym)} from <code>${short(from)}</code>${when ? " on " + when : ""} · <a href="${CFG.explorer}/tx/${l.transactionHash}" target="_blank" rel="noopener">view transaction</a><br><span class="faint">Anyone can send the same amount, so check this payment is the one for this ${onSeen ? "invoice" : "link"}.</span>`);
             if (onSeen) onSeen({ hash: l.transactionHash, from });
             stopped = true; return;
           }
@@ -571,7 +588,14 @@ $("csvBtn").onclick = () => {
 async function payerView(q) {
   let to, token, amount, block;
   const tk = (q.get("t") || "").trim();
-  if (/^0x[0-9a-fA-F]{40}$/.test(tk) && !findToken(tk)) await loadReefTokens();
+  if (/^0x[0-9a-fA-F]{40}$/.test(tk) && !findToken(tk)) {
+    $("mainView").hidden = true; $("loadView").hidden = false;
+    // Reef's list and the chain at the same time: whichever knows the token first. `found` is null when it has no pool.
+    const listed = loadReefTokens().then(() => { if (!findToken(tk)) throw 0; return true; });
+    const found = await Promise.any([listed, readReefToken(tk)]).catch(() => undefined);
+    $("loadView").hidden = true; $("mainView").hidden = false;
+    if (found === undefined) { $("getErr").textContent = "Couldn't load this payment just now. Reload the page to try again."; return; }
+  }
   try { to = ethers.getAddress(q.get("to")); token = findToken(tk); if (!token) throw 0; amount = ethers.parseUnits(q.get("a"), token.dec); if (amount <= 0n) throw 0; block = parseInt(q.get("b") || "0", 10); }
   catch { $("getErr").textContent = "That payment link is broken or incomplete. Ask the sender for a new one."; return; }
   $("mainView").hidden = true; $("payView").hidden = false;
@@ -590,7 +614,7 @@ async function payerView(q) {
     paid = true; stopWatch();
     $("payBtn").disabled = true; $("payBtn").textContent = "Already paid"; $("noWallet").hidden = true; if (inv) inv.paid();
     $("pStatus").hidden = false; $("pStatus").className = "status paid";
-    $("pStatusText").innerHTML = `<b>Paid ✓</b>&nbsp;${fmtExact(amount, token.dec)} ${token.sym} received for this link · <a href="${CFG.explorer}/tx/${hash}" target="_blank" rel="noopener">view transaction</a>`;
+    $("pStatusText").innerHTML = `<b>Paid ✓</b>&nbsp;${fmtExact(amount, token.dec)} ${esc(token.sym)} received for this link · <a href="${CFG.explorer}/tx/${hash}" target="_blank" rel="noopener">view transaction</a>`;
   };
   const seen = () => { if (!paid && inv) inv.seen(); $("payHint").hidden = false; };
   const issuedTs = /^\d{4}-\d{2}-\d{2}$/.test(q.get("d") || "") ? Date.parse(q.get("d") + "T00:00:00Z") / 1000 : 0;
