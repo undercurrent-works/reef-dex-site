@@ -24,11 +24,11 @@ h1,h2,h3,h4{color:var(--head)}
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]) .logo-mark{filter:invert(1) hue-rotate(180deg)}
-  :root:not([data-theme="dark"]){--bg:#e6f4f6;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
+  :root:not([data-theme="dark"]){--bg:#e6f4f6;--ember:#c0432c;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
 }
 /* theme switch: light by choice */
 :root[data-theme="light"] .logo-mark{filter:invert(1) hue-rotate(180deg)}
-  :root[data-theme="light"]{--bg:#e6f4f6;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
+  :root[data-theme="light"]{--bg:#e6f4f6;--ember:#c0432c;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
 
 :root[data-theme="dark"]{--bg:var(--ink)}
 *{box-sizing:border-box}
@@ -105,7 +105,7 @@ footer a{color:var(--muted)}
           <a href="/portfolio/">Portfolio</a><a href="/pay/">Get paid</a><a href="/app/#terminal">Terminal: every token, live</a><a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar: live alerts (Telegram)</a><a href="/app/#airdrop">REEF airdrop check</a><a href="/token/">Token safety reports</a><a href="/pairs/">Pair pages</a><a href="/lock/">Reef Lock</a><a href="/cards/">COOKED &times; NOCAP cards</a><a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>
         </div>
         <div class="mgrp"><b>Resources</b>
-          <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/roadmap/">Roadmap</a><a href="/scoreboard/">1404 scoreboard</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview brief (PDF)</a><a href="/reef/">REEF token</a><a href="/app/#partners">Partners</a>
+          <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/roadmap/">Roadmap</a><a href="/scoreboard/">1404 scoreboard</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview (PDF)</a><a href="/reef/">REEF token</a><a href="/app/#partners">Partners</a>
         </div>
         <div class="mgrp"><b>Legal</b>
           <a href="/app/#safety">Safety, risks &amp; contracts</a><a href="/app/#faq">Read before you trade (FAQ)</a>
@@ -293,7 +293,7 @@ $("walletBtn").onclick = async () => {
 };
 { const m = location.hash.match(/^#address=(0x[0-9a-fA-F]{40})$/); if (m) lookUp(m[1]); }
 </script>
-<footer class="rh-foot"><p>Reef Portfolio is a read-only page of Reef on BlockDAG chain 1404 (community chain). Nothing here is financial, legal or tax advice, and a token appearing here is not an endorsement.</p><p><a href="/docs/">Docs</a> · <a href="/roadmap/">Roadmap</a> · <a href="/scoreboard/">Scoreboard</a> · <a href="/launch/">Launch a token</a> · <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a> · <a href="/launchpad/">Launchpad</a> · <a href="/pairs/">Pairs</a> · <a href="/lock/">Reef Lock</a> · <a href="/pay/">Get paid</a> · <a href="/developers/">Developers</a> · <a href="/app/#terminal">Terminal</a> · <a href="/mcp/">Reef MCP</a> · <a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar alerts</a> · <a href="/security/">Security</a> · <a href="/reefguard/">ReefGuard</a> · <a href="/reef/">REEF token</a> · <a href="/portfolio/">Portfolio</a> · <a href="/token/">Token safety reports</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code (GitHub)</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview &amp; testing brief (PDF)</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p></footer>
+<footer class="rh-foot"><p>Reef Portfolio is a read-only page of Reef on BlockDAG chain 1404 (community chain). Nothing here is financial, legal or tax advice, and a token appearing here is not an endorsement.</p><p><a href="/docs/">Docs</a> · <a href="/roadmap/">Roadmap</a> · <a href="/scoreboard/">Scoreboard</a> · <a href="/launch/">Launch a token</a> · <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a> · <a href="/launchpad/">Launchpad</a> · <a href="/pairs/">Pairs</a> · <a href="/lock/">Reef Lock</a> · <a href="/pay/">Get paid</a> · <a href="/developers/">Developers</a> · <a href="/app/#terminal">Terminal</a> · <a href="/mcp/">Reef MCP</a> · <a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar alerts</a> · <a href="/security/">Security</a> · <a href="/reefguard/">ReefGuard</a> · <a href="/reef/">REEF token</a> · <a href="/portfolio/">Portfolio</a> · <a href="/token/">Token safety reports</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code (GitHub)</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview (PDF)</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p></footer>
 <nav class="rh-bottom" aria-label="Sections">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg><span>Home</span></a>
   <a href="/app/#swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14M7 18l-3-3M7 18l3-3M17 20V6M17 6l-3 3M17 6l3 3"/></svg><span>Swap</span></a>
@@ -301,5 +301,5 @@ $("walletBtn").onclick = async () => {
   <a href="/app/#terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v3M6 15v6M18 3v5M18 17v4M12 3v9M12 18v3M4 6h4v9H4zM16 8h4v9h-4zM10 12h4v6h-4z"/></svg><span>Terminal</span></a>
   <a href="/app/#launch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 2 5 5.5 5 9.5L15 15H9l-2-2.5C7 8.5 9 5 12 3ZM12 10.5a1.5 1.5 0 1 0 0-.01M9 15l-2 4 3.5-1.5M15 15l2 4-3.5-1.5"/></svg><span>Launchpad</span></a>
 </nav>
-<script src="/head.js?v=1" defer></script>
+<script src="/head.js?v=2" defer></script>
 </body></html>

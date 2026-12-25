@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Reef: overview</title>
+<!-- Source of reefdex.fyi/overview.pdf. Change this file, then rebuild the PDF: node build-overview.cjs (in this folder). -->
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Instrument+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--ac:#0a6a96;--ac2:#c23a5e;--soft:#e8f4f8}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font:400 11pt/1.5 "Instrument Sans","Helvetica Neue",Arial,sans-serif;color:#12242a;background:#fff}
+.page{width:210mm;min-height:297mm;padding:15mm 16mm 13mm;position:relative;break-after:page}
+.page:last-child{break-after:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10mm;padding-bottom:4.5mm;border-bottom:.6mm solid var(--ac)}
+.brand{font:800 19pt/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;color:#0b1f24}.brand i{font-style:normal;color:var(--ac2)}
+.meta{font-size:9.5pt;line-height:1.45;color:#4a6067;text-align:right}
+h1{font:800 27pt/1.12 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin:9mm 0 3.5mm;color:#0b1f24;max-width:165mm}
+.lead{font-size:12.5pt;line-height:1.5;color:#33494f;margin:0 0 6.5mm;max-width:170mm}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:0 0 7mm}
+.fact{background:var(--soft);border-radius:3mm;padding:4mm 4.5mm}
+.fact b{display:block;font:800 17pt/1.1 "Bricolage Grotesque",sans-serif;color:var(--ac);margin-bottom:1.2mm}
+.fact span{font-size:10pt;line-height:1.42;color:#33494f;display:block}
+h2{font:700 15pt/1.2 "Bricolage Grotesque",sans-serif;margin:7mm 0 2.5mm;color:#0b1f24;break-after:avoid}
+p{margin:0 0 2.5mm}
+table{width:100%;border-collapse:collapse;font-size:10.5pt;line-height:1.42}
+tr{break-inside:avoid}
+td{border-top:.25mm solid #d6e2e5;padding:1.9mm 2mm 1.9mm 0;vertical-align:top}
+tr:last-child td{border-bottom:.25mm solid #d6e2e5}
+td:first-child{font-weight:600;width:41mm;color:#0b1f24}
+.addr td:first-child{width:52mm}
+code{font:400 9.3pt/1.4 "JetBrains Mono",monospace;color:#33494f;word-break:break-all}
+.steps{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:4mm;margin:0 0 1mm}
+.step{border:.25mm solid #d6e2e5;border-radius:3mm;padding:3.6mm 4mm;font-size:10.5pt;line-height:1.42;color:#33494f}
+.step b{display:block;color:var(--ac);font-size:11pt;margin-bottom:.8mm}
+.note{background:#fff6e6;border-radius:3mm;padding:3.6mm 4.5mm;font-size:10.5pt;line-height:1.45;color:#5c4200;margin:6mm 0 0}
+.note b{color:#4a3500}
+.foot{margin-top:6mm;font-size:9.5pt;line-height:1.5;color:#4a6067}
+a{color:inherit;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="top"><div class="brand">reef<i>.</i>dex</div><div class="meta">Overview · 25 December 2026<br>reefdex.fyi · BlockDAG chain 1404</div></div>
+<h1>The exchange for chain 1404</h1>
+<p class="lead">Swap any token on the chain, add liquidity and earn a share of every trade, or launch a token of your own. You trade from your own wallet, and nobody can freeze a pool.</p>
+<div class="facts"><div class=fact><b>0.30% a swap</b><span>0.25% goes to the people who provide liquidity, 0.05% to Reef&rsquo;s treasury.</span></div><div class=fact><b>No owner</b><span>Nobody can pause trading, block a wallet or move your funds.</span></div><div class=fact><b>547 swaps</b><span>by 51 wallets, across 16 pools, since Reef opened. Counted on 25 December 2026.</span></div></div>
+<h2>What you can do</h2>
+<table><tr><td>Swap</td><td>Trade BDAG and any token that has a pool. You see the price impact and the least you&rsquo;ll receive before you sign.</td></tr><tr><td>Set a price</td><td>The Limit tab posts your order as an offer on Handshake. It fills when someone takes it.</td></tr><tr><td>Provide liquidity</td><td>Add both tokens, or just one and Reef splits it for you. You can take your share out at any time.</td></tr><tr><td>Launch a token</td><td>Make one in The Kitchen with no code, or follow the free launch guide. Reef Launchpad (token sales) is paused for now.</td></tr><tr><td>Lock liquidity</td><td>Reef Lock holds liquidity or any token until a date you choose, from 30 days to 10 years. Nobody can unlock it early, including Reef.</td></tr><tr><td>Follow the market</td><td>The Terminal shows every token live: price, volume, trades, liquidity and locks. Reef Sonar posts alerts on Telegram.</td></tr><tr><td>Check a token</td><td>A report shows what its code can do, who holds it and how its liquidity is held.</td></tr><tr><td>Get paid</td><td>Payment links and invoices, paid straight to your wallet.</td></tr><tr><td>Build on it</td><td>A free data API, a pool widget, and Reef MCP for AI assistants.</td></tr></table>
+<h2>What it costs</h2>
+<p>A swap costs 0.30% of what you pay in. Creating a pool and adding or removing liquidity are free. Reef Lock is 100 BDAG a lock. Reef Launchpad takes 2% of the BDAG raised, only if the sale launches. The network fee is on top.</p>
+</div>
+<div class="page">
+<h2 style='margin-top:0'>How it&rsquo;s kept safe</h2>
+<table><tr><td>Core contracts</td><td>The Router and Factory have no owner and can&rsquo;t be changed. The design follows Uniswap V2, with every difference listed on the security page.</td></tr><tr><td>One admin setting</td><td>Where the 0.05% fee goes. Two of three hardware wallets must sign.</td></tr><tr><td>Approvals</td><td>Reef only asks to use the exact amount you&rsquo;re trading. &ldquo;Your approvals&rdquo; in the app lets you check and cancel old ones.</td></tr><tr><td>Tests</td><td>Eight safety rules held through 200,000 random actions (4 November 2026).</td></tr><tr><td>Review</td><td>An AI-assisted security review found no critical or high issues (2 October 2026). It isn&rsquo;t an independent audit.</td></tr><tr><td>Bug bounty</td><td>ReefGuard pays for confirmed bugs. 16 reports paid so far, all listed.</td></tr><tr><td>Still to do</td><td>An independent audit, paid for from Reef&rsquo;s own fees or sponsors.</td></tr></table>
+<h2>Contracts</h2>
+<table class="addr"><tr><td>Router</td><td><code>0xbd6fbA41Ab84292163A599510a12d6Bf8B7CCc76</code></td></tr><tr><td>Factory</td><td><code>0x9603042044b6B1A1637c508F731ba01219142239</code></td></tr><tr><td>WBDAG (wrapped BDAG)</td><td><code>0x62ba5c4F067989a7f6644488C875bEa69Bfa1FBA</code></td></tr><tr><td>Reef Lock</td><td><code>0xD999D2e6eFC1d30143e23c3cC736ADedFf95c2a1</code></td></tr><tr><td>Admin (2 of 3)</td><td><code>0x4E2401bFD24c66166fABF9Cc5cD5B6B2c5c860fc</code></td></tr><tr><td>Treasury</td><td><code>0xECc48Bca8c28Caa8e980E308DFb08B8dEfE86267</code></td></tr><tr><td>REEF token</td><td><code>0xb7a1e198767bf0fd4C1C3805b9757369e1c3F416</code></td></tr></table>
+<h2>The REEF token</h2>
+<p>21,000,000 REEF were made once. There is no owner and no way to make more. Holding REEF pays nothing and gives no vote. The launch liquidity is locked until 6 November 2027. Supply, locks and every address are at reefdex.fyi/reef.</p>
+<div class="note"><b>Know the risks.</b> Reef is unaudited beta software on an early-stage chain. Most pools are small, so a large trade moves the price. Anyone can list any token, so check its address and safety report first. Providing liquidity can lose money when prices move. Only use what you can afford to lose.</div>
+<div class="foot">Built by Undercurrent Works. Questions: hello@reefdex.fyi. Report a bug privately: security@reefdex.fyi. X: @undercurrent107.<br>Facts checked on 25 December 2026. Live figures: reefdex.fyi/scoreboard. Nothing here is financial, legal or tax advice.</div>
+</div>
+</body>
+</html>

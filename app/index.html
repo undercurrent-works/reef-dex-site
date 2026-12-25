@@ -35,7 +35,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/reef.css?v=20261223g">
+<link rel="stylesheet" href="/reef.css?v=20261225a">
 </head>
 <body>
 
@@ -74,7 +74,7 @@
           <a href="/portfolio/">Portfolio</a><a href="/pay/">Get paid</a><a href="#terminal">Terminal: every token, live</a><a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar: live alerts (Telegram)</a><a href="#airdrop">REEF airdrop check</a><a href="/token/">Token safety reports</a><a href="/pairs/">Pair pages</a><a href="/lock/">Reef Lock</a><a href="/cards/">COOKED &times; NOCAP cards</a><a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>
         </div>
         <div class="mgrp"><b>Resources</b>
-          <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/roadmap/">Roadmap</a><a href="/scoreboard/">1404 scoreboard</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview brief (PDF)</a><a href="/reef/">REEF token</a><a href="#partners">Partners</a>
+          <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/roadmap/">Roadmap</a><a href="/scoreboard/">1404 scoreboard</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview (PDF)</a><a href="/reef/">REEF token</a><a href="#partners">Partners</a>
         </div>
         <div class="mgrp"><b>Legal</b>
           <a href="#safety">Safety, risks &amp; contracts</a><a href="#faq">Read before you trade (FAQ)</a>
@@ -142,7 +142,7 @@
       <div class="field">
         <div class="row1"><span>You pay</span><span id="fromBal"></span></div>
         <div class="row2">
-          <input id="fromAmt" type="text" inputmode="decimal" placeholder="0.0">
+          <input id="fromAmt" aria-label="Amount you pay" type="text" inputmode="decimal" placeholder="0.0">
           <button class="tokbtn" id="fromTokBtn" onclick="openPicker('from')"></button>
         </div>
       </div>
@@ -152,7 +152,7 @@
       <div class="field">
         <div class="row1"><span>You receive</span><span></span></div>
         <div class="row2">
-          <input id="toAmt" type="text" placeholder="0.0" readonly>
+          <input id="toAmt" aria-label="Amount you receive" type="text" placeholder="0.0" readonly>
           <button class="tokbtn" id="toTokBtn" onclick="openPicker('to')"></button>
         </div>
       </div>
@@ -204,7 +204,7 @@
     </section>
       <section class="card" id="topCard">
       <h3>Top 5 tokens <span class="poolcount" id="topBasis"></span></h3>
-      <ol class="toplist" id="topList"><div class="empty">Loading&hellip;</div></ol>
+      <ol class="toplist" id="topList"><li class="empty">Loading&hellip;</li></ol>
       <p class="hint" id="topNote">Ranked by BDAG traded through each token's BDAG pool. Rankings are not an endorsement: check the contract before trading.</p>
     </section>
 
@@ -427,7 +427,7 @@
   </section>
 
   <section class="block" id="apply">
-    <div class="sechead"><h2>Launch with Reef Launchpad</h2><p>Launchpad set-ups are paused while Undercurrent Works is being set up as a registered business.</p></div>
+    <div class="sechead"><h2>Launch with Reef Launchpad</h2><p>Launchpad set-ups are paused for now.</p></div>
     <div class="card">
       <p style="margin-top:0">You can still register interest: tell us what your token is, the team, how much you want to raise and when, and we'll come back to you when set-ups reopen. When they do, we check the token and the project, agree the sale settings with you, then deploy, verify and list the sale. Projects and buyers in the US and UK can't take part.</p>
       <div class="lpcta" style="margin-top:6px"><a class="go" href="mailto:hello@reefdex.fyi?subject=Reef%20Launchpad%20enquiry" data-contact="Reef Launchpad enquiry">Register interest</a></div>
@@ -556,7 +556,7 @@
 </div>
 
 <footer class="appfoot">
-  <p class="footlinks" style="font-size:13px;margin:0 0 14px"><a href="/docs/">Docs</a> · <a href="/roadmap/">Roadmap</a> · <a href="/scoreboard/">Scoreboard</a> · <a href="/launch/">Launch a token</a> · <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a> · <a href="/launchpad/">Launchpad</a> · <a href="/pairs/">Pairs</a> · <a href="/lock/">Reef Lock</a> · <a href="/pay/">Get paid</a> · <a href="/developers/">Developers</a> · <a href="#terminal">Terminal</a> · <a href="/mcp/">Reef MCP</a> · <a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar alerts</a> · <a href="/security/">Security</a> · <a href="/reefguard/">ReefGuard</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code (GitHub)</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview &amp; testing brief (PDF)</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p>
+  <p class="footlinks" style="font-size:13px;margin:0 0 14px"><a href="/docs/">Docs</a> · <a href="/roadmap/">Roadmap</a> · <a href="/scoreboard/">Scoreboard</a> · <a href="/launch/">Launch a token</a> · <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a> · <a href="/launchpad/">Launchpad</a> · <a href="/pairs/">Pairs</a> · <a href="/lock/">Reef Lock</a> · <a href="/pay/">Get paid</a> · <a href="/developers/">Developers</a> · <a href="#terminal">Terminal</a> · <a href="/mcp/">Reef MCP</a> · <a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar alerts</a> · <a href="/security/">Security</a> · <a href="/reefguard/">ReefGuard</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code (GitHub)</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview (PDF)</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p>
 </footer>
 
 <nav class="bottomnav" aria-label="Sections">
@@ -611,13 +611,13 @@
 // ---------- Config ----------
 const CHAIN_ID = 1404;
 const CHAIN_ID_HEX = "0x57c";
-// RPC endpoints. The live list comes from https://www.nodaldex.fyi/api/rpcs, which follows the community
+// RPC endpoints. The live list comes from https://nodaldex.fyi/api/rpcs, which follows the community
 // node board (bdag.community/chain#nodes): nodes that shut down drop off and new ones appear without
 // a site update. Only nodes the board finds on chain 1404, near the head and with matching block
 // hashes are used for reads. The built-in list below is used until the live list loads, if it
 // can't be loaded, and for the wallet's "add network" prompt. Last reviewed 5 Nov 2026 (rpc.blockdag.engineering removed: it no longer resolves): the community
 // gateway (rpc.community.bdag-us.org) goes first; the individual nodes are fallbacks.
-const RPC_LIST_URL = "https://www.nodaldex.fyi/api/rpcs";
+const RPC_LIST_URL = "https://nodaldex.fyi/api/rpcs";
 const RPC_NAMES = {
   "rpc.community.bdag-us.org": "BDAG Community RPC",
   "rpc.bdagexplorer.com": "BDAG Explorer",
@@ -3282,7 +3282,7 @@ async function loadTopTokens() {
       });
       return { byVol: anyVol, top: list.slice(0, 5) };
     });
-    if (!rows || !rows.top || !rows.top.length) { list.innerHTML = '<div class="empty">No BDAG pools yet.</div>'; return; }
+    if (!rows || !rows.top || !rows.top.length) { list.innerHTML = '<li class="empty">No BDAG pools yet.</li>'; return; }
     basis.textContent = rows.byVol ? "· 24h volume" : "· by liquidity";
     $("#topNote").textContent = rows.byVol
       ? "Ranked by BDAG traded in about the last 24 hours. Tap one to swap. Not an endorsement: check the contract first."
@@ -3315,7 +3315,7 @@ async function loadTopTokens() {
     lkg.set("top5", { html: list.innerHTML, basis: basis.textContent, note: $("#topNote").textContent, tokens: infos });
   } catch (e) {
     if (list.classList.contains("stale")) basis.textContent += " · last loaded, couldn't refresh";
-    else if (!list.querySelector("li[data-token]")) list.innerHTML = '<div class="empty">Could not load the ranking right now.</div>';
+    else if (!list.querySelector("li[data-token]")) list.innerHTML = '<li class="empty">Could not load the ranking right now.</li>';
   } finally { topLoading = false; }
 }
 function openTopSwap(t) {

@@ -38,11 +38,11 @@ h1,h2,h3,h4{color:var(--head)}
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]) .logo-mark{filter:invert(1) hue-rotate(180deg)}
-  :root:not([data-theme="dark"]){--bg:#e6f4f6;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
+  :root:not([data-theme="dark"]){--bg:#e6f4f6;--ember:#c0432c;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
 }
 /* theme switch: light by choice */
 :root[data-theme="light"] .logo-mark{filter:invert(1) hue-rotate(180deg)}
-  :root[data-theme="light"]{--bg:#e6f4f6;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
+  :root[data-theme="light"]{--bg:#e6f4f6;--ember:#c0432c;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
 
 :root[data-theme="dark"]{--bg:var(--ink)}
 *{box-sizing:border-box}
@@ -161,7 +161,7 @@ footer p{margin:0 0 6px}
           <a href="/portfolio/">Portfolio</a><a href="/pay/">Get paid</a><a href="/app/#terminal">Terminal: every token, live</a><a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar: live alerts (Telegram)</a><a href="/app/#airdrop">REEF airdrop check</a><a href="/token/">Token safety reports</a><a href="/pairs/">Pair pages</a><a href="/lock/">Reef Lock</a><a href="/cards/">COOKED &times; NOCAP cards</a><a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>
         </div>
         <div class="mgrp"><b>Resources</b>
-          <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/roadmap/">Roadmap</a><a href="/scoreboard/">1404 scoreboard</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview brief (PDF)</a><a href="/reef/">REEF token</a><a href="/app/#partners">Partners</a>
+          <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/roadmap/">Roadmap</a><a href="/scoreboard/">1404 scoreboard</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview (PDF)</a><a href="/reef/">REEF token</a><a href="/app/#partners">Partners</a>
         </div>
         <div class="mgrp"><b>Legal</b>
           <a href="/app/#safety">Safety, risks &amp; contracts</a><a href="/app/#faq">Read before you trade (FAQ)</a>
@@ -239,7 +239,7 @@ footer p{margin:0 0 6px}
       </ul>
       <h3>Connect</h3>
       <ol class="steps">
-        <li>Open <a href="/">reefdex.fyi</a> and press <b>Connect wallet</b>.</li>
+        <li>Open the <a href="/app/">Reef app</a> and press <b>Connect wallet</b>.</li>
         <li>The first time, Reef shows a short risk notice. Read it, tick both boxes and continue.</li>
         <li>If your wallet isn't on BlockDAG yet, Reef asks it to add or switch to the network. Approve that in your wallet.</li>
       </ol>
@@ -336,7 +336,7 @@ footer p{margin:0 0 6px}
       <h3>The one privileged role</h3>
       <p>The Factory has a single setting, <code>feeToSetter</code>, which decides where the 0.05% protocol fee goes (or turns it off) and can hand that role to another address. It cannot touch liquidity already in pools or stop anyone trading. It's held by a 2-of-3 multisig with three separate hardware-wallet signers (any two must approve), so no single key can use it and losing one key doesn't lock it.</p>
       <h3>Approvals</h3>
-      <p>When Reef asks you to approve a token, it asks for the exact amount of that trade or deposit, not unlimited spending. You can check and revoke approvals at any time on the explorer or with a tool like revoke.cash if it supports the chain.</p>
+      <p>When Reef asks you to approve a token, it asks for the exact amount of that trade or deposit, not unlimited spending. <b>Your approvals</b>, under the swap box in the <a href="/app/">app</a>, lists what you have approved on Reef, Nodal and Handshake and lets you revoke any of it.</p>
       <h3>Good habits</h3>
       <ul>
         <li>Bookmark <b>reefdex.fyi</b> and only use that address. Check the <a href="#contracts">contract addresses</a> your wallet shows before you sign.</li>
@@ -443,7 +443,7 @@ console.log("1 BDAG buys", ethers.formatUnits(amounts[1], TOKEN_DECIMALS));</cod
       </ul>
       <h3>Data API, widget and links</h3>
       <ul>
-        <li><b>Free read-only API:</b> <code>GET https://reefdex.fyi/api/v1/pairs</code> (every BDAG pool) and <code>/api/v1/pairs/&lt;token or pool address&gt;</code> (one pool plus 24h volume). JSON, open CORS, cached 60 seconds.</li>
+        <li><b>Free read-only API:</b> <code>GET https://reefdex.fyi/api/v1/pairs</code> (every BDAG pool) and <code>/api/v1/pairs/&lt;token or pool address&gt;</code> (one pool plus 24h volume). JSON, open CORS, cached for a minute or two.</li>
         <li><b>Pool widget:</b> a one-line iframe, <code>https://reefdex.fyi/embed/pair/?t=&lt;token&gt;</code>.</li>
         <li><b>Swap links:</b> <code>https://reefdex.fyi/app/?from=bdag&amp;to=&lt;token&gt;&amp;amount=1000</code> opens the swap card pre-filled.</li>
         <li><b>Payment links:</b> <a href="/pay/">reefdex.fyi/pay/</a> makes a BDAG, REEF, NOCAP or COOKED payment request with a QR code; payment goes wallet to wallet. The same page shows any address's balances and recent token transfers (read-only).</li>
@@ -457,7 +457,7 @@ console.log("1 BDAG buys", ethers.formatUnits(amounts[1], TOKEN_DECIMALS));</cod
 
     <section id="reef-token">
       <h2>$REEF</h2>
-      <p>$REEF is Reef's own token: 21,000,000 minted once, no owner, no mint. The only contract is <code>0xb7a1e198767bf0fd4C1C3805b9757369e1c3F416</code>; treat any other "REEF" as fake. The presale closed on 6 Nov 2026 and seeded the REEF/BDAG pool with every BDAG raised (LP locked until 6 Nov 2027); unsold REEF was burned. Presale buyers claim on the <a href="/reef/">REEF page</a>, and airdrop wallets claim on Reef's home page from Mon 9 Nov, 09:00 (UTC+7). Supply, locks and every address: <a href="/reef/#tokenomics">REEF tokenomics</a>. Live pool data: <a href="/pairs/reef/">REEF/BDAG pair page</a>.</p>
+      <p>$REEF is Reef's own token: 21,000,000 minted once, no owner, no mint. The only contract is <code>0xb7a1e198767bf0fd4C1C3805b9757369e1c3F416</code>; treat any other "REEF" as fake. The presale closed on 6 Nov 2026 and seeded the REEF/BDAG pool with every BDAG raised (LP locked until 6 Nov 2027); unsold REEF was burned. Presale buyers claim on the <a href="/reef/">REEF page</a>, and the 20 airdrop wallets claim in the <a href="/app/#airdrop">Reef app</a> until Thu 4 Feb 2027, 09:00 (UTC+7). Supply, locks and every address: <a href="/reef/#tokenomics">REEF tokenomics</a>. Live pool data: <a href="/pairs/reef/">REEF/BDAG pair page</a>.</p>
       <div class="note"><b>REEF-LP is not $REEF.</b> When you provide liquidity on Reef, you receive pool-share tokens called REEF-LP, for any pool. They are not the $REEF token.</div>
       <h3>Does holding $REEF pay me anything?</h3>
       <p>No. $REEF does not pay holders any share of Reef's fees or revenue. If you want income from Reef, that comes from providing liquidity: LPs in the REEF/BDAG pool earn 0.25% of every trade in it, like any other pool. There's also a one-off, time-limited <a href="#lp-reward">REEF/BDAG LP reward</a> from 16 Nov 2026 to 11 Jan 2027.</p>
@@ -543,7 +543,7 @@ document.querySelectorAll("[data-copy]").forEach(function (b) {
   document.querySelectorAll("main section[id]").forEach(function (s) { io.observe(s); });
 })();
 </script>
-<footer class="rh-foot"><p><a href="/docs/">Docs</a> · <a href="/roadmap/">Roadmap</a> · <a href="/scoreboard/">Scoreboard</a> · <a href="/launch/">Launch a token</a> · <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a> · <a href="/launchpad/">Launchpad</a> · <a href="/pairs/">Pairs</a> · <a href="/lock/">Reef Lock</a> · <a href="/pay/">Get paid</a> · <a href="/developers/">Developers</a> · <a href="/app/#terminal">Terminal</a> · <a href="/mcp/">Reef MCP</a> · <a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar alerts</a> · <a href="/security/">Security</a> · <a href="/reefguard/">ReefGuard</a> · <a href="/reef/">REEF token</a> · <a href="/portfolio/">Portfolio</a> · <a href="/token/">Token safety reports</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code (GitHub)</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview &amp; testing brief (PDF)</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p></footer>
+<footer class="rh-foot"><p><a href="/docs/">Docs</a> · <a href="/roadmap/">Roadmap</a> · <a href="/scoreboard/">Scoreboard</a> · <a href="/launch/">Launch a token</a> · <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a> · <a href="/launchpad/">Launchpad</a> · <a href="/pairs/">Pairs</a> · <a href="/lock/">Reef Lock</a> · <a href="/pay/">Get paid</a> · <a href="/developers/">Developers</a> · <a href="/app/#terminal">Terminal</a> · <a href="/mcp/">Reef MCP</a> · <a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar alerts</a> · <a href="/security/">Security</a> · <a href="/reefguard/">ReefGuard</a> · <a href="/reef/">REEF token</a> · <a href="/portfolio/">Portfolio</a> · <a href="/token/">Token safety reports</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code (GitHub)</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview (PDF)</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p></footer>
 <nav class="rh-bottom" aria-label="Sections">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg><span>Home</span></a>
   <a href="/app/#swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14M7 18l-3-3M7 18l3-3M17 20V6M17 6l-3 3M17 6l3 3"/></svg><span>Swap</span></a>
@@ -551,6 +551,6 @@ document.querySelectorAll("[data-copy]").forEach(function (b) {
   <a href="/app/#terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v3M6 15v6M18 3v5M18 17v4M12 3v9M12 18v3M4 6h4v9H4zM16 8h4v9h-4zM10 12h4v6h-4z"/></svg><span>Terminal</span></a>
   <a href="/app/#launch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 2 5 5.5 5 9.5L15 15H9l-2-2.5C7 8.5 9 5 12 3ZM12 10.5a1.5 1.5 0 1 0 0-.01M9 15l-2 4 3.5-1.5M15 15l2 4-3.5-1.5"/></svg><span>Launchpad</span></a>
 </nav>
-<script src="/head.js?v=1" defer></script>
+<script src="/head.js?v=2" defer></script>
 </body>
 </html>

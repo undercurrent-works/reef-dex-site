@@ -28,7 +28,7 @@
     badge.title = "BlockDAG network status: tap to see every public RPC"; txt.textContent = ok ? (total ? usable + "/" + total + " RPCs" : "RPC live") : "RPC slow";
   }
   var c = new AbortController(); setTimeout(function () { c.abort(); }, 5000);
-  fetch("https://www.nodaldex.fyi/api/rpcs", { headers: { accept: "application/json" }, signal: c.signal })
+  fetch("https://nodaldex.fyi/api/rpcs", { headers: { accept: "application/json" }, signal: c.signal })
     .then(function (r) { return r.json(); })
     .then(function (j) { var list = (j && j.rpcs) || []; var use = list.filter(function (r) { return r && r.usable; }).map(function (r) { return r.url; }); return { use: use, total: list.length }; })
     .catch(function () { return { use: FALLBACK, total: 0 }; })
