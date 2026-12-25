@@ -21,6 +21,14 @@ test("excluded wallets get nothing", () => {
   assert.deepEqual([...elig.keys()], ["0xa"]);
 });
 
+test("burned REEF gets no share", () => {
+  const dead = "0x000000000000000000000000000000000000dead";
+  const xs = [t(Z, "0xa", 5000, 1), t(Z, "0x000000000000000000000000000000000000dEaD", 2_800_000, 1)];
+  const elig = eligible(balancesAt(xs, 2), balancesAt(xs, 3), () => false);
+  assert.equal(elig.has(dead), false);
+  assert.deepEqual([...elig.keys()], ["0xa"]);
+});
+
 test("pro rata with a cap; the surplus goes to the others", () => {
   const elig = new Map([["0xa", 8000n * E18], ["0xb", 1000n * E18], ["0xc", 1000n * E18]]);
   const pot = 1_000_000n * E18, cap = 400_000n * E18;

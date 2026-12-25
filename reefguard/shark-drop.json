@@ -1,0 +1,108 @@
+{
+ "note": "SHARK for REEF holders, a one-off. Shares are in proportion to the lower of each wallet's two REEF balances, rounded down to whole SHARK. tx is filled in when a transfer has been sent. Worked out by contracts/scripts/airdrop/shark-drop-rules.js from every REEF transfer, on two nodes.",
+ "pot": 10000000,
+ "capPerWallet": 1500000,
+ "minReef": 1000,
+ "snapshotA": {
+  "time": "2026-12-01T09:00:00+07:00",
+  "block": 30872342
+ },
+ "snapshotB": {
+  "time": "2026-12-15T09:00:00+07:00",
+  "block": 34533907
+ },
+ "eligibleReef": 171058.08,
+ "wallets": 15,
+ "list": [
+  {
+   "wallet": "0x5110Af021cC9D047774bc66DC0E9E34ffca272F1",
+   "reef": 22966.67,
+   "shark": 1342623,
+   "tx": ""
+  },
+  {
+   "wallet": "0xF6685C4A9eA0726eC19672Fd36dD14a99516d87F",
+   "reef": 22966.67,
+   "shark": 1342623,
+   "tx": ""
+  },
+  {
+   "wallet": "0x6c02dD207e3E7DC70Ee1C0B9DEC4460D492C3Cfe",
+   "reef": 16666.67,
+   "shark": 974327,
+   "tx": ""
+  },
+  {
+   "wallet": "0x9d8Ebac1f31CD407A8E8e9A80bd75f0EdB71f96a",
+   "reef": 16666.67,
+   "shark": 974327,
+   "tx": ""
+  },
+  {
+   "wallet": "0x1077C340C984751444b66603052b007b55E86462",
+   "reef": 16666.67,
+   "shark": 974327,
+   "tx": ""
+  },
+  {
+   "wallet": "0x5d8F8015C140C348dD2059d62eF6ab6A508435a5",
+   "reef": 16666.67,
+   "shark": 974327,
+   "tx": ""
+  },
+  {
+   "wallet": "0xd79D5AfBC28Cd62a3cB18e1504ab1c350f26d8d8",
+   "reef": 16666.67,
+   "shark": 974327,
+   "tx": ""
+  },
+  {
+   "wallet": "0x43BdcBB117b5c664a7CDa23879FEB555957fb717",
+   "reef": 14038.08,
+   "shark": 820661,
+   "tx": ""
+  },
+  {
+   "wallet": "0xb2bB32265aba24Fff47e6f3AECae80EED30E5dA1",
+   "reef": 12513.33,
+   "shark": 731525,
+   "tx": ""
+  },
+  {
+   "wallet": "0x93b603AFDc441EAa82a7898802C22d2601860a33",
+   "reef": 5433.33,
+   "shark": 317630,
+   "tx": ""
+  },
+  {
+   "wallet": "0xc808c7a78Fd0C2191bCA73e9E9e8e487Aa9A4C28",
+   "reef": 2354.83,
+   "shark": 137662,
+   "tx": ""
+  },
+  {
+   "wallet": "0xa545b7689039882B796Ee0E282e531E70C543EDF",
+   "reef": 2100.0,
+   "shark": 122765,
+   "tx": ""
+  },
+  {
+   "wallet": "0x6c3914D7A29a386c93500F055B9A1Ef566FD3f05",
+   "reef": 2000.0,
+   "shark": 116919,
+   "tx": ""
+  },
+  {
+   "wallet": "0x6275d8563EB50014dF4B1d64D66112854b392023",
+   "reef": 2000.0,
+   "shark": 116919,
+   "tx": ""
+  },
+  {
+   "wallet": "0x9e098f754A676051d7aBBd4fF42bCa14914F9435",
+   "reef": 1351.84,
+   "shark": 79028,
+   "tx": ""
+  }
+ ]
+}

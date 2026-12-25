@@ -239,7 +239,7 @@ footer p{margin:0 0 6px}
         <div class="stat"><small>SHARK paid</small><b id="rgPaid">0</b></div>
         <div class="stat"><small>Last payout</small><b id="rgLast">None yet</b></div>
       </div>
-      <p class="note" id="rgFunded"><b>Funded 29 Nov 2026:</b> 69,015,066 SHARK bought from the SHARK pool on Reef (four swaps of 250 BDAG) and held in the <a href="https://explorer.east.bdag-us.org/address/0xA13d0843E518dfF29422139A0293a60fDc860803" target="_blank" rel="noopener">ReefGuard wallet</a>. <span id="rgBal"></span></p>
+      <p class="note" id="rgFunded"><b>Funded 29 Nov 2026:</b> 69,015,066 SHARK bought from the SHARK pool on Reef (four swaps of 250 BDAG) and held in the <a href="https://explorer.east.bdag-us.org/address/0xA13d0843E518dfF29422139A0293a60fDc860803" target="_blank" rel="noopener">ReefGuard wallet</a>. <b>Topped up 25 Dec 2026:</b> 100,000,000 SHARK from a team wallet (<a href="https://explorer.east.bdag-us.org/tx/0x9f465b3ce158902ab94af4c04a6e89e73464ab59159ee4424326b3205962d0ca" target="_blank" rel="noopener">transaction</a>). <span id="rgBal"></span></p>
     </section>
 
     <section id="rewards">
@@ -317,7 +317,8 @@ footer p{margin:0 0 6px}
         <div class="arow"><div class="lbl">Snapshot A</div><div class="val" style="word-break:normal">Tuesday 1 December 2026, 09:00 Bangkok time</div></div>
         <div class="arow"><div class="lbl">Snapshot B</div><div class="val" style="word-break:normal">Tuesday 15 December 2026, 09:00 Bangkok time</div></div>
       </div>
-      <p id="dropDates"><b>Both snapshots are done.</b> The pot size, the per-wallet cap and the full list of wallets and amounts will be published here before anything is sent. You don&rsquo;t need to do anything.</p>
+      <p id="dropDates"><b>10,000,000 SHARK, shared by 15 wallets, with a cap of 1,500,000 each.</b> Nobody reaches the cap. SHARK is sent by hand from the ReefGuard wallet, and each transaction is added to this list. If yours is on it, you don&rsquo;t need to do anything. Never sign or pay anything to get it.</p>
+      <div id="dropList"><p class="note">The list is in <a href="/reefguard/shark-drop.json">shark-drop.json</a>.</p></div>
       <p>This is a one-off thank-you, not staking, interest or a regular payment.</p>
     </section>
   </main>
@@ -345,6 +346,15 @@ footer p{margin:0 0 6px}
       return '<tr><td data-l="Date">' + esc(p.date) + "</td><td><b>" + esc(p.finding) + "</b></td><td>" + esc(p.what) + '</td><td class="reward">' + fmt(p.shark) + ' SHARK</td><td data-l="Transaction">' + tx + "</td></tr>";
     }).join("");
     document.getElementById("rgList").innerHTML = '<div class="scroll"><table class="tbl cards-sm"><thead><tr><th>Date</th><th>Finding</th><th>What</th><th>SHARK</th><th>Transaction</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+  }).catch(function () {});
+  fetch("/reefguard/shark-drop.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !Array.isArray(j.list) || !j.list.length) return;
+    var X = "https://explorer.east.bdag-us.org/", rows = j.list.map(function (p) {
+      if (!/^0x[0-9a-fA-F]{40}$/.test(p.wallet)) return "";
+      var tx = /^0x[0-9a-fA-F]{64}$/.test(p.tx || "") ? '<a href="' + X + "tx/" + p.tx + '" target="_blank" rel="noopener">Sent ' + p.tx.slice(0, 8) + "…</a>" : "Not sent yet";
+      return '<tr><td data-l="Wallet"><a href="' + X + "address/" + p.wallet + '" target="_blank" rel="noopener">' + p.wallet.slice(0, 6) + "…" + p.wallet.slice(-4) + '</a></td><td class="num" data-l="REEF held">' + fmt(p.reef) + '</td><td class="reward" data-l="SHARK">' + fmt(p.shark) + ' SHARK</td><td data-l="Transaction">' + tx + "</td></tr>";
+    }).join("");
+    document.getElementById("dropList").innerHTML = '<div class="scroll" tabindex="0" role="region" aria-label="SHARK for each wallet"><table class="tbl cards-sm"><thead><tr><th>Wallet</th><th>REEF held through both snapshots</th><th>SHARK</th><th>Transaction</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="note">Amounts are rounded down to whole SHARK (<a href="/reefguard/shark-drop.json">full list as JSON</a>). Spotted a mistake? Email <a href="mailto:hello@reefdex.fyi">hello@reefdex.fyi</a>.</p>';
   }).catch(function () {});
   fetch("https://explorer.east.bdag-us.org/api?module=account&action=tokenbalance&contractaddress=0xa5021123782541ba1963b64fc1d27c3d7a7ae3ec&address=0xA13d0843E518dfF29422139A0293a60fDc860803")
     .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

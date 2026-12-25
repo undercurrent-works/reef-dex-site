@@ -39,7 +39,8 @@
     "0x2226d86703BDCdf1029C4a9fb0a0851A999A3E94": "Reef_Dev",
     "0x6dA9bdb6522678Ee7FD7eea184B3744CFD9e91C8": "Reef_Treasury",
     "0xB2CDb0f34e192450fB1525c0932aEc326a597367": "Bless",
-    "0xA13d0843E518dfF29422139A0293a60fDc860803": "SHARK_Token (ReefGuard wallet)"
+    "0xA13d0843E518dfF29422139A0293a60fDc860803": "SHARK_Token (ReefGuard wallet)",
+    "0x0d0a0932C8D63b9bfFe97A517171b5d6C5283006": "Team wallet (added 25 Dec 2026)"
   },
   "deployerOverrides": {
     "_note": "token address -> deployer wallet, only for tokens whose deployer the explorer can't report. Each entry needs a creation tx link in the published notes."
