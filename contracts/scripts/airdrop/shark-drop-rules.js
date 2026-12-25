@@ -3,6 +3,9 @@
 
 const E18 = 10n ** 18n;
 
+// Burned REEF belongs to nobody. The 0x…dEaD address holds most of it, has no code, and would otherwise pass every rule.
+const BURN = new Set(["0x0000000000000000000000000000000000000000", "0x000000000000000000000000000000000000dead"]);
+
 const DROP_RULES = {
   minReef: 1_000n * E18, // at least 1,000 REEF held through both snapshots (decided 29 Nov 2026)
 };
@@ -29,7 +32,7 @@ function balancesAt(transfers, block) {
 function eligible(balA, balB, isExcluded, minReef = DROP_RULES.minReef) {
   const out = new Map();
   for (const [w, a] of balA) {
-    if (w === "0x0000000000000000000000000000000000000000" || isExcluded(w)) continue;
+    if (BURN.has(w) || isExcluded(w)) continue;
     const b = balB.get(w) || 0n;
     const e = a < b ? a : b;
     if (e >= minReef) out.set(w, e);
