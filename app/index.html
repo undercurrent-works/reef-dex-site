@@ -617,7 +617,7 @@ const CHAIN_ID_HEX = "0x57c";
 // node board (bdag.community/chain#nodes): nodes that shut down drop off and new ones appear without
 // a site update. Only nodes the board finds on chain 1404, near the head and with matching block
 // hashes are used for reads. The built-in list below is used until the live list loads, if it
-// can't be loaded, and for the wallet's "add network" prompt. Last reviewed 5 Nov 2026 (rpc.blockdag.engineering removed: it no longer resolves): the community
+// can't be loaded, and for the wallet's "add network" prompt. Last reviewed 25 Dec 2026 (rpc.dvdmining.com, rpc.cms-mining-pool.net and rms-bdag-rpc.de are offline, rpc.dagcore.net runs behind): the community
 // gateway (rpc.community.bdag-us.org) goes first; the individual nodes are fallbacks.
 const RPC_LIST_URL = "https://nodaldex.fyi/api/rpcs";
 const RPC_NAMES = {
@@ -635,6 +635,7 @@ const RPC_NAMES = {
   "rpc.dagcore.net": "DagCore",
   "rpc.escrowhubs.io": "EscrowHubs",
   "rpc.blockdag.solutions": "blockdag.solutions",
+  "rpc.bdagnode.org": "bdagnode.org",
   "rpc.bdagscan.com": "bdagscan.com",
   "rpc.blockdag.works": "blockdag.works",
 };
@@ -647,11 +648,7 @@ const FORK_ENDPOINT = { name: "bdagscan.com", url: "https://rpc.bdagscan.com", f
 const FALLBACK_RPC_URLS = [
   "https://rpc.community.bdag-us.org",
   "https://rpc.capedag.com",
-  "https://rms-bdag-rpc.de/api/rpc-live",
-  "https://rpc.dvdmining.com",
-  "https://rpc.cms-mining-pool.net",
   "https://rpc.england.bdag-us.org",
-  "https://rpc.dagcore.net",
   "https://rpc.escrowhubs.io",
   "https://rpc.brazil.bdag-us.org",
   "https://rpc.bdagexplorer.com",

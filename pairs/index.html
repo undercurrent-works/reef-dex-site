@@ -152,7 +152,7 @@ td:first-child,th:first-child{text-align:left}
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
-  const RPCS = ["https://rpc.community.bdag-us.org", "https://rpc.bdagexplorer.com", "https://rpc.dagcore.net"];
+  const RPCS = ["https://rpc.community.bdag-us.org", "https://rpc.bdagexplorer.com", "https://rpc.england.bdag-us.org"];
   const EXP = "https://explorer.east.bdag-us.org", EXP_API = EXP + "/api/v2";
   const KITCHENS = ["0xF30f5E4f46AcAE803815B82CfEC5CD8Fc77eF394", "0x0E331686ee029EfafFC3a5cFda0ee3c7006F8A98"];
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
