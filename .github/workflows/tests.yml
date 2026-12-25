@@ -30,6 +30,7 @@ jobs:
           cache-dependency-path: contracts/package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npx hardhat test
+      - run: node --test scripts/airdrop/shark-drop.test.js # reward rules, and who is left out of them
 
   foundry:
     name: Foundry fuzz and invariant tests

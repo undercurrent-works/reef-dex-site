@@ -6,13 +6,14 @@
 //        [--min <REEF>] [--rpc <url>] [--out scripts/airdrop/out-shark]
 //
 // Snapshots are a date-time in Bangkok time ("2026-12-07 09:00"), a unix time, or "block:<n>".
-// Excluded: every wallet in config.json (excludedWallets + excludedWalletPatterns) and every contract
+// Excluded: every team wallet in config.json (excludedWallets, excludedAfterAirdrop, excludedWalletPatterns) and every contract
 // (the REEF/BDAG pool, vesting, presale, airdrop, locks, multisigs). Run it once per RPC and compare the totals.
 
 const fs = require("fs");
 const path = require("path");
 const { ethers } = require("ethers");
 const { patternMatcher } = require("./rules");
+const { teamWallets } = require("./team-wallets");
 const { DROP_RULES, balancesAt, eligible, allocate, E18 } = require("./shark-drop-rules");
 
 const args = process.argv.slice(2);
@@ -99,7 +100,7 @@ async function logs(p, from, to) {
   const balA = balancesAt(transfers, blockA), balB = balancesAt(transfers, blockB);
 
   // Exclusions: config wallets and patterns, then any address with contract code at snapshot B.
-  const listed = new Set(Object.keys(cfg.excludedWallets).map((w) => w.toLowerCase()));
+  const listed = teamWallets(cfg);
   const byPattern = patternMatcher(cfg.excludedWalletPatterns);
   const candidates = [...balA.keys()].filter((w) => (balA.get(w) || 0n) >= minReef && !listed.has(w) && !byPattern(w));
   const contracts = new Set();

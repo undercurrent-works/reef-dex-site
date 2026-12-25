@@ -7,7 +7,8 @@ Implements the rules published at https://reefdex.fyi/reef/#airdrop.
 | `rules.js` | The rules as pure code: tiers, 0.001 BDAG tolerance, ranking, the 1,000-wallet cap, share maths. |
 | `snapshot.js` | Reads Reef's public events and writes the list, amounts and Merkle proofs to `out/`. Read-only: it never signs anything. |
 | `lp-rules.js`, `lp-reward.js` | The REEF/BDAG LP reward (below): its rules as pure code, and the snapshot that produces its list. |
-| `config.json` | RPCs, addresses, hidden pairs and **team wallets to exclude**. |
+| `config.json` | RPCs, addresses, hidden pairs and **team wallets to exclude**. `excludedWallets` is the list the airdrop was made with. `excludedAfterAirdrop` holds team wallets found later; only the LP reward and the SHARK drop read it, so the published airdrop can still be recomputed. |
+| `team-wallets.js` | Puts the two groups together for those later rewards. |
 | `../../contracts/reef/ReefAirdrop.sol` | The claim contract. No owner. |
 | `../../test/reef-airdrop.test.js` | Tests for the rules and the contract. |
 
@@ -25,7 +26,7 @@ Implements the rules published at https://reefdex.fyi/reef/#airdrop.
 
   The deployer comes from the explorer API, or from `deployerOverrides`. If the deployer can't be confirmed, the wallet is counted as Tier 2 and listed under `needsReview`.
 - **Tolerance:** amounts within 0.001 BDAG of a minimum count.
-- **Ranking:** wallets are ranked by their first qualifying action (block, then log index). Each keeps its highest tier. Team wallets are removed, then the first 1,000 are kept.
+- **Ranking:** wallets are ranked by their first qualifying action (block, then log index). Each keeps its highest tier. Team wallets are removed, then the first 1,000 are kept. One team wallet was missing from our list and stayed in: `0x0d0a0932C8D63b9bfFe97A517171b5d6C5283006` claimed 6,300 REEF on 9 Nov 2026 (tx `0xfa60d8b86be8912fbe40eead1b73fd002afc57f59eef413e8d8550c1c9953918`).
 - **Amounts:**
   - The share value is the smaller of 2,100 REEF and 2,100,000 ÷ total shares.
   - Each wallet gets its number of shares × the share value.
@@ -48,7 +49,7 @@ Implements the rules published at https://reefdex.fyi/reef/#airdrop.
 - **Qualifying wallets:** 14 (8 at Tier 1, 6 at Tier 2, none at Tier 3), at 2,100 REEF per share.
 - **Allocated so far:** 54,600 REEF.
 
-## REEF/BDAG LP reward (draft, not announced)
+## REEF/BDAG LP reward
 
 A small, time-limited reward for people who provide liquidity to the REEF/BDAG pool. Nothing is staked:
 LPs keep their LP tokens in their own wallets, and the reward is paid once at the end through a fresh
@@ -81,7 +82,7 @@ is sent by hand after the list has been published.
 
 ```
 npm install   # once
-node scripts/airdrop/shark-drop.js --a "2026-12-07 09:00" --b "2026-12-21 09:00" --pot 25000000 --cap 2500000
+node scripts/airdrop/shark-drop.js --a "2026-12-01 09:00" --b "2026-12-15 09:00" --pot 10000000 --cap 1500000
 node --test scripts/airdrop/shark-drop.test.js
 ```
 
