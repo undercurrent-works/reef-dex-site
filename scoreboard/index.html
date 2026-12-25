@@ -300,7 +300,8 @@ footer p{margin:0 0 6px}
     $("wTraders").textContent = nf.format(w.this.traders); $("dTraders").innerHTML = delta(w.this.traders, w.last.traders);
     $("wVol").textContent = big(w.this.volumeBDAG); $("dVol").innerHTML = delta(w.this.volumeBDAG, w.last.volumeBDAG);
     $("wFees").textContent = big(w.this.feesBDAG); $("dFees").innerHTML = delta(w.this.feesBDAG, w.last.feesBDAG);
-    $("allTime").textContent = nf.format(t.swaps) + " swaps by " + nf.format(t.traders) + " wallets, " + big(t.volumeBDAG) + " BDAG traded, " + nf.format(t.pools) + " pools";
+    // One of the pools on chain is the BDAG/CTEST test pool. It's left out here, as on every other Reef page.
+    $("allTime").textContent = nf.format(t.swaps) + " swaps by " + nf.format(t.traders) + " wallets, " + big(t.volumeBDAG) + " BDAG traded, " + nf.format(Math.max(0, t.pools - 1)) + " pools";
     var d = s.reef.daily, max = Math.max.apply(null, d.map(function (x) { return x.traders; }).concat([1])), bw = 600 / d.length, svg = "";
     d.forEach(function (x, i) { var h = Math.max(x.traders ? 3 : 0, x.traders / max * 160);
       svg += '<rect x="' + (i * bw + 1.5) + '" y="' + (170 - h) + '" width="' + (bw - 3) + '" height="' + h + '"' + (i === d.length - 1 ? ' class="today"' : "") + '><title>' + x.day + ": " + x.traders + " wallets, " + x.swaps + " swaps</title></rect>"; });
