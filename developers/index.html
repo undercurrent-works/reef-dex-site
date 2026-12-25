@@ -113,8 +113,8 @@ table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:7px 6px;
 <tr><td><code>GET /api/v1/reef/supply</code></td><td>REEF's supply: total, burned, held back (vesting contracts, unclaimed airdrop and presale REEF, team wallets, each listed) and circulating. <code>/api/v1/reef/circulating</code> and <code>/api/v1/reef/total</code> return just the circulating supply and the supply after burns, as plain numbers, for listing sites.</td></tr>
 <tr><td><code>GET /api/v1/tickers</code></td><td>Every pool's price in BDAG now and 24 hours ago, the % change, 24h volume and swaps, and <code>newPool</code> for pools created in the last 7 days. The 24h-ago price is the pool's own state just before its first trade in the window, read from its events; no price feed.</td></tr>
 </table>
-<pre>curl https://reefdex.fyi/api/v1/pairs/reef</pre>
-<pre>{
+<pre tabindex="0">curl https://reefdex.fyi/api/v1/pairs/reef</pre>
+<pre tabindex="0">{
   "chainId": 1404, "quote": "BDAG",
   "pair": "0x1Ea3…182D", "token": "0xb7a1…f416", "symbol": "REEF", "name": "Reef", "decimals": 18,
   "reserveBDAG": "34398631.39…", "reserveToken": "156390.07…",
@@ -128,7 +128,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:7px 6px;
 
 <h2>Pool widget</h2>
 <p>Paste this where you want the card. Change <code>t=</code> to your token's address; add <code>&amp;theme=light</code> for light pages.</p>
-<pre>&lt;iframe src="https://reefdex.fyi/embed/pair/?t=reef" width="420" height="170" style="border:0;max-width:100%" loading="lazy" title="REEF on Reef"&gt;&lt;/iframe&gt;</pre>
+<pre tabindex="0">&lt;iframe src="https://reefdex.fyi/embed/pair/?t=reef" width="420" height="170" style="border:0;max-width:100%" loading="lazy" title="REEF on Reef"&gt;&lt;/iframe&gt;</pre>
 <div class="box"><iframe src="/embed/pair/?t=reef" width="420" height="170" style="border:0;max-width:100%" loading="lazy" title="REEF on Reef"></iframe></div>
 
 <h2>Swap links</h2>

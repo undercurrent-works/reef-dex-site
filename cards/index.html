@@ -45,18 +45,12 @@ a{color:inherit}
 h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.015em;margin:0}
 .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
 .betabar{background:var(--raised);border-bottom:1px solid var(--coral-soft);color:var(--muted);font-size:12px;text-align:center;padding:7px 12px}
-header.top{border-bottom:1px solid var(--line)}
-header.top::before{content:"";display:block;height:3px;background:linear-gradient(90deg,transparent,var(--ketchup) 15%,var(--mustard) 40%,var(--purple) 65%,var(--cyan) 85%,transparent)}
-.topwrap{max-width:1080px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.brand{font:800 20px "Bricolage Grotesque",sans-serif;text-decoration:none}
-.brand span{color:var(--coral-text)}
-nav.jump{display:flex;gap:4px;background:var(--raised);border-radius:12px;padding:4px;flex-wrap:wrap;margin-left:auto}
-nav.jump a{color:var(--muted);font:600 13px "Instrument Sans",sans-serif;padding:7px 11px;border-radius:9px;text-decoration:none}
-nav.jump a:hover{background:var(--card);color:var(--text)}
 .hero{padding:22px 0 6px}
 .eyebrow{font:600 12px "Instrument Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--coral-text)}
 .hero h1{font-size:clamp(30px,5vw,46px);font-weight:800;line-height:1.02;margin:8px 0 8px}
 .hero h1 .c{color:var(--mustard)} .hero h1 .n{color:var(--cyan)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .hero h1 .c{color:#a85f00}:root:not([data-theme="dark"]) .hero h1 .n{color:#0a7a93}}
+:root[data-theme="light"] .hero h1 .c{color:#a85f00}:root[data-theme="light"] .hero h1 .n{color:#0a7a93}
 .hero p{max-width:640px;color:var(--muted);font-size:17px;margin:0}
 .chars summary{cursor:pointer;font-weight:600;color:var(--text)}
 .lineup{margin:14px 0 0;border-radius:20px;overflow:hidden;border:1px solid var(--line2)}
@@ -131,15 +125,51 @@ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)} th{c
 td.num{text-align:right;font-variant-numeric:tabular-nums}
 .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
 code{font-size:12px;background:var(--raised);padding:1px 5px;border-radius:6px;word-break:break-all}
-footer{max-width:1080px;margin:48px auto 0;padding:20px 16px 48px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 </style>
+<link rel="stylesheet" href="/head.css?v=3">
 </head>
 <body>
+<header class="rh">
+  <div class="rh-wrap">
+    <div class="rh-brand">
+      <button type="button" class="rh-btn" id="brandBtn" aria-haspopup="true" aria-expanded="false" aria-controls="appMenu" title="Menu">
+        <img class="rh-logo" src="/assets/reef-dex-wordmark.png?v=2" alt="reef.dex" width="846" height="175">
+        <svg class="rh-chev" viewBox="0 0 24 24" aria-hidden="true"><path class="mopen" d="M4 7h16M4 12h16M4 17h16"/><path class="mshut" d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <a class="rh-beta" href="/app/#safety" title="Unaudited beta on an early-stage chain">Beta</a>
+      <div class="rh-menu" id="appMenu" hidden>
+        <div class="mgrp"><b>Tools</b>
+          <a href="/portfolio/">Portfolio</a><a href="/pay/">Get paid</a><a href="/app/#terminal">Terminal: every token, live</a><a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar: live alerts (Telegram)</a><a href="/app/#airdrop">REEF airdrop check</a><a href="/token/">Token safety reports</a><a href="/pairs/">Pair pages</a><a href="/lock/">Reef Lock</a><a href="/cards/">COOKED &times; NOCAP cards</a><a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>
+        </div>
+        <div class="mgrp"><b>Resources</b>
+          <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/roadmap/">Roadmap</a><a href="/scoreboard/">1404 scoreboard</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview (PDF)</a><a href="/reef/">REEF token</a><a href="/app/#partners">Partners</a>
+        </div>
+        <div class="mgrp"><b>Legal</b>
+          <a href="/app/#safety">Safety, risks &amp; contracts</a><a href="/app/#faq">Read before you trade (FAQ)</a>
+        </div>
+        <div class="msoc">
+          <a href="https://x.com/undercurrent107" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20" /></svg></a>
+          <a href="https://t.me/undercurrentworks" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24"><path d="m21 4-18 7 6 2 2 6 3-4 5 4 2-15Z"/></svg></a>
+          <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <nav class="rh-tabs" aria-label="Sections">
+      <a href="/">Home</a>
+      <a href="/app/#swap">Swap</a>
+      <a href="/app/#pools">Pools</a>
+      <a href="/app/#terminal">Terminal</a>
+      <a href="/app/#launch">Launchpad</a>
+      <a href="/app/#partners">Partners</a>
+    </nav>
+    <div class="rh-spacer"></div>
+    <a class="rh-rpc" id="rpcBadge" href="/app/?rpcs=1" title="BlockDAG network status: tap to see every public RPC"><span class="rh-dot"></span><span id="rpcTxt">RPC</span></a>
+    <button class="rh-theme" id="themeBtn" type="button" aria-label="Switch theme"></button>
+    <a class="rh-open" href="/app/">Open Reef</a>
+  </div>
+</header>
 <div class="betabar">Unaudited beta. Cards are collectibles and a game, not an investment. Not for US/UK persons.</div>
-<header class="top"><div class="topwrap">
-  <a class="brand" href="/">reef<span>.</span>dex</a>
-  <nav class="jump"><a href="#mint">Mint</a><a href="#deck">The deck</a><a href="/cards/battle/">Battle</a><a href="#how">How it works</a><a href="#rarity">Rarity</a><a href="#risks">Risks</a><a href="/">Swap on Reef</a></nav>
-</div></header>
+<nav class="rh-jump" aria-label="On this page"><a href="#mint">Mint</a><a href="#deck">The deck</a><a href="/cards/battle/">Battle</a><a href="#how">How it works</a><a href="#rarity">Rarity</a><a href="#risks">Risks</a></nav>
 
 <main class="wrap">
   <div class="hero">
@@ -225,7 +255,7 @@ footer{max-width:1080px;margin:48px auto 0;padding:20px 16px 48px;color:var(--mu
 
   <section id="rarity">
     <div class="sechead"><h2>Rarity</h2><p>Same odds for both sides. Stats are out of 100; Legendaries have one stat at 100.</p></div>
-    <div class="card" style="overflow-x:auto"><table>
+    <div class="card" style="overflow-x:auto" tabindex="0" role="region" aria-label="Rarity table"><table>
       <thead><tr><th>Tier</th><th>Frame</th><th class="num">Per side</th><th class="num">Total</th><th class="num">Stats</th></tr></thead>
       <tbody>
         <tr><td>Common</td><td><span class="swatch" style="background:#c98a4f"></span>Bronze</td><td class="num">38</td><td class="num">76</td><td class="num">30–65</td></tr>
@@ -246,7 +276,14 @@ footer{max-width:1080px;margin:48px auto 0;padding:20px 16px 48px;color:var(--mu
     </div>
   </section>
 </main>
-<footer><span>COOKED × NOCAP Cards on Reef · BlockDAG chain 1404 (community chain). Nothing here is financial, legal or tax advice.</span><a href="/">reefdex.fyi</a></footer>
+<footer class="rh-foot"><p>COOKED × NOCAP Cards on Reef, on BlockDAG chain 1404 (community chain). Nothing here is financial, legal or tax advice.</p><p><a href="/docs/">Docs</a> · <a href="/roadmap/">Roadmap</a> · <a href="/scoreboard/">Scoreboard</a> · <a href="/launch/">Launch a token</a> · <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a> · <a href="/launchpad/">Launchpad</a> · <a href="/pairs/">Pairs</a> · <a href="/lock/">Reef Lock</a> · <a href="/pay/">Get paid</a> · <a href="/developers/">Developers</a> · <a href="/app/#terminal">Terminal</a> · <a href="/mcp/">Reef MCP</a> · <a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar alerts</a> · <a href="/security/">Security</a> · <a href="/reefguard/">ReefGuard</a> · <a href="/reef/">REEF token</a> · <a href="/portfolio/">Portfolio</a> · <a href="/token/">Token safety reports</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code (GitHub)</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview (PDF)</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p></footer>
+<nav class="rh-bottom" aria-label="Sections">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg><span>Home</span></a>
+  <a href="/app/#swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14M7 18l-3-3M7 18l3-3M17 20V6M17 6l-3 3M17 6l3 3"/></svg><span>Swap</span></a>
+  <a href="/app/#pools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c2 0 2-1.5 4.5-1.5S10 15 12 15s2-1.5 4.5-1.5S19 15 21 15M3 19c2 0 2-1.5 4.5-1.5S10 19 12 19s2-1.5 4.5-1.5S19 19 21 19M8 11V5h8v6"/></svg><span>Pools</span></a>
+  <a href="/app/#terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v3M6 15v6M18 3v5M18 17v4M12 3v9M12 18v3M4 6h4v9H4zM16 8h4v9h-4zM10 12h4v6h-4z"/></svg><span>Terminal</span></a>
+  <a href="/app/#launch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 2 5 5.5 5 9.5L15 15H9l-2-2.5C7 8.5 9 5 12 3ZM12 10.5a1.5 1.5 0 1 0 0-.01M9 15l-2 4 3.5-1.5M15 15l2 4-3.5-1.5"/></svg><span>Launchpad</span></a>
+</nav>
 
 <script src="/assets/vendor/ethers-6.17.0.umd.min.js"></script>
 <script>
@@ -466,5 +503,6 @@ const CFG = {
   load(); setInterval(load, 15000);
 })();
 </script>
+<script src="/head.js?v=2" defer></script>
 </body>
 </html>

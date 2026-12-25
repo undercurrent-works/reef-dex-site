@@ -112,6 +112,7 @@
 
 
 <div class="view" data-view="swap" id="view-swap">
+<h1 class="vh">Swap tokens on Reef</h1>
 <section class="tvlbar" id="tvlBar" aria-label="Reef at a glance" hidden>
   <div class="row">
     <div class="tv" title="All Reef pools, valued in BDAG"><div class="k"><span class="full">Total value locked</span><span class="short">TVL</span></div><div class="v" id="tvlTotal">…</div></div>
@@ -220,7 +221,7 @@
     <div class="tmseg" id="tmWin"><button type="button" data-w="m5">5m</button><button type="button" data-w="h1">1h</button><button type="button" data-w="h4">4h</button><button type="button" data-w="d1" class="on">24h</button></div>
     <span class="tmspace"></span><span class="tmupd" id="tmUpd"></span>
   </div>
-  <div class="tmtw"><table><thead><tr>
+  <div class="tmtw" tabindex="0" role="region" aria-label="All tokens"><table><thead><tr>
     <th data-s="sym">Token</th><th data-s="age" class="h-sm">Age</th><th data-s="price">Price</th>
     <th data-s="m5" class="h-md">5m</th><th data-s="h1" class="h-sm">1h</th><th data-s="h4" class="h-md">4h</th><th data-s="d1" class="h-xs">24h</th>
     <th data-s="win" class="mob" id="tmWinChg">24h</th><th data-s="vol" class="mob" id="tmWinVol">Vol 24h</th>
@@ -231,6 +232,7 @@
 </div>
 
 <div class="view" data-view="pools" id="view-pools" hidden>
+<h1 class="vh">Pools on Reef</h1>
   <div class="poolsgrid">
     <div class="col side">
       <section class="card" id="poolCard" >
@@ -482,7 +484,7 @@
 
 <div class="view" data-view="safety" id="view-safety" hidden>
   <section class="safety" id="safety" aria-label="Safety and disclaimers">
-    <h2>Safety</h2>
+    <h2 aria-level="1">Safety</h2>
     <p class="gist"><b>Beta, not independently audited, on an early-stage chain.</b> Reef never holds your funds: you review and sign every transaction. <a href="/security/">Security review and tests</a></p>
     <div class="safetygrid">
       <div class="card">
