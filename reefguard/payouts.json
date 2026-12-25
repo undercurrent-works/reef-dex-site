@@ -39,7 +39,7 @@
     {
       "date": "2026-12-21",
       "finding": "Moderate",
-      "what": "Nodal router: a route starting and ending in the same token left the trader's input in the router; refused on the site, contract fix ready for the next deployment",
+      "what": "Nodal router: a route starting and ending in the same token left the trader's input in the router; refused on the site, fixed in the new router on 22 Dec",
       "shark": 5000000,
       "tx": "0x6c3e6e20e74d16ddecb0e8753fa68c0dbdf33c7d54435e29befd8ee5340c9361"
     },
@@ -77,6 +77,13 @@
       "what": "Token safety check: checks that couldn't run were shown as passes and some admin powers were missed; now matched by full signature, with role and upgrade checks",
       "shark": 5000000,
       "tx": "0x372dbf22ee70f41856db7e13260c86f8ad67b47e564f14bc0d2121c1ede63d96"
+    },
+    {
+      "date": "2026-12-21",
+      "finding": "Moderate",
+      "what": "Reef Pay: a link showed Paid after any transfer of the same amount; now only a payment made from that link counts, checked on chain",
+      "shark": 5000000,
+      "tx": "0xc1d4fddc2ab702a477d4b3706932ea29287dbcbead56a02194a2f102881e55a6"
     },
     {
       "date": "2026-12-22",

@@ -24,11 +24,11 @@ h1,h2,h3,h4{color:var(--head)}
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]) .logo-mark{filter:invert(1) hue-rotate(180deg)}
-  :root:not([data-theme="dark"]){--bg:#e6f4f6;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
+  :root:not([data-theme="dark"]){--bg:#e6f4f6;--ember:#c0432c;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
 }
 /* theme switch: light by choice */
 :root[data-theme="light"] .logo-mark{filter:invert(1) hue-rotate(180deg)}
-  :root[data-theme="light"]{--bg:#e6f4f6;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
+  :root[data-theme="light"]{--bg:#e6f4f6;--ember:#c0432c;--text:#0b1f24;--muted:#2a464d;--coral-text:#9c2f4a;--line:rgba(6,40,46,.14);--line2:rgba(6,40,46,.22);--card:#f5fcfd;--raised:#eaf6f8;--glow1:rgba(10,113,161,.10);--glow2:rgba(127,208,247,.08);--link:#0a5f88}
 
 :root[data-theme="dark"]{--bg:var(--ink)}
 *{box-sizing:border-box}
@@ -65,7 +65,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:7px 6px;
   <div class="rh-wrap">
     <div class="rh-brand">
       <button type="button" class="rh-btn" id="brandBtn" aria-haspopup="true" aria-expanded="false" aria-controls="appMenu" title="Menu">
-        <img class="rh-logo" src="/assets/reef-dex-wordmark.png?v=2" alt="reef.dex" width="846" height="175">
+        <img class="rh-logo" src="/assets/reef-dex-wordmark.webp" alt="reef.dex" width="846" height="175">
         <svg class="rh-chev" viewBox="0 0 24 24" aria-hidden="true"><path class="mopen" d="M4 7h16M4 12h16M4 17h16"/><path class="mshut" d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
       <a class="rh-beta" href="/app/#safety" title="Unaudited beta on an early-stage chain">Beta</a>
@@ -74,7 +74,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:7px 6px;
           <a href="/portfolio/">Portfolio</a><a href="/pay/">Get paid</a><a href="/app/#terminal">Terminal: every token, live</a><a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar: live alerts (Telegram)</a><a href="/app/#airdrop">REEF airdrop check</a><a href="/token/">Token safety reports</a><a href="/pairs/">Pair pages</a><a href="/lock/">Reef Lock</a><a href="/cards/">COOKED &times; NOCAP cards</a><a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>
         </div>
         <div class="mgrp"><b>Resources</b>
-          <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/roadmap/">Roadmap</a><a href="/scoreboard/">1404 scoreboard</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview brief (PDF)</a><a href="/reef/">REEF token</a><a href="/app/#partners">Partners</a>
+          <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/roadmap/">Roadmap</a><a href="/scoreboard/">1404 scoreboard</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview (PDF)</a><a href="/reef/">REEF token</a><a href="/app/#partners">Partners</a>
         </div>
         <div class="mgrp"><b>Legal</b>
           <a href="/app/#safety">Safety, risks &amp; contracts</a><a href="/app/#faq">Read before you trade (FAQ)</a>
@@ -103,7 +103,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:7px 6px;
 <div class="betabar">BETA: not independently audited, on an early-stage chain. The API and widget are read-only and free.</div>
 <main>
 <h1>Reef for developers</h1>
-<p class="lede">A free, read-only API for Reef's BDAG pools on BlockDAG chain 1404, and a one-line widget you can put on your own site. Every number is read from the chain and cached for 60 seconds. No key, no sign-up, no tracking.</p>
+<p class="lede">A free, read-only API for Reef's BDAG pools on BlockDAG chain 1404, and a one-line widget you can put on your own site. Every number is read from the chain and cached for a minute or two. No key, no sign-up, no tracking.</p>
 
 <h2>API</h2>
 <table>
@@ -113,8 +113,8 @@ table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:7px 6px;
 <tr><td><code>GET /api/v1/reef/supply</code></td><td>REEF's supply: total, burned, held back (vesting contracts, unclaimed airdrop and presale REEF, team wallets, each listed) and circulating. <code>/api/v1/reef/circulating</code> and <code>/api/v1/reef/total</code> return just the circulating supply and the supply after burns, as plain numbers, for listing sites.</td></tr>
 <tr><td><code>GET /api/v1/tickers</code></td><td>Every pool's price in BDAG now and 24 hours ago, the % change, 24h volume and swaps, and <code>newPool</code> for pools created in the last 7 days. The 24h-ago price is the pool's own state just before its first trade in the window, read from its events; no price feed.</td></tr>
 </table>
-<pre>curl https://reefdex.fyi/api/v1/pairs/reef</pre>
-<pre>{
+<pre tabindex="0">curl https://reefdex.fyi/api/v1/pairs/reef</pre>
+<pre tabindex="0">{
   "chainId": 1404, "quote": "BDAG",
   "pair": "0x1Ea3…182D", "token": "0xb7a1…f416", "symbol": "REEF", "name": "Reef", "decimals": 18,
   "reserveBDAG": "34398631.39…", "reserveToken": "156390.07…",
@@ -128,7 +128,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:7px 6px;
 
 <h2>Pool widget</h2>
 <p>Paste this where you want the card. Change <code>t=</code> to your token's address; add <code>&amp;theme=light</code> for light pages.</p>
-<pre>&lt;iframe src="https://reefdex.fyi/embed/pair/?t=reef" width="420" height="170" style="border:0;max-width:100%" loading="lazy" title="REEF on Reef"&gt;&lt;/iframe&gt;</pre>
+<pre tabindex="0">&lt;iframe src="https://reefdex.fyi/embed/pair/?t=reef" width="420" height="170" style="border:0;max-width:100%" loading="lazy" title="REEF on Reef"&gt;&lt;/iframe&gt;</pre>
 <div class="box"><iframe src="/embed/pair/?t=reef" width="420" height="170" style="border:0;max-width:100%" loading="lazy" title="REEF on Reef"></iframe></div>
 
 <h2>Swap links</h2>
@@ -141,7 +141,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:7px 6px;
 <p>Questions or ideas: <a href="mailto:hello@reefdex.fyi">hello@reefdex.fyi</a>. Reef is built by <a href="https://undercurrent-works.pages.dev/">Undercurrent Works</a>.</p>
 <p class="note">Not an endorsement of any token. Reef is unaudited beta software. Contracts: <a href="/reef/#contracts">addresses</a>.</p>
 </main>
-<footer class="rh-foot"><p><a href="/docs/">Docs</a> · <a href="/roadmap/">Roadmap</a> · <a href="/scoreboard/">Scoreboard</a> · <a href="/launch/">Launch a token</a> · <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a> · <a href="/launchpad/">Launchpad</a> · <a href="/pairs/">Pairs</a> · <a href="/lock/">Reef Lock</a> · <a href="/pay/">Get paid</a> · <a href="/developers/">Developers</a> · <a href="/app/#terminal">Terminal</a> · <a href="/mcp/">Reef MCP</a> · <a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar alerts</a> · <a href="/security/">Security</a> · <a href="/reefguard/">ReefGuard</a> · <a href="/reef/">REEF token</a> · <a href="/portfolio/">Portfolio</a> · <a href="/token/">Token safety reports</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code (GitHub)</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview &amp; testing brief (PDF)</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p></footer>
+<footer class="rh-foot"><p><a href="/docs/">Docs</a> · <a href="/roadmap/">Roadmap</a> · <a href="/scoreboard/">Scoreboard</a> · <a href="/launch/">Launch a token</a> · <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a> · <a href="/launchpad/">Launchpad</a> · <a href="/pairs/">Pairs</a> · <a href="/lock/">Reef Lock</a> · <a href="/pay/">Get paid</a> · <a href="/developers/">Developers</a> · <a href="/app/#terminal">Terminal</a> · <a href="/mcp/">Reef MCP</a> · <a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar alerts</a> · <a href="/security/">Security</a> · <a href="/reefguard/">ReefGuard</a> · <a href="/reef/">REEF token</a> · <a href="/portfolio/">Portfolio</a> · <a href="/token/">Token safety reports</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code (GitHub)</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview (PDF)</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p></footer>
 <nav class="rh-bottom" aria-label="Sections">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg><span>Home</span></a>
   <a href="/app/#swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14M7 18l-3-3M7 18l3-3M17 20V6M17 6l-3 3M17 6l3 3"/></svg><span>Swap</span></a>
@@ -149,5 +149,5 @@ table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:7px 6px;
   <a href="/app/#terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v3M6 15v6M18 3v5M18 17v4M12 3v9M12 18v3M4 6h4v9H4zM16 8h4v9h-4zM10 12h4v6h-4z"/></svg><span>Terminal</span></a>
   <a href="/app/#launch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 2 5 5.5 5 9.5L15 15H9l-2-2.5C7 8.5 9 5 12 3ZM12 10.5a1.5 1.5 0 1 0 0-.01M9 15l-2 4 3.5-1.5M15 15l2 4-3.5-1.5"/></svg><span>Launchpad</span></a>
 </nav>
-<script src="/head.js?v=1" defer></script>
+<script src="/head.js?v=2" defer></script>
 </body></html>

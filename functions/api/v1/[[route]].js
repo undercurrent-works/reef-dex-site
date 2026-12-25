@@ -11,7 +11,7 @@
 // limit is only touched by an occasional background refresh.
 // No keys, no writes, no tracking. CORS is open so any site can use it.
 
-const RPCS = ["https://rpc.community.bdag-us.org", "https://rpc.capedag.com", "https://rpc.bdagexplorer.com", "https://rpc.dvdmining.com", "https://rpc.escrowhubs.io"];
+const RPCS = ["https://rpc.community.bdag-us.org", "https://rpc.capedag.com", "https://rpc.bdagexplorer.com", "https://rpc.england.bdag-us.org", "https://rpc.escrowhubs.io"];
 const FACTORY = "0x9603042044b6B1A1637c508F731ba01219142239";
 const WBDAG = "0x62ba5c4f067989a7f6644488c875bea69bfa1fba";
 const HIDDEN_PAIR_INDEXES = new Set([1]); // test pair, hidden on the site too
