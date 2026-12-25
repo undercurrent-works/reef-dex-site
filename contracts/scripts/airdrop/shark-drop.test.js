@@ -2,6 +2,9 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const { balancesAt, eligible, allocate, E18 } = require("./shark-drop-rules");
+const { teamWallets } = require("./team-wallets");
+const cfg = require("./config.json");
+const published = require("../../../reef/airdrop.json");
 
 const Z = "0x0000000000000000000000000000000000000000";
 const t = (from, to, v, block, logIndex = 0) => ({ from, to, value: BigInt(v) * E18, block, logIndex });
@@ -45,4 +48,23 @@ test("never more than the pot, even when everyone is capped", () => {
   const out = allocate(elig, 1_000_000n * E18, 100_000n * E18);
   assert.equal(out.get("0xa"), 100_000n * E18);
   assert.equal(out.get("0xb"), 100_000n * E18);
+});
+
+test("later rewards leave out every team wallet, including the ones found after the airdrop", () => {
+  const team = teamWallets(cfg);
+  for (const group of [cfg.excludedWallets, cfg.excludedAfterAirdrop])
+    for (const w of Object.keys(group).filter((k) => !k.startsWith("_"))) assert.ok(team.has(w.toLowerCase()), w);
+  assert.ok(![...team].some((w) => w.startsWith("_")));
+});
+
+test("the published airdrop list can still be recomputed: nobody on it is in excludedWallets", () => {
+  const listed = new Set(published.entries.map((e) => e.wallet.toLowerCase()));
+  assert.equal(listed.size, 20);
+  assert.deepEqual(Object.keys(cfg.excludedWallets).filter((w) => listed.has(w.toLowerCase())), []);
+});
+
+test("nobody on the SHARK drop list is a team wallet", () => {
+  const drop = require("../../../reefguard/shark-drop.json");
+  const team = teamWallets(cfg);
+  assert.deepEqual((drop.list || drop.wallets).filter((r) => team.has((r.wallet || r.address).toLowerCase())), []);
 });

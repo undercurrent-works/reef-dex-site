@@ -13,6 +13,7 @@ const path = require("path");
 const { ethers } = require("ethers");
 const { StandardMerkleTree } = require("@openzeppelin/merkle-tree");
 const { patternMatcher } = require("./rules");
+const { teamWallets } = require("./team-wallets");
 const { LP_RULES, timeWeights, allocateLp, ZERO } = require("./lp-rules");
 
 const args = process.argv.slice(2);
@@ -97,7 +98,7 @@ async function logs(p, from, to) {
   const weights = timeWeights(opening, inWindow, LP_RULES.start, end);
 
   // Eligibility: not a team wallet, not the lock/presale, not the dead address, not a contract.
-  const team = new Set(Object.keys(cfg.excludedWallets).map((a) => a.toLowerCase()));
+  const team = teamWallets(cfg);
   const isPattern = patternMatcher(Object.keys(cfg.excludedWalletPatterns || {}).filter((k) => !k.startsWith("_")));
   const never = new Set([cfg.presale.toLowerCase(), PAIR.toLowerCase(), "0x000000000000000000000000000000000000dead", ZERO]);
   const eligible = new Map();

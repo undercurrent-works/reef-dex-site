@@ -39,8 +39,11 @@
     "0x2226d86703BDCdf1029C4a9fb0a0851A999A3E94": "Reef_Dev",
     "0x6dA9bdb6522678Ee7FD7eea184B3744CFD9e91C8": "Reef_Treasury",
     "0xB2CDb0f34e192450fB1525c0932aEc326a597367": "Bless",
-    "0xA13d0843E518dfF29422139A0293a60fDc860803": "SHARK_Token (ReefGuard wallet)",
-    "0x0d0a0932C8D63b9bfFe97A517171b5d6C5283006": "Team wallet (added 25 Dec 2026)"
+    "0xA13d0843E518dfF29422139A0293a60fDc860803": "SHARK_Token (ReefGuard wallet)"
+  },
+  "excludedAfterAirdrop": {
+    "_note": "Team wallets found after the airdrop list was published. snapshot.js does not read this group, on purpose: running it again must still give the published list. The LP reward and the SHARK drop leave these wallets out.",
+    "0x0d0a0932C8D63b9bfFe97A517171b5d6C5283006": "Team wallet (added 25 Dec 2026). It was on the airdrop list and claimed 6,300 REEF on 9 Nov 2026: tx 0xfa60d8b86be8912fbe40eead1b73fd002afc57f59eef413e8d8550c1c9953918"
   },
   "deployerOverrides": {
     "_note": "token address -> deployer wallet, only for tokens whose deployer the explorer can't report. Each entry needs a creation tx link in the published notes."
