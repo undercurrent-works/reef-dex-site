@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { inflateSync, crc32 as nodeCrc } from "node:zlib";
 import { openKit, draw, hueOf, adlerJoin, LOGO_SIDE } from "../../../functions/token/draw.js";
 import { KNOWN, tokenOf, pick, words, picture, alarm, compact } from "../../../functions/token/about.js";
-import { withPreview } from "../../../functions/token/index.js";
+import { withPreview, onRequestGet as pageFor } from "../../../functions/token/index.js";
 import { onRequestGet, onRequestHead } from "../../../functions/token/card.js";
 
 const file = readFileSync(new URL("../../../assets/token-card.bin", import.meta.url));
@@ -90,5 +90,22 @@ test("asking only whether the picture exists gets the same answer as asking for 
       assert.equal(get.status, status); assert.equal(head.status, status); assert.equal(head.body, null);
       for (const k of ["content-type", "cache-control", "location"]) assert.equal(head.headers.get(k), get.headers.get(k));
     }
+  } finally { globalThis.fetch = real; }
+});
+test("any app that asks gets the token's own preview, and a person gets the plain page", async () => {
+  const real = globalThis.fetch, html = readFileSync(new URL("../../../token/index.html", import.meta.url), "utf8");
+  globalThis.fetch = async () => Response.json({ pools: [row()] });
+  const ask = async (headers, a = X) => { const r = await pageFor({ request: new Request("https://reefdex.fyi/token/?a=" + a + "&d=26dec", { headers }), next: async () => new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate", etag: '"x"' } }) }); return { r, h: await r.text() }; };
+  const chrome = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
+  try {
+    for (const ua of ["Twitterbot/1.0", "TelegramBot (like TwitterBot)", "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)", "Viber/13.3", "axios/1.7", chrome, ""]) {
+      const { r, h } = await ask(ua ? { "user-agent": ua } : {});
+      assert.match(h, /<title>ABC on Reef/, ua); assert.equal(r.headers.get("etag"), null); assert.equal(r.headers.get("cache-control"), "public, max-age=0, must-revalidate");
+      for (const [k, v] of [["og:title", "ABC on Reef: price, chart and safety checks"], ["twitter:title", "ABC on Reef: price, chart and safety checks"], ["og:image:width", "1200"], ["twitter:card", "summary_large_image"]]) assert.equal((h.match(new RegExp(`(?:name|property)="${k}" content="${v}"`, "g")) || []).length, 1, k);
+      const pics = [...h.matchAll(/(?:og|twitter):image" content="([^"]*)"/g)].map((m) => m[1]); assert.equal(pics.length, 2); assert.equal(pics[0], pics[1]); assert.ok(pics[0].startsWith("https://reefdex.fyi/token/card?a=" + X));
+    }
+    const person = await ask({ "user-agent": chrome, "sec-fetch-dest": "document" }); assert.equal(person.h, html); assert.equal(person.r.headers.get("etag"), '"x"');
+    assert.match((await ask({ "user-agent": "Twitterbot/1.0", "sec-fetch-dest": "document" })).h, /<title>ABC on Reef/);
+    assert.equal((await ask({ "user-agent": "Twitterbot/1.0" }, Y)).h, html); // not in the feed: the page as it is
   } finally { globalThis.fetch = real; }
 });
