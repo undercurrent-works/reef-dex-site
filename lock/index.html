@@ -375,6 +375,10 @@ ul.plain{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)} ul.
   async function checkNet() {
     onChain = false; signer = null;
     if (account && wallet) { try { onChain = Number((await wallet.getNetwork()).chainId) === CFG.chainId; } catch (e) {} }
+    // Two separate networks use the number 1404, and Reef Lock is only on one of them.
+    if (onChain && (await wallet.getCode(CFG.locker).catch(() => null)) === "0x") {
+      onChain = false; say("tMsg", "Your wallet is on a different network that also uses the number 1404, and Reef Lock isn't there. In your wallet's settings, change the BlockDAG network's RPC URL to " + CFG.rpcs[0] + ", then connect again.", "err");
+    }
     if (onChain) signer = await wallet.getSigner(account);
     renderWallet();
   }

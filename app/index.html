@@ -41,10 +41,10 @@
 
 
 
-<div class="gate-overlay" id="gateOverlay" style="display:none">
+<div class="gate-overlay" id="gateOverlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gate-box">
     <div class="gate-body">
-      <h3>Before you connect a wallet</h3>
+      <h3 id="gateTitle">Before you connect a wallet</h3>
       <ol>
         <li><b>Unaudited beta.</b> Reef runs on an early-stage chain and has not been independently audited. Bugs can cause loss of funds &mdash; only use what you can afford to lose.</li>
         <li><b>You sign everything.</b> Reef never holds your funds or keys, and nothing can be reversed once it confirms on-chain.</li>
@@ -833,7 +833,7 @@ const ROUTER_ABI = [
 ];
 
 // ---------- State ----------
-let provider = null, signer = null, account = null, isReef1404 = false;
+let provider = null, signer = null, account = null, isReef1404 = false, otherNet = false;
 let ro = null; // read-only provider, always live regardless of wallet state
 let tokenCache = {}; // address(lower) -> {symbol,name,decimals}
 let tokFrom = { ...NATIVE };
@@ -1051,6 +1051,8 @@ function walletNotice(title, html) {
   if (typeof d.showModal === "function") { if (!d.open) d.showModal(); }
   else alert(document.getElementById("walletDlgBody").textContent);
 }
+// where a wallet message shows: next to the button that was pressed
+const msgBox = () => (mode === "pool" ? "pool" : "swap");
 async function connect() {
   if (!window.ethereum) {
     if (isMobileBrowser()) {
@@ -1060,6 +1062,7 @@ async function connect() {
     }
     return;
   }
+  if (!(await askGate())) return;
   try {
     const accs = await window.ethereum.request({ method: "eth_requestAccounts" });
     provider = new ethers.BrowserProvider(window.ethereum);
@@ -1072,53 +1075,89 @@ async function connect() {
     await checkNetwork();
     renderWallet();
     refreshAll();
+    if (!isReef1404) await switchNetwork(); // most wallets start on another network: ask straight away
   } catch (e) {
     const msg = e && e.code === -32002 ? "Your wallet already has a connection request open. Open the wallet and approve or reject it." : walletErr(e);
-    showMsg("swap", msg, "err");
+    showMsg(msgBox(), msg, "err");
     if (msg !== "Request cancelled.") {
       walletNotice("Couldn't connect", '<p class="hint" style="margin:0"></p>');
       document.querySelector("#walletDlgBody p").textContent = msg;
     }
   }
 }
-function onAccountsChanged(accs) {
-  if (!accs || !accs.length) { account = null; signer = null; renderWallet(); return; }
-  account = accs[0]; refreshAll(); renderWallet();
+async function onAccountsChanged(accs) {
+  if (!accs || !accs.length) { account = null; signer = null; renderWallet(); refreshAll(); return; }
+  // a signer belongs to one account: without a new one, trades would still be signed by the account used before
+  account = accs[0]; signer = null; renderWallet();
+  const s = await provider.getSigner(account).catch(() => null);
+  if (account !== accs[0]) return; // changed again meanwhile
+  if (s) signer = s; else account = null;
+  renderWallet(); refreshAll();
 }
-function onChainChanged() { checkNetwork().then(() => { renderWallet(); refreshAll(); }); }
+async function onChainChanged() {
+  // ethers ties a provider to the network it first saw, so a wallet that has moved needs a new one
+  provider = new ethers.BrowserProvider(window.ethereum);
+  signer = account ? await provider.getSigner(account).catch(() => signer) : null;
+  await checkNetwork();
+  renderWallet(); refreshAll();
+}
 
+// Two separate networks use the number 1404. A wallet set to the other one shows the right number, but Reef isn't there:
+// BDAG sent to Reef's address on that network would be lost. So the wallet itself is asked whether it can see Reef.
+// Only a clear "nothing at that address" blocks trading; a node that doesn't answer is left to the wallet to report.
 async function checkNetwork() {
+  let right = false, other = false;
   try {
-    const net = await provider.getNetwork();
-    isReef1404 = Number(net.chainId) === CHAIN_ID;
-  } catch (e) { isReef1404 = false; }
+    right = Number((await provider.getNetwork()).chainId) === CHAIN_ID;
+    if (right) {
+      const code = await Promise.race([provider.getCode(ADDR.ROUTER), new Promise((r) => setTimeout(r, 6000, null))]).catch(() => null);
+      if (code === "0x") { right = false; other = true; }
+    }
+  } catch (e) { right = false; }
+  isReef1404 = right; otherNet = other;
   renderNet();
   return isReef1404;
 }
+const NET_LABEL = () => (otherNet ? "Fix your wallet's network" : "Switch to BlockDAG (1404)");
+function otherNetNotice() {
+  walletNotice("Your wallet is on a different network", '<p class="hint" style="margin:0 0 10px">Two separate networks use the number 1404, and your wallet is set to the one where Reef doesn&rsquo;t exist. Anything you sent to Reef from there would be lost, so trading is off until this is fixed.</p>'
+    + '<p class="hint" style="margin:0 0 12px">Your wallet can add the right address for BlockDAG:</p><button class="cta" type="button" id="fixNetBtn" style="margin:0">Fix it in my wallet</button>'
+    + '<p class="hint" style="margin:12px 0 0">Or do it by hand: open the BlockDAG network in your wallet&rsquo;s settings and change its RPC URL to <code>' + FALLBACK_RPC_URLS[0] + '</code></p>');
+  document.getElementById("fixNetBtn").onclick = async () => {
+    try { await addNetwork(); } catch (e) {}
+    provider = new ethers.BrowserProvider(window.ethereum);
+    signer = await provider.getSigner().catch(() => signer);
+    if (await checkNetwork()) document.getElementById("walletDialog").close();
+    renderWallet(); refreshAll();
+  };
+}
+function addNetwork() {
+  return window.ethereum.request({
+    method: "wallet_addEthereumChain",
+    params: [{
+      chainId: CHAIN_ID_HEX,
+      chainName: "BlockDAG",
+      nativeCurrency: { name: "BlockDAG", symbol: "BDAG", decimals: 18 },
+      rpcUrls: FALLBACK_RPC_URLS,
+      blockExplorerUrls: [EXPLORER],
+    }],
+  });
+}
 async function switchNetwork() {
   if (!window.ethereum) return;
+  if (otherNet) return otherNetNotice();
   try {
     await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_ID_HEX }] });
   } catch (e) {
     if (e && (e.code === 4902 || (e.data && e.data.originalError && e.data.originalError.code === 4902))) {
-      try {
-        await window.ethereum.request({
-          method: "wallet_addEthereumChain",
-          params: [{
-            chainId: CHAIN_ID_HEX,
-            chainName: "BlockDAG",
-            nativeCurrency: { name: "BlockDAG", symbol: "BDAG", decimals: 18 },
-            rpcUrls: FALLBACK_RPC_URLS,
-            blockExplorerUrls: [EXPLORER],
-          }],
-        });
-      } catch (e2) { showMsg("swap", walletErr(e2), "err"); return; }
-    } else { showMsg("swap", walletErr(e), "err"); return; }
+      try { await addNetwork(); } catch (e2) { showMsg(msgBox(), walletErr(e2), "err"); return; }
+    } else { showMsg(msgBox(), walletErr(e), "err"); return; }
   }
   provider = new ethers.BrowserProvider(window.ethereum);
   signer = await provider.getSigner();
   await checkNetwork();
   renderWallet(); refreshAll();
+  if (otherNet) otherNetNotice();
 }
 function walletErr(e) {
   const m = (e && (e.shortMessage || e.reason || e.message)) || "Something went wrong.";
@@ -1200,7 +1239,7 @@ function renderNet() {
   const n = $("#netBadge");
   if (!provider) { n.className = "net"; n.innerHTML = "<i></i>Not connected"; return; }
   if (isReef1404) { n.className = "net ok"; n.innerHTML = "<i></i>BlockDAG"; n.onclick = null; n.style.cursor = "default"; }
-  else { n.className = "net bad"; n.innerHTML = "<i></i>Wrong network — switch"; n.style.cursor = "pointer"; n.onclick = switchNetwork; }
+  else { n.className = "net bad"; n.innerHTML = "<i></i>Wrong network — " + (otherNet ? "fix" : "switch"); n.style.cursor = "pointer"; n.onclick = switchNetwork; }
 }
 
 // ---------- Token picker dialog ----------
@@ -1872,7 +1911,7 @@ async function refreshSwapQuote() {
   impactArmed = false; clearTimeout(impactTimer);
   clearMsg("swap");
   const amtStr = $("#fromAmt").value.trim();
-  $("#swapBtn").disabled = true;
+  if (account && isReef1404) $("#swapBtn").disabled = true; // until the new price is in; "Connect wallet" and "Switch" stay on
   if (!tokFrom || !tokTo || sameToken(tokFrom, tokTo)) { tokCheckSeq++; tokCheckSerious = false; $("#tokCheck").style.display = "none"; }
   if (!tokFrom || !tokTo || !amtStr || Number(amtStr) <= 0) { $("#toAmt").value = ""; setSwapInfo(null); hideChart(); return; }
   if (sameToken(tokFrom, tokTo)) { showMsg("swap", "Choose two different tokens.", "err"); setSwapInfo(null); hideChart(); return; }
@@ -2725,11 +2764,11 @@ function syncSwapBtn() {
   if (!b || swapInFlight) return;
   b.classList.remove("danger");
   const amt = $("#fromAmt") ? $("#fromAmt").value.trim() : "";
-  if (!tokFrom || !tokTo) { b.textContent = "Select tokens"; return; }
-  if (!amt || Number(amt) <= 0) { b.textContent = "Enter an amount"; return; }
-  if (!lastSwap) { b.textContent = "Swap"; return; }
-  if (!account) { b.textContent = "Connect wallet to swap"; return; }
-  if (!isReef1404) { b.textContent = "Switch to BlockDAG to swap"; return; }
+  if (!tokFrom || !tokTo) { b.textContent = "Select tokens"; b.disabled = true; return; }
+  if (!amt || Number(amt) <= 0) { b.textContent = "Enter an amount"; b.disabled = true; return; }
+  if (!lastSwap) { b.textContent = "Swap"; b.disabled = true; return; }
+  if (!account) { b.textContent = "Connect wallet to swap"; b.disabled = false; return; }
+  if (!isReef1404) { b.textContent = otherNet ? NET_LABEL() : "Switch to BlockDAG to swap"; b.disabled = false; return; }
   const p = lastSwap.impactPct;
   if (p != null && p >= HIGH_IMPACT_PCT) {
     b.classList.add("danger");
@@ -2793,7 +2832,9 @@ function setMax() {
 }
 
 async function doSwap() {
-  if (!account || !isReef1404 || !lastSwap) return;
+  if (!account) return connect();
+  if (!isReef1404) return switchNetwork();
+  if (!lastSwap) return;
   // High price impact: require a deliberate second tap within 8 seconds before anything goes to the wallet.
   if (lastSwap.impactPct != null && lastSwap.impactPct >= HIGH_IMPACT_PCT && !impactArmed) {
     impactArmed = true;
@@ -2876,8 +2917,8 @@ async function enableNewPool() {
   poolIsNew = true; renderPoolAirdrop(); $("#poolNewNote").style.display = ""; $("#poolShareBox").innerHTML = "";
   const vA = $("#liqAAmt").value.trim(), vB = $("#liqBAmt").value.trim();
   if (!vA || !vB || !(Number(vA) > 0) || !(Number(vB) > 0)) { setAddBtn("Enter both amounts", false); return; }
-  if (!account) { setAddBtn("Connect wallet", false); return; }
-  if (!isReef1404) { setAddBtn("Switch to BlockDAG (1404)", false); return; }
+  if (!account) { setAddBtn("Connect wallet", true); return; }
+  if (!isReef1404) { setAddBtn(NET_LABEL(), true); return; }
   const short = await liqShortfall(vA, vB);
   if (short) { showMsg("pool", short, "err"); setAddBtn("Not enough balance", false); return; }
   setAddBtn("Create pool & add liquidity", true);
@@ -2922,8 +2963,8 @@ async function quoteLiqFrom(side) {
   renderPoolAirdrop();
   const vA2 = $("#liqAAmt").value.trim(), vB2 = $("#liqBAmt").value.trim();
   if (!vA2 || !vB2) { setAddBtn("Enter an amount", false); return; }
-  if (!account) { setAddBtn("Connect wallet", false); return; }
-  if (!isReef1404) { setAddBtn("Switch to BlockDAG (1404)", false); return; }
+  if (!account) { setAddBtn("Connect wallet", true); return; }
+  if (!isReef1404) { setAddBtn(NET_LABEL(), true); return; }
   const short = await liqShortfall(vA2, vB2);
   if (short) { showMsg("pool", short, "err"); setAddBtn("Not enough balance", false); return; }
   setAddBtn("Add liquidity", true);
@@ -2939,7 +2980,9 @@ async function liqShortfall(vA, vB) {
   return "";
 }
 async function doAddLiquidity() {
-  if (!account || !isReef1404 || !liqTokA || !liqTokB) return;
+  if (!account) return connect();
+  if (!isReef1404) return switchNetwork();
+  if (!liqTokA || !liqTokB) return;
   clearMsg("pool");
   const vA = $("#liqAAmt").value.trim(), vB = $("#liqBAmt").value.trim();
   if (!vA || !vB || Number(vA) <= 0 || Number(vB) <= 0) { showMsg("pool", "Enter both amounts.", "err"); return; }
@@ -3023,14 +3066,16 @@ async function quoteZap() {
   $("#zapRows").style.display = "";
   if (impact > ZAP_MAX_IMPACT) { showMsg("pool", `This pool is too small for that amount: the swap would move the price ${(impact * 100).toFixed(1)}%, so you'd buy at a poor price. Use a smaller amount, or Add with both tokens.`, "err"); return setZapBtn("Price impact too high", false); }
   if (impact > ZAP_WARN_IMPACT) showMsg("pool", `The swap moves this pool's price ${(impact * 100).toFixed(1)}%. You pay that on the half you swap; a smaller amount costs less.`, "info");
-  if (!account) return setZapBtn("Connect wallet", false);
-  if (!isReef1404) return setZapBtn("Switch to BlockDAG (1404)", false);
+  if (!account) return setZapBtn("Connect wallet", true);
+  if (!isReef1404) return setZapBtn(NET_LABEL(), true);
   const bal = await balanceOf(liqTokA, account).catch(() => 0n);
   if (bal < a) { showMsg("pool", "Not enough " + liqTokA.symbol + " in your wallet for this amount.", "err"); return setZapBtn("Not enough balance", false); }
   setZapBtn("Add with one token (2 steps)", true);
 }
 async function doZap() {
-  if (!account || !isReef1404 || !liqTokA || !liqTokB || !zapPlan) return;
+  if (!account) return connect();
+  if (!isReef1404) return switchNetwork();
+  if (!liqTokA || !liqTokB || !zapPlan) return;
   clearMsg("pool");
   const A = liqTokA, B = liqTokB, a = zapPlan.a;
   const router = new ethers.Contract(ADDR.ROUTER, ROUTER_ABI, signer);
@@ -3086,7 +3131,7 @@ function setRemoveBtn(label, enabled) { const b = $("#removeBtn"); b.textContent
 async function refreshRemove() {
   removeLpBal = 0n;
   if (!liqTokA || !liqTokB) { $("#removeBox").style.display = "none"; setRemoveBtn("Select a pool", false); return; }
-  if (!account) { $("#removeBox").style.display = "none"; setRemoveBtn("Connect wallet", false); return; }
+  if (!account) { $("#removeBox").style.display = "none"; setRemoveBtn("Connect wallet", true); return; }
   const pair = await pairFor(liqTokA, liqTokB);
   if (!pair) { $("#removeBox").style.display = "none"; showMsg("pool", "No pool for this pair yet.", "err"); setRemoveBtn("No pool for this pair", false); return; }
   removePair = pair;
@@ -3095,7 +3140,7 @@ async function refreshRemove() {
   $("#removeBox").style.display = removeLpBal > 0n ? "" : "none";
   if (removeLpBal === 0n) { showMsg("pool", "You have no liquidity in this pool.", "err"); setRemoveBtn("No liquidity to remove", false); return; }
   clearMsg("pool");
-  if (!isReef1404) setRemoveBtn("Switch to BlockDAG (1404)", false);
+  if (!isReef1404) setRemoveBtn(NET_LABEL(), true);
   else setRemoveBtn("Remove liquidity", true);
   updateRemovePct(removePct);
 }
@@ -3103,10 +3148,12 @@ function updateRemovePct(p) {
   removePct = p;
   document.querySelectorAll(".slip[data-role=removepct] button").forEach((b) => b.classList.toggle("on", Number(b.dataset.pct) === p));
   $("#removeAmtLbl").textContent = fmt(ethers.formatUnits((removeLpBal * BigInt(p)) / 100n, 18), 6) + " LP (" + p + "%)";
-  $("#removeBtn").disabled = !(account && isReef1404 && removeLpBal > 0n);
+  $("#removeBtn").disabled = !!account && isReef1404 && removeLpBal === 0n;
 }
 async function doRemoveLiquidity() {
-  if (!account || !isReef1404 || !removePair || removeLpBal === 0n) return;
+  if (!account) return connect();
+  if (!isReef1404) return switchNetwork();
+  if (!removePair || removeLpBal === 0n) return;
   clearMsg("pool");
   const bp = slippageBp;
   $("#removeBtn").disabled = true; $("#removeBtn").innerHTML = '<span class="spin"></span>Confirm in wallet…';
@@ -3515,29 +3562,45 @@ function refreshPool() {
 }
 function refreshAll() { refreshSwapQuote(); refreshBalances(); if (mode === "pool") refreshPool(); }
 
-// ---------- Consent gate ----------
+// ---------- The notice before connecting ----------
+// Anyone can look around: prices, pools, charts and the Terminal need no wallet. The notice opens when someone is about
+// to connect one. Until it has been accepted in this browser no wallet is connected, so nothing can be signed.
 const GATE_KEY = "reef_consent_v1";
+let gateOk = false, gateDone = null, gateFrom = null;
+function gateAccepted() {
+  if (!gateOk) { try { gateOk = localStorage.getItem(GATE_KEY) === "1"; } catch (e) {} }
+  return gateOk;
+}
+function askGate() { // true once accepted, false if they close it
+  if (gateAccepted()) return Promise.resolve(true);
+  if (gateDone) return Promise.resolve(false); // already open
+  return new Promise((done) => {
+    gateDone = done; gateFrom = document.activeElement;
+    $("#gateOverlay").style.display = "flex";
+    $("#gateAgree1").focus();
+  });
+}
+function closeGate(ok) {
+  $("#gateOverlay").style.display = "none";
+  const done = gateDone; gateDone = null;
+  if (gateFrom && gateFrom.focus) gateFrom.focus();
+  if (done) done(ok);
+}
+function gateAccept() { gateOk = true; try { localStorage.setItem(GATE_KEY, "1"); } catch (e) {} closeGate(true); }
+function gateCancel() { closeGate(false); }
 function initGate() {
-  let agreed = false;
-  try { agreed = localStorage.getItem(GATE_KEY) === "1"; } catch (e) { agreed = false; }
-  if (!agreed) $("#gateOverlay").style.display = "flex";
   const check = () => { $("#gateContinueBtn").disabled = !($("#gateAgree1").checked && $("#gateAgree2").checked); };
   $("#gateAgree1").addEventListener("change", check);
   $("#gateAgree2").addEventListener("change", check);
-}
-function gateAccept() {
-  try { localStorage.setItem(GATE_KEY, "1"); } catch (e) {}
-  $("#gateOverlay").style.display = "none";
-}
-function gateCancel() {
-  const body = document.querySelector(".gate-body");
-  if (body && !body.querySelector(".gate-declined")) {
-    const p = document.createElement("p");
-    p.className = "hint gate-declined";
-    p.style.cssText = "margin:10px 0 0;padding:0";
-    p.textContent = "You'll need to accept these terms to use Reef.";
-    body.appendChild(p);
-  }
+  $("#gateOverlay").addEventListener("click", (e) => { if (e.target === e.currentTarget) gateCancel(); });
+  document.addEventListener("keydown", (e) => {
+    if (!gateDone) return;
+    if (e.key === "Escape") return gateCancel();
+    if (e.key !== "Tab") return; // keep the keyboard inside the notice while it's open
+    const f = [...$("#gateOverlay").querySelectorAll("a[href],input,button:not([disabled])")], first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 }
 
 // ---------- Init ----------
@@ -3556,7 +3619,7 @@ function init() {
   renderNet();
   $("#poolSearch").addEventListener("input", filterPools);
   loadPoolList();
-  if (window.ethereum) {
+  if (window.ethereum && gateAccepted()) {
     window.ethereum.request({ method: "eth_accounts" }).then((accs) => {
       if (accs && accs.length) {
         provider = new ethers.BrowserProvider(window.ethereum);

@@ -128,12 +128,12 @@
   </section>
 
   <section class="sec">
-    <h2>Reef this week</h2>
-    <p class="sub">Read from the chain by Reef Sonar. More on the <a href="/scoreboard/">1404 scoreboard</a>.</p>
+    <h2>Reef so far</h2>
+    <p class="sub"><span id="gSince">Since trading began</span>, read from the chain by Reef Sonar. Day by day on the <a href="/scoreboard/">1404 scoreboard</a>.</p>
     <div class="g4">
-      <div class="card stat"><b id="gSwaps">&ndash;</b><span>swaps</span><small>Last 7 days</small></div>
-      <div class="card stat"><b id="gWallets">&ndash;</b><span>wallets trading</span><small>Last 7 days</small></div>
-      <div class="card stat"><b id="gVol">&ndash;</b><span>BDAG traded</span><small>Last 7 days</small></div>
+      <div class="card stat"><b id="gVol">&ndash;</b><span>BDAG traded</span><small id="gVolWk">&nbsp;</small></div>
+      <div class="card stat"><b id="gSwaps">&ndash;</b><span>swaps</span><small id="gSwapsWk">&nbsp;</small></div>
+      <div class="card stat"><b id="gSafe">&ndash;</b><span>of liquidity locked or burned</span><small id="gSafeB">&nbsp;</small></div>
       <div class="card stat"><b id="gPools">&ndash;</b><span>pools</span><small>Anyone can create one</small></div>
     </div>
   </section>
@@ -177,7 +177,7 @@
   <a href="/app/#launch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 2 5 5.5 5 9.5L15 15H9l-2-2.5C7 8.5 9 5 12 3ZM12 10.5a1.5 1.5 0 1 0 0-.01M9 15l-2 4 3.5-1.5M15 15l2 4-3.5-1.5"/></svg><span>Launchpad</span></a>
 </nav>
 <script>
-/* Front page: logo menu, theme switch, and Reef this week from Reef Sonar's scoreboard. */
+/* Front page: logo menu, theme switch, and the totals from Reef Sonar's scoreboard. */
 (function () {
   var btn = document.getElementById("brandBtn"), menu = document.getElementById("appMenu");
   var close = function () { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
@@ -228,7 +228,12 @@
       set("rCirc", cmp(circ) + " REEF"); set("rCircPct", (circ / after * 100).toFixed(1) + "% of supply after burns");
       if (price > 0) { set("rMcap", cmp(circ * price) + " BDAG"); if (t) chg("rMcapCh", t.change24hPct); }
     }
-    if (got.pairs) set("gPools", nf.format(got.pairs.pairs.length));
+    if (got.pairs) {
+      var liq = 0, safe = 0;
+      got.pairs.pairs.forEach(function (x) { var l = Number(x.liquidityBDAG) || 0; liq += l; safe += l * (Number(x.lpLockedOrBurnedPct) || 0) / 100; });
+      set("gPools", nf.format(got.pairs.pairs.length));
+      if (liq > 0) { set("gSafe", Math.round(safe / liq * 100) + "%"); set("gSafeB", cmp(safe) + " of " + cmp(liq) + " BDAG"); }
+    }
     var old = Object.keys(got).some(function (k) { return Date.now() - Date.parse(got[k].updated) > OLD; });
     document.getElementById("rUpd").hidden = !old;
   };
@@ -242,8 +247,10 @@
   };
   load("pairs", "/api/v1/pairs", 3); load("supply", "/api/v1/reef/supply", 3); load("tickers", "/api/v1/tickers", 3);
   fetch("https://data.reefdex.fyi/api/scoreboard?days=7").then(function (r) { return r.json(); }).then(function (s) {
-    var w = s.reef.week.this;
-    set("gSwaps", nf.format(w.swaps)); set("gWallets", nf.format(w.traders)); set("gVol", big(w.volumeBDAG));
+    var t = s.reef.total, w = s.reef.week.this;
+    set("gVol", big(t.volumeBDAG)); set("gSwaps", nf.format(t.swaps));
+    if (t.since) set("gSince", "Since " + new Date(t.since * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }));
+    if (w.swaps) { set("gVolWk", big(w.volumeBDAG) + " in the last 7 days"); set("gSwapsWk", nf.format(w.swaps) + " in the last 7 days"); }
   }).catch(function () {});
 })();
 </script>
