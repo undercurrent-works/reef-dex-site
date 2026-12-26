@@ -6,6 +6,7 @@ import { inflateSync, crc32 as nodeCrc } from "node:zlib";
 import { openKit, draw, hueOf, adlerJoin, LOGO_SIDE } from "../../../functions/token/draw.js";
 import { KNOWN, tokenOf, pick, words, picture, alarm, compact } from "../../../functions/token/about.js";
 import { withPreview } from "../../../functions/token/index.js";
+import { onRequestGet, onRequestHead } from "../../../functions/token/card.js";
 
 const file = readFileSync(new URL("../../../assets/token-card.bin", import.meta.url));
 const kit = openKit(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
@@ -73,4 +74,21 @@ test("a token's name can't put anything into the page", () => {
   const h = withPreview(html, words(t), "https://reefdex.fyi/token/?a=" + X, "https://reefdex.fyi/token/card?a=" + X + "&d=1");
   assert.ok(!h.includes("<script>x")); assert.ok(!h.includes("\u202e")); assert.ok(h.includes("$&amp; $1"));
   assert.equal(h.length > html.length, true); assert.equal((h.match(/property="og:image" content="https:\/\/reefdex\.fyi\/token\/card/g) || []).length, 1); assert.match(h, /<link rel="canonical" href="https:\/\/reefdex\.fyi\/token\/\?a=0xab/);
+});
+test("a shared link keeps its day, and the page's own address doesn't", () => {
+  const html = readFileSync(new URL("../../../token/index.html", import.meta.url), "utf8"), link = "https://reefdex.fyi/token/?a=" + X;
+  const h = withPreview(html, words(pick([row()], X)), link, "https://reefdex.fyi/p.png", link + "&d=26dec");
+  assert.ok(h.includes(`property="og:url" content="${link}&amp;d=26dec"`)); assert.ok(h.includes(`rel="canonical" href="${link}"`));
+});
+test("asking only whether the picture exists gets the same answer as asking for it", async () => {
+  const real = globalThis.fetch; let feed = { pools: [row()] };
+  globalThis.fetch = async (u) => (String(u).includes("/api/terminal") ? Response.json(feed) : new Response(null, { status: 404 }));
+  const ask = (url) => ({ request: new Request(url), env: { ASSETS: { fetch: async () => new Response(file) } }, waitUntil() {} });
+  try {
+    for (const [url, status] of [["https://reefdex.fyi/token/card?a=" + X, 200], ["https://reefdex.fyi/token/card?a=nothing", 302], ["https://reefdex.fyi/token/card?a=" + Y, 302]]) {
+      const get = await onRequestGet(ask(url)), head = await onRequestHead(ask(url));
+      assert.equal(get.status, status); assert.equal(head.status, status); assert.equal(head.body, null);
+      for (const k of ["content-type", "cache-control", "location"]) assert.equal(head.headers.get(k), get.headers.get(k));
+    }
+  } finally { globalThis.fetch = real; }
 });
