@@ -13,12 +13,12 @@
 <link rel="canonical" href="https://reefdex.fyi/app/">
 <meta name="description" content="Reef &mdash; a permissionless AMM DEX on BlockDAG (chain 1404). Swap, provide liquidity, create pools. Open-source, no gatekeeping.">
 
-<link rel="icon" href="/favicon.ico?v=2" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=2">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png?v=2">
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=2">
-<link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
+<link rel="icon" href="/favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=3">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="reef.dex">
@@ -35,7 +35,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/reef.css?v=20261225a">
+<link rel="stylesheet" href="/reef.css?v=20261226a">
 </head>
 <body>
 
@@ -3256,6 +3256,44 @@ async function loadPoolList() {
 // Ranks tokens by the BDAG traded through their BDAG pool in roughly the last 24 hours (Swap events),
 // and falls back to pool liquidity (BDAG side) if there were no trades or the log query fails.
 let topLoading = false;
+// One row of the list. Tapping it opens the swap form, BDAG -> this token.
+function topRow(t, token, amount, byVol, fdvHtml, safety) {
+  const li = el("li");
+  li.dataset.token = String(token).toLowerCase();
+  const hh = tickerHue(token), ini = escHtml(String(t.symbol || "?").slice(0, 1));
+  li.innerHTML = `${logoUrl(token) ? `<span class="tlg" style="background-image:url('${logoUrl(token)}')"></span>` : `<span class="tlg letter" style="background:radial-gradient(circle at 50% 22%,hsl(${hh} 85% 85%),hsl(${hh} 62% 48%) 62%,hsl(${hh} 70% 16%))">${ini}</span>`}<div class="tk"><b></b><span></span><div class="safety"></div></div><div class="v"><b>${fmt(amount, 0)}</b>${byVol ? "BDAG 24h" : "BDAG liquidity"}${fdvHtml}</div>`;
+  li.querySelector(".tk b").textContent = t.symbol;
+  li.querySelector(".tk span").textContent = t.name;
+  renderSafety(li.querySelector(".safety"), safety);
+  const rep = el("a"); rep.className = "sf rep"; rep.href = "/token/?a=" + token; rep.textContent = "Report →"; rep.title = "Full safety report: code, admin powers, tax, LP lock, holders";
+  rep.addEventListener("click", (e) => e.stopPropagation());
+  li.querySelector(".safety").appendChild(rep);
+  li.title = `${t.name} · ${token}`;
+  li.onclick = () => openTopSwap(t); // opens the swap form: BDAG -> this token (28 Nov 2026)
+  return li;
+}
+// A first visit has no saved copy to show, and reading the ranking from the chain takes a few seconds. Until then,
+// show the same ranking from Reef Sonar's feed. It's dimmed as "updating", and the chain's own figures replace it.
+async function topFromFeed() {
+  const list = $("#topList"), basis = $("#topBasis");
+  try {
+    const j = await (await fetch("https://data.reefdex.fyi/api/terminal", { signal: AbortSignal.timeout(4000) })).json();
+    if (!topLoading || list.querySelector("li[data-token]")) return; // the chain answered first
+    const rows = (j.pools || []).filter((p) => /^0x[0-9a-fA-F]{40}$/.test(p.token) && p.liquidityBDAG >= 5000);
+    if (!rows.length) return;
+    const byVol = rows.some((p) => p.vol.d1 > 0);
+    rows.sort((a, b) => (byVol ? b.vol.d1 - a.vol.d1 : 0) || b.liquidityBDAG - a.liquidityBDAG);
+    basis.textContent = byVol ? "· 24h volume" : "· by liquidity";
+    list.innerHTML = "";
+    for (const p of rows.slice(0, 5)) {
+      const t = { symbol: String(p.symbol || "?"), name: String(p.name || p.symbol || "") };
+      const li = topRow(t, p.token, byVol ? p.vol.d1 : p.liquidityBDAG, byVol, "", { lockPct: p.lpLockedPct ?? undefined });
+      li.onclick = () => tokenInfoOrLabel(p.token).then(openTopSwap); // the feed has no decimals: read them first
+      list.appendChild(li);
+    }
+    list.classList.add("stale");
+  } catch (e) {} // no feed: the placeholder rows stay until the chain answers
+}
 async function loadTopTokens() {
   if (topLoading) return;
   topLoading = true;
@@ -3265,7 +3303,7 @@ async function loadTopTokens() {
     list.innerHTML = tc.d.html; basis.textContent = tc.d.basis; $("#topNote").textContent = tc.d.note;
     list.querySelectorAll("li[data-token]").forEach((li, i) => { const t = tc.d.tokens[i]; if (t) li.onclick = (e) => { if (e.target.closest("a")) return; openTopSwap(t); }; });
     list.classList.add("stale");
-  } else if (!list.querySelector("li[data-token]")) { list.innerHTML = skelRows(5); basis.textContent = ""; }
+  } else if (!list.querySelector("li[data-token]")) { list.innerHTML = skelRows(5); basis.textContent = ""; topFromFeed(); }
   try {
     const rows = await tryRpcFallback(async (p) => {
       const pairs = await bdagPairs(p);
@@ -3330,23 +3368,10 @@ async function loadTopTokens() {
     const supplies = await Promise.all(rows.top.map((x) => supplyLeft(x.token).catch(() => null)));
     list.innerHTML = "";
     rows.top.forEach((x, i) => {
-      const t = infos[i];
-      const li = el("li");
       const main = rows.byVol ? x.vol : x.liq * 2n; // both sides of the pool, as in the Terminal and on Pairs
-      const mainLabel = rows.byVol ? "BDAG 24h" : "BDAG liquidity";
       const f = fdvFrom(x.rB, x.rT, supplies[i]);
       const fdvHtml = f ? `<span class="fdv${f.thin ? " thin" : ""}" title="Fully diluted value: supply after burns x price in its BDAG pool. A theoretical value, not what the tokens could be sold for: selling moves the price. Pool liquidity ${fmtCompact(ethers.formatUnits(f.liq, 18))} BDAG (both sides).${f.thin ? " Thin liquidity: a rough guide only." : ""}">FDV ${fmtCompact(ethers.formatUnits(f.fdv, 18))}${f.thin ? " · thin" : ""}</span>` : "";
-      li.dataset.token = String(x.token).toLowerCase();
-      const hh = tickerHue(x.token), ini = escHtml(String(t.symbol || "?").slice(0, 1));
-      li.innerHTML = `${logoUrl(x.token) ? `<span class="tlg" style="background-image:url('${logoUrl(x.token)}')"></span>` : `<span class="tlg letter" style="background:radial-gradient(circle at 50% 22%,hsl(${hh} 85% 85%),hsl(${hh} 62% 48%) 62%,hsl(${hh} 70% 16%))">${ini}</span>`}<div class="tk"><b></b><span></span><div class="safety"></div></div><div class="v"><b>${fmt(ethers.formatUnits(main, 18), 0)}</b>${mainLabel}${fdvHtml}</div>`;
-      li.querySelector(".tk b").textContent = t.symbol;
-      li.querySelector(".tk span").textContent = t.name;
-      renderSafety(li.querySelector(".safety"), safety[i]);
-      const rep = el("a"); rep.className = "sf rep"; rep.href = "/token/?a=" + x.token; rep.textContent = "Report →"; rep.title = "Full safety report: code, admin powers, tax, LP lock, holders";
-      rep.addEventListener("click", (e) => e.stopPropagation());
-      li.querySelector(".safety").appendChild(rep);
-      li.title = `${t.name} · ${x.token}`;
-      li.onclick = () => openTopSwap(t); // opens the swap form: BDAG -> this token (28 Nov 2026)
+      const li = topRow(infos[i], x.token, ethers.formatUnits(main, 18), rows.byVol, fdvHtml, safety[i]);
       list.appendChild(li);
     });
     list.classList.remove("stale");

@@ -1,6 +1,7 @@
 /* Reef's header, footer, phone tabs and backdrop for every page outside the app (22 Dec 2026), so each page looks like
    the front page and you can get anywhere from anywhere. Loaded after the page's own styles. Names start with "rh-". */
 :root,:root[data-theme="dark"]{--bg:#07090b}
+html{scrollbar-color:color-mix(in srgb,var(--muted) 45%,transparent) transparent}
 body{background-image:radial-gradient(45% 40% at 100% 100%, rgba(194,58,94,.14), transparent 70%)}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg, rgba(7,9,11,.55) 0%, rgba(7,9,11,.6) 30%, rgba(7,9,11,.82) 68%, var(--bg) 96%),
