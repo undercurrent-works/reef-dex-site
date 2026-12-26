@@ -240,8 +240,8 @@ footer p{margin:0 0 6px}
       <h3>Connect</h3>
       <ol class="steps">
         <li>Open the <a href="/app/">Reef app</a> and press <b>Connect wallet</b>.</li>
-        <li>The first time, Reef shows a short risk notice. Read it, tick both boxes and continue.</li>
-        <li>If your wallet isn't on BlockDAG yet, Reef asks it to add or switch to the network. Approve that in your wallet.</li>
+        <li>The first time, Reef shows a short risk notice before your wallet opens. Read it, tick both boxes and continue. You can look around without a wallet: prices, pools and the Terminal are open to everyone.</li>
+        <li>If your wallet isn't on BlockDAG yet, Reef asks it to add or switch to the network. Approve that in your wallet. Two separate networks use the number 1404: if your wallet is set to the other one, Reef tells you and turns trading off until it's fixed.</li>
       </ol>
       <h3>Network details</h3>
       <div class="scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways on small screens"><table class="tbl">
@@ -447,6 +447,7 @@ console.log("1 BDAG buys", ethers.formatUnits(amounts[1], TOKEN_DECIMALS));</cod
         <li><b>Pool widget:</b> a one-line iframe, <code>https://reefdex.fyi/embed/pair/?t=&lt;token&gt;</code>.</li>
         <li><b>Swap links:</b> <code>https://reefdex.fyi/app/?from=bdag&amp;to=&lt;token&gt;&amp;amount=1000</code> opens the swap card pre-filled.</li>
         <li><b>Payment links:</b> <a href="/pay/">reefdex.fyi/pay/</a> makes a BDAG, REEF, NOCAP or COOKED payment request with a QR code; payment goes wallet to wallet. The same page shows any address's balances and recent token transfers (read-only).</li>
+        <li><b>A page for every token:</b> <code>https://reefdex.fyi/token/?a=&lt;token address&gt;</code> has its price, chart, trades and safety checks. Shared on X, Telegram or Discord, the link shows a picture with the token's logo, price and liquidity. The picture on its own is at <code>/token/card?a=&lt;token address&gt;</code>. Nothing to set up: it works for a new token as soon as its pool exists.</li>
         <li><b>Reef MCP for AI assistants:</b> connect Claude, ChatGPT, Cursor or any MCP app at <code>https://mcp.reefdex.fyi/mcp</code> for quotes, pool depth, token safety checks, wallet positions, Nodal routes and Handshake offers. Free and read-only; it never signs. Setup: <a href="/mcp/">reefdex.fyi/mcp</a>.</li>
         <li><b>Portfolio:</b> <a href="/portfolio/">reefdex.fyi/portfolio/</a> shows any address's BDAG, its tokens with a Reef pool and its Reef liquidity positions (read-only).</li>
       </ul>

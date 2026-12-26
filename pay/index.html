@@ -637,6 +637,8 @@ async function payerView(q) {
       catch (e) { if (e && e.code === 4902) await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{ chainId: CFG.chainHex, chainName: CFG.name, rpcUrls: [CFG.rpcs[0]], nativeCurrency: { name: "BDAG", symbol: "BDAG", decimals: 18 }, blockExplorerUrls: [CFG.explorer] }] }); else throw e; }
       const bp = new ethers.BrowserProvider(window.ethereum);
       if (Number((await bp.getNetwork()).chainId) !== CFG.chainId) throw new Error("Please switch your wallet to BlockDAG (chain 1404).");
+      // Two separate networks use the number 1404. A payment sent on the other one would never show up here.
+      if ((await bp.getCode(CFG.factory).catch(() => null)) === "0x") throw new Error("Nothing was sent: your wallet is on a different network that also uses the number 1404. In your wallet's settings, change the BlockDAG network's RPC URL to " + CFG.rpcs[0] + " and try again.");
       const signer = await bp.getSigner(), me = await signer.getAddress();
       let tx;
       if (token.addr) {
