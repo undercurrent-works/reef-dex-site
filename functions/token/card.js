@@ -30,3 +30,9 @@ export async function onRequestGet({ request, env, waitUntil }) {
     return res;
   } catch (e) { return usual(); }
 }
+
+// Some apps first ask only whether the picture is there. Without this they were told "not found".
+export async function onRequestHead(context) {
+  const { status, headers } = await onRequestGet(context);
+  return new Response(null, { status, headers });
+}

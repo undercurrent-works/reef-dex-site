@@ -403,6 +403,11 @@ const chg = (x) => (x == null || !isFinite(x) ? "" : `<span class="${x > 0 ? "up
 const lockWords = (x) => (x == null ? "&nbsp;" : x <= 0 ? '<span class="dn">none locked</span>' : `<span class="${x >= 50 ? "up" : ""}">${pct(Math.min(100, x))}</span> locked or burned`);
 const dayOf = (t) => new Date(Number(t) * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const linkTo = (t) => `/token/?a=${t}`;
+// The link people share. X and Telegram keep the first picture they saw at an address (X for about a week), so the day is
+// part of the link: a share made today shows today's price. Reef's own tokens go by name, which is easier to read.
+const shareLink = (t) => `https://reefdex.fyi/token/?a=${Object.keys(KNOWN).find((k) => KNOWN[k] === t) || t}&d=${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).replace(" ", "").toLowerCase()}`;
+// How long X counts a post, before its link (23): emoji and most symbols are two, letters and digits one.
+const xLength = (s) => [...s].reduce((n, ch) => { const c = ch.codePointAt(0); return n + (c === 0xfe0f ? 0 : c < 4352 || (c >= 8192 && c <= 8205) || (c >= 8208 && c <= 8223) ? 1 : 2); }, 0);
 function tokenList(rows, idx) {
   const names = {}; for (const p of rows) names[low(p.symbol)] = (names[low(p.symbol)] || 0) + 1;
   return `<ul class="tlist">${rows.map((p) => `<li><a href="${linkTo(esc(p.token))}">${badge(p.token, p.symbol, idx)}<span><b>${esc(p.symbol || short(p.token))}</b><small>${names[low(p.symbol)] > 1 && !Object.values(KNOWN).includes(low(p.token)) ? `<span class="same">${esc(short(p.token))}</span> · ` : ""}${esc(p.name || "")}</small></span>
@@ -457,7 +462,7 @@ async function show(token, my) {
       vol: pool.volume24hBDAG != null ? { d1: Number(pool.volume24hBDAG) } : null, txns: pool.swaps24h != null ? { d1: [pool.swaps24h, 0] } : null, change: {} };
   }
   token = low(row.token);
-  const sym = row.symbol || short(token), url = "https://reefdex.fyi" + linkTo(token);
+  const sym = row.symbol || short(token), url = shareLink(token);
   at = token;
   if (new URLSearchParams(location.search).get("a") !== token) history.replaceState(null, "", linkTo(token));
   document.title = `${sym} on Reef: price, chart and safety checks`;
@@ -512,7 +517,7 @@ async function show(token, my) {
   <h2>Top holders <small class="s" id="holdN"></small></h2>
   <div id="holders"><p class="muted">Loading…</p></div>`;
   logos().then((idx) => { const b = out.querySelector(".thead .tlogo"); if (my === seq && b && idx[token]) b.outerHTML = badge(token, sym, idx); });
-  wireShare(sym, url);
+  wireShare(sym, url, token);
   showProfile(token);
   MKT = row.pair ? { pair: low(row.pair), sym } : null;
   if (MKT) { loadChart("1h"); loadTrades(); }
@@ -621,13 +626,12 @@ async function show(token, my) {
   const head = !shown.length ? `${sym} on Reef: safety report` : nBad ? `🔴 ${sym}: ${nBad} red flag${nBad > 1 ? "s" : ""} on Reef`
     : nOk === shown.length && !nNa ? `🟢 ${sym} passes ${nOk}/${checks.length} safety checks on Reef`
     : `🟡 ${sym}: ${nOk}/${checks.length} safety checks passed on Reef${nNa ? `, ${nNa} couldn't run` : ""}`;
-  const lines = shown.map((c) => (c.state === "ok" ? "✅ " : c.state === "bad" ? "❌ " : "⚠️ ") + c.title.replace(/<[^>]+>/g, ""));
-  const hook = "Check any 1404 token before you buy 👇", tags = "#bdag #blockdag";
-  // X counts a link as 23 characters; drop the tags, then the hook, if the post would run long.
-  let share = `${head}\n\n${lines.join("\n")}\n\n${hook}\n${tags}`;
-  if (share.length + 24 > 280) share = `${head}\n\n${lines.join("\n")}\n\n${hook}`;
-  if (share.length + 24 > 280) share = `${head}\n\n${lines.join("\n")}`;
-  const r = $("shareR"); r.href = `https://x.com/intent/post?text=${encodeURIComponent(share)}&url=${encodeURIComponent(url)}`; r.hidden = false;
+  const lines = shown.map((c) => (c.state === "ok" ? "✅ " : c.state === "bad" ? "❌ " : "⚠️ ") + c.title.replace(/<[^>]+>/g, "").replace("only standard ERC-20 functions found", "standard functions only"));
+  // The link goes last, on a line of its own: X then shows the picture in its place. If the post would run long, the
+  // question goes first and the tags second.
+  const hook = "Check any 1404 token before you buy 👇", tags = "#bdag #blockdag", body = `${head}\n\n${lines.join("\n")}\n\n`;
+  const end = [`${hook}\n\n${tags}\n`, `${tags}\n`, ""].find((t) => xLength(body + t) + 23 <= 280) ?? "";
+  const r = $("shareR"); r.href = `https://x.com/intent/post?text=${encodeURIComponent(body + end + url)}`; r.hidden = false;
 }
 
 // ---- copy and share ----
@@ -635,9 +639,9 @@ async function copy(text, el, done) {
   try { await navigator.clipboard.writeText(text); } catch (e) { return; }
   const was = el.innerHTML; el.textContent = done; setTimeout(() => { el.innerHTML = was; }, 1400);
 }
-function wireShare(sym, url) {
+function wireShare(sym, url, token) {
   const b = $("shareB"), m = $("shareM"), say = `${sym} on Reef: price, chart and safety checks, read live from BlockDAG chain 1404.`;
-  $("shareX").href = `https://x.com/intent/post?text=${encodeURIComponent(say + "\n\n#bdag #blockdag")}&url=${encodeURIComponent(url)}`;
+  $("shareX").href = `https://x.com/intent/post?text=${encodeURIComponent(`${say}\n\n#bdag #blockdag\n${url}`)}`;
   $("shareT").href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(say)}`;
   const open = (on) => { m.hidden = !on; b.setAttribute("aria-expanded", String(on)); };
   b.onclick = async () => { // a phone has its own share sheet; everything else gets the small menu
@@ -646,7 +650,7 @@ function wireShare(sym, url) {
   };
   $("shareC").onclick = () => { copy(url, $("shareC"), "Copied"); setTimeout(() => open(false), 900); };
   for (const a of [$("shareX"), $("shareT")]) a.addEventListener("click", () => open(false));
-  $("copyA").onclick = (e) => { const el = e.currentTarget.querySelector(getComputedStyle(e.currentTarget.querySelector(".sh")).display === "none" ? ".fu" : ".sh"); copy(url.split("a=")[1], el, "Address copied"); };
+  $("copyA").onclick = (e) => { const el = e.currentTarget.querySelector(getComputedStyle(e.currentTarget.querySelector(".sh")).display === "none" ? ".fu" : ".sh"); copy(token, el, "Address copied"); };
 }
 document.addEventListener("click", (e) => { const m = $("shareM"); if (m && !m.hidden && !e.target.closest(".tact")) { m.hidden = true; $("shareB").setAttribute("aria-expanded", "false"); } });
 document.addEventListener("keydown", (e) => { const m = $("shareM"); if (e.key === "Escape" && m && !m.hidden) { m.hidden = true; $("shareB").setAttribute("aria-expanded", "false"); $("shareB").focus(); } });
