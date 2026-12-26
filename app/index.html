@@ -3366,14 +3366,13 @@ async function loadTopTokens() {
     const infos = await Promise.all(rows.top.map((x) => tokenInfoOrLabel(x.token)));
     const safety = await Promise.all(rows.top.map((x) => topSafety(x).catch(() => ({}))));
     const supplies = await Promise.all(rows.top.map((x) => supplyLeft(x.token).catch(() => null)));
-    list.innerHTML = "";
-    rows.top.forEach((x, i) => {
+    const lis = rows.top.map((x, i) => {
       const main = rows.byVol ? x.vol : x.liq * 2n; // both sides of the pool, as in the Terminal and on Pairs
       const f = fdvFrom(x.rB, x.rT, supplies[i]);
       const fdvHtml = f ? `<span class="fdv${f.thin ? " thin" : ""}" title="Fully diluted value: supply after burns x price in its BDAG pool. A theoretical value, not what the tokens could be sold for: selling moves the price. Pool liquidity ${fmtCompact(ethers.formatUnits(f.liq, 18))} BDAG (both sides).${f.thin ? " Thin liquidity: a rough guide only." : ""}">FDV ${fmtCompact(ethers.formatUnits(f.fdv, 18))}${f.thin ? " · thin" : ""}</span>` : "";
-      const li = topRow(infos[i], x.token, ethers.formatUnits(main, 18), rows.byVol, fdvHtml, safety[i]);
-      list.appendChild(li);
+      return topRow(infos[i], x.token, ethers.formatUnits(main, 18), rows.byVol, fdvHtml, safety[i]);
     });
+    list.replaceChildren(...lis); // only once every row is ready, so a failure can't leave the list empty
     list.classList.remove("stale");
     lkg.set("top5", { html: list.innerHTML, basis: basis.textContent, note: $("#topNote").textContent, tokens: infos });
   } catch (e) {
