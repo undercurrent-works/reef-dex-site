@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Token safety report · Reef</title>
-<meta name="description" content="One-page safety report for any token with a BDAG pool on Reef: verified code, admin powers, transfer tax, LP lock, holder concentration and FDV. Read live from BlockDAG chain 1404.">
+<title>Check any token on Reef: price, chart and safety checks</title>
+<meta name="description" content="Look up any token on Reef by name or address: price, chart, recent trades and safety checks (verified code, admin powers, transfer tax, liquidity lock and who holds it). Read live from BlockDAG chain 1404.">
 <link rel="canonical" href="https://reefdex.fyi/token/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://reefdex.fyi/token/">
-<meta property="og:title" content="Token safety report · Reef"><meta property="og:description" content="Verified code, admin powers, transfer tax, LP lock, holder concentration and FDV for any token on Reef, read live from chain 1404.">
+<meta property="og:title" content="Check any token on Reef: price, chart and safety checks"><meta property="og:description" content="Look up any token by name or address: price, chart, trades and safety checks, read live from BlockDAG chain 1404.">
 <meta property="og:image" content="https://reefdex.fyi/assets/og-image.jpg?v=5"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico?v=3" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=3"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,10 +58,11 @@ h1{font:800 clamp(30px,6vw,46px)/1.05 "Bricolage Grotesque",sans-serif;margin:10
 h1 small{font-size:.5em;color:var(--muted);font-weight:500}
 .lede{color:var(--muted);margin:0 0 18px;max-width:680px}
 .addrline{font:400 13px "JetBrains Mono",monospace;color:var(--muted);overflow-wrap:anywhere;margin:0 0 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 18px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px}
+.box .s{font-size:12.5px;line-height:1.4}
 .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.v{font:700 22px/1.2 "Bricolage Grotesque",sans-serif;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.v{font:700 21px/1.2 "Bricolage Grotesque",sans-serif;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .s{font-size:13px;color:var(--muted);margin-top:2px}
 h2{font:700 20px "Bricolage Grotesque",sans-serif;margin:26px 0 10px}
 .summary{font:600 15px "Instrument Sans",sans-serif;margin:0 0 12px}
@@ -82,7 +83,7 @@ td code{font:400 12.5px "JetBrains Mono",monospace}
 .tag{display:inline-block;font-size:11.5px;border:1px solid var(--line2);border-radius:999px;padding:0 8px;color:var(--muted);margin-left:6px}
 .cta{display:inline-block;background:var(--tide);color:#fff;text-decoration:none;font:600 15px "Instrument Sans",sans-serif;padding:11px 18px;border-radius:12px;margin:4px 10px 10px 0;border:0;cursor:pointer}
 .cta.alt{background:transparent;border:1px solid var(--line2);color:var(--text)}
-form.find{display:flex;gap:8px;margin:0 0 18px} form.find input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:10px 12px;font:400 14px "JetBrains Mono",monospace}
+form.find{display:flex;gap:8px;margin:14px 0 0} form.find .cta{margin:0} form.find input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:10px 12px;font:400 14px "JetBrains Mono",monospace}
 .note{font-size:13px;color:var(--muted);margin-top:14px}
 .err{color:var(--coral-text)}
 /* chart and trades (from Reef Sonar's trade history, data.reefdex.fyi) */
@@ -106,6 +107,45 @@ details.how{margin:8px 0 12px;font-size:14px;color:var(--muted)}
 details.how summary{cursor:pointer;color:var(--text);font-weight:600}
 details.how ul{margin:8px 0 0;padding-left:18px;line-height:1.55}
 @media (max-width:560px){table .hm{display:none}}
+/* the token's name, address and buttons */
+.thead{display:flex;flex-wrap:wrap;align-items:center;gap:14px 16px;margin:18px 0 16px}
+.tlogo{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;background-size:cover;background-position:center;border:1px solid var(--line2);font:800 26px/1 "Bricolage Grotesque",sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.tname{flex:1 1 260px;min-width:0}
+.tname h1{margin:0;font-size:clamp(28px,5.4vw,42px);overflow-wrap:anywhere}
+.tname .addrline{margin:6px 0 0}
+.addrline button{font:inherit;color:inherit;background:none;border:0;border-bottom:1px dashed var(--line2);padding:0;cursor:pointer}
+.addrline button:hover{color:var(--text)}
+.addrline .sh{display:none}
+.tact{display:flex;gap:8px;position:relative}
+.tact .cta{margin:0;white-space:nowrap}
+.smenu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;min-width:190px;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:6px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6)}
+.smenu[hidden]{display:none}
+.smenu a,.smenu button{display:block;width:100%;text-align:left;font:500 14px "Instrument Sans",sans-serif;color:var(--text);background:none;border:0;text-decoration:none;padding:10px 12px;border-radius:9px;cursor:pointer}
+.smenu a:hover,.smenu button:hover{background:var(--raised)}
+.alarm{border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);background:color-mix(in srgb,var(--amber) 10%,transparent);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:14.5px}
+.alarm b{color:var(--amber)} .alarm code{font:400 12.5px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.up{color:var(--good)} .dn{color:var(--ember)}
+a.box{color:inherit;text-decoration:none;display:block} a.box:hover{border-color:var(--link)}
+.wait .ic,.dots::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--link);animation:turn 1s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.wait .ic,.dots::before{animation:none}}
+.check.wait b{color:var(--muted);font-weight:500}
+/* every token, or the ones a search found */
+.tlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tlist a{display:grid;grid-template-columns:40px minmax(0,1fr) 104px 92px 74px;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;color:inherit;text-decoration:none}
+.tlist a:hover{border-color:var(--link)}
+.tlist .tlogo{width:40px;height:40px;font-size:17px}
+.tlist b{display:block;font:700 16px/1.25 "Bricolage Grotesque",sans-serif;overflow-wrap:anywhere}
+.tlist small{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tlist .nu{text-align:right;font-variant-numeric:tabular-nums} .tlist .nu b{font:600 14.5px/1.3 "Instrument Sans",sans-serif}
+.tlist .same{color:var(--amber)}
+@media (max-width:640px){
+  .tlist a{grid-template-columns:36px minmax(0,1fr) auto;gap:10px;padding:10px 12px} .tlist .tlogo{width:36px;height:36px} .tlist .nu.hm{display:none}
+  .thead{gap:12px} .tlogo{width:52px;height:52px;font-size:22px} .tname{flex-basis:200px}
+  .tact{flex:1 1 100%} .tact .cta{flex:1;text-align:center} .smenu{left:0;right:0}
+  .addrline .fu{display:none} .addrline .sh{display:inline}
+  .grid{grid-template-columns:1fr 1fr;gap:10px} .box{padding:12px 13px} .v{font-size:19px} .grid .wide{grid-column:1/-1}
+}
 .tprof{margin:0 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--raised)}
 .tprof[hidden]{display:none}
 .tp-desc{margin:0 0 8px;white-space:pre-line}
@@ -160,17 +200,16 @@ details.how ul{margin:8px 0 0;padding-left:18px;line-height:1.55}
 </header>
 <div class="betabar">Facts read live from BlockDAG chain 1404 and its explorer when the page loads. Not an endorsement, a rating or financial advice.</div>
 <main>
-<div class="crumb"><a href="/">Reef</a> · <a href="/app/#terminal">Terminal</a> · <a href="/pairs/">Pairs</a> · Token</div>
-<h1 id="title">Token safety report</h1>
-<p class="lede" id="lede">Paste a token address (or <code>reef</code>, <code>nocap</code>, <code>cooked</code>) to see the facts traders check before buying: verified code, admin powers, transfer tax, LP lock, who holds the supply, and FDV against liquidity.</p>
-<div class="tprof" id="prof" hidden></div>
-<form class="find" id="find"><input id="q" aria-label="Token address" placeholder="0x… token address" autocomplete="off" spellcheck="false"><button class="cta" style="margin:0">Check</button></form>
+<div class="crumb"><a href="/">Reef</a> · <a href="/app/#terminal">Terminal</a> · <a href="/token/">Tokens</a><span id="crumb"></span></div>
+<form class="find" id="find" role="search"><input id="q" aria-label="Token name or address" placeholder="Token name or 0x… address" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="cta">Look up</button></form>
 <div id="out"></div>
 <p class="note">Every check is a fact read from the chain or the explorer, not a judgement of the people behind a token. A clean report can't rule out every risk, and a warning isn't proof of bad intent. Check the contract yourself before trading. <a href="/security/">How Reef thinks about risk</a></p>
 </main>
 <script>
 "use strict";
-const API = "/api/v1/pairs/";
+const API = "/api/v1/pairs", DATA = "https://data.reefdex.fyi", LOGOS = "https://logos.reefdex.fyi";
+// Reef's own tokens: these names always mean these addresses, whatever another token calls itself.
+const KNOWN = { reef: "0xb7a1e198767bf0fd4c1c3805b9757369e1c3f416", nocap: "0x17aee3eeda0d12e3a6a9a6078d028b88f9c91752", cooked: "0xd95c548b144682f4ef49728944505d8506861b1b", shark: "0xa5021123782541ba1963b64fc1d27c3d7a7ae3ec" };
 const EXP = "https://explorer.east.bdag-us.org";
 const EXP_API = EXP + "/api/v2";
 const RPCS = ["https://rpc.community.bdag-us.org", "https://rpc.capedag.com", "https://rpc.bdagexplorer.com", "https://rpc.england.bdag-us.org", "https://rpc.escrowhubs.io"];
@@ -291,14 +330,10 @@ async function rpc(method, params) {
 // Function selectors (first 4 bytes of keccak256 of the signature), precomputed so no RPC has to hash.
 const SEL = {"owner()": "0x8da5cb5b", "unlockTime()": "0x251c1aa3", "taxFee()": "0xa071dcf4", "_taxFee()": "0x3b124fe7", "buyTax()": "0x4f7041a5", "sellTax()": "0xcc1776d3", "_buyTax()": "0x42a11095", "_sellTax()": "0xca9ec199", "buyFee()": "0x47062402", "sellFee()": "0x2b14ca56", "transferTax()": "0x8124f7ac", "transferFee()": "0xacb2ad6f", "totalFees()": "0x13114a9d", "buyTotalFees()": "0xd85ba063", "sellTotalFees()": "0x6a486a8e", "_liquidityFee()": "0x6bc87c3a", "liquidityFee()": "0x98118cb4", "marketingFee()": "0x6b67c4df", "taxRate()": "0x771a3a1d", "feePercent()": "0x7fd6f15c",
   "buyFeeBps()": "0x77d2300e", "sellFeeBps()": "0x23cbe1f3", "feeBps()": "0x24a9d853", "taxBps()": "0x3eacd2f8", "buyTaxBps()": "0xc473413a",
-  "sellTaxBps()": "0xcffd129c", "totalSupply()": "0x18160ddd", "transferFeeBps()": "0x5de78d7a", "transferTaxBps()": "0xc4e48398", "pendingOwner()": "0xe30c3978"};
+  "sellTaxBps()": "0xcffd129c", "totalSupply()": "0x18160ddd", "transferFeeBps()": "0x5de78d7a", "transferTaxBps()": "0xc4e48398", "pendingOwner()": "0xe30c3978", "implementation()": "0x5c60da1b"};
 async function sel(sig) { if (!SEL[sig]) throw new Error("unknown selector " + sig); return SEL[sig]; }
 async function callUint(to, sig) {
   try { const r = await rpc("eth_call", [{ to, data: await sel(sig) }, "latest"]); return r && r.length === 66 ? BigInt(r) : null; } catch (e) { return null; }
-}
-// Like callUint, but tells "no such function" (null value) apart from "no node answered" (fail).
-async function callUintR(to, sig) {
-  try { const r = await rpc("eth_call", [{ to, data: await sel(sig) }, "latest"]); return { v: r && r.length === 66 ? BigInt(r) : null }; } catch (e) { return { fail: true }; }
 }
 async function callAddr(to, sig) {
   const v = await callUint(to, sig); return v === null ? null : "0x" + v.toString(16).padStart(40, "0");
@@ -314,7 +349,7 @@ function check(state, title, text) { return { state, title, text }; }
 // from logos.reefdex.fyi. Shown above the checks and clearly labelled: it's what the token says about itself.
 async function showProfile(token) {
   const box = $("prof"); box.hidden = true; box.innerHTML = "";
-  let j; try { j = await getJson(`https://logos.reefdex.fyi/profile/1404/${token.toLowerCase()}`); } catch (e) { return; }
+  let j; try { j = await getJson(`${LOGOS}/profile/1404/${token.toLowerCase()}`); } catch (e) { return; }
   const p = j && j.profile, t = j && j.takeover;
   if (!p && !t) return;
   const day = (s) => new Date(s * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -328,152 +363,130 @@ async function showProfile(token) {
     `<p class="tp-who">${who} <a href="https://cookedmeme.fyi/profile/?a=${esc(token)}" target="_blank" rel="noopener">Profile &amp; takeovers</a></p>`;
   box.hidden = false;
 }
-async function run(id) {
-  const out = $("out");
-  out.innerHTML = '<p class="muted">Reading the chain and the explorer…</p>';
-  if (!isAddr(id) && !["reef", "nocap", "cooked"].includes(id)) { out.innerHTML = '<p class="err">That doesn\'t look like a token address.</p>'; return; }
-  let pool, failed = false;
-  try { pool = await getJson(API + encodeURIComponent(id)); } catch (e) { failed = true; }
-  if (failed) {
-    // Couldn't reach the data (slow RPC or a network blip): say so, and offer a retry rather than a wrong answer.
-    out.innerHTML = '<p class="err">Couldn\'t read the chain just now (the network is slow). <button class="cta alt" id="retry" style="margin:0 0 0 6px;padding:6px 12px">Try again</button></p>';
-    $("retry").onclick = () => run(id);
-    return;
-  }
-  if (!pool || !pool.token) {
-    out.innerHTML = '<p class="err">No BDAG pool on Reef for that token yet, so there\'s nothing to report. Reports cover tokens with a Reef BDAG pool.</p>';
-    return;
-  }
-  const token = pool.token, sym = pool.symbol || "token", dec = pool.decimals ?? 18;
-  history.replaceState(null, "", "?a=" + token);
-  document.title = `${sym} safety report · Reef`;
-  $("title").innerHTML = `${esc(sym)} <small>${esc(pool.name || "")}</small>`;
-  $("lede").textContent = `What the chain says about ${sym} right now. Each line links to where you can check it yourself.`;
-  showProfile(token);
-
-  const [sc, info, holders] = await Promise.all([
-    getJson(`${EXP_API}/smart-contracts/${token}`).catch(() => undefined),
-    getJson(`${EXP_API}/tokens/${token}`).catch(() => null),
-    getJson(`${EXP_API}/tokens/${token}/holders`).catch(() => null),
-  ]);
-  const checks = [];
-
-  // Made by The Kitchen? Ask each Kitchen contract isKitchenToken(token).
-  let kitchen = null;
-  for (const k of KITCHENS) {
-    try { const r = await rpc("eth_call", [{ to: k.addr, data: "0x5819ad16" + token.slice(2).toLowerCase().padStart(64, "0") }, "latest"]); if (r && BigInt(r) === 1n) { kitchen = k; break; } } catch (e) {}
-  }
-
-  // 1. Verified source
-  const verified = sc === undefined ? null : !!(sc && sc.is_verified);
-  if (kitchen) checks.push(check("ok", "Made by The Kitchen: verified code", `This token was made by <a href="${EXP}/address/${kitchen.addr}?tab=contract" target="_blank" rel="noopener">${kitchen.name}</a>, whose verified source includes the exact token code every Kitchen token uses: a plain fixed-supply ERC-20. <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>`));
-  else checks.push(verified === null ? check("na", "Source code: couldn't check", "The explorer didn't answer just now.")
-    : verified ? check("ok", "Source code is verified", `Anyone can read exactly what the contract does. <a href="${EXP}/address/${token}?tab=contract" target="_blank" rel="noopener">Read it on the explorer</a>`)
-    : check("bad", "Source code is not verified", "Nobody can check what this token's contract really does. Treat any claims about it with care."));
-
-  // 2. Admin powers
-  if (kitchen) {
-    checks.push(check("ok", "No admin functions", "A Kitchen token has no owner and only the standard ERC-20 functions: nobody can mint more, pause trading, block wallets or change fees."));
-  } else if (verified) {
-    const abi = sc.abi || [];
-    const has = (n) => abi.some((x) => x.name === n && x.type === "function");
-    const owner = has("owner") ? await callAddr(token, "owner()") : null;
-    const pending = has("pendingOwner") ? await callAddr(token, "pendingOwner()") : null;
-    let proxy = false;
+// ---- where the figures come from ----
+// Reef Sonar's feed has every pool with its price, liquidity and lock, refreshed every minute, and answers in a moment.
+// It draws the page; the slower checks (the chain, the explorer) are filled in as they arrive.
+let feedP = null, logosP = null;
+const feed = () => (feedP ||= getOnce(DATA + "/api/terminal", 6000).then((j) => (j && j.pools) || []).catch((e) => { feedP = null; throw e; }));
+const logos = () => (logosP ||= getOnce(LOGOS + "/logos/1404", 6000).then((j) => (j && j.tokens) || {}).catch(() => ({})));
+const low = (x) => String(x || "").trim().toLowerCase();
+// Reef's own list of pools (supply, who holds the LP) is usually ready to serve; a pool too new for it is read on its own.
+async function poolOf(token) {
+  const list = await getOnce(API, 12000).then((j) => (j && j.pairs) || []).catch(() => []);
+  return list.find((x) => low(x.token) === token || low(x.pair) === token) || getJson(`${API}/${token}`); // null: no such pool
+}
+// Several chain reads in one request. A read that reverts gives null; if no node answers at all, this throws.
+async function rpcBatch(calls) {
+  let last;
+  for (const url of RPCS) {
     try {
-      proxy = await proxyState(token, (x) => rpc("eth_getCode", [x, "latest"]), (x, sl) => rpc("eth_getStorageAt", [x, sl, "latest"]), (x) => callAddr(x, "implementation()"));
-    } catch (e) { proxy = null; }
-    const renounced = owner !== null && BURN.has(owner.toLowerCase());
-    const ownerTxt = owner === null ? "" : renounced ? " Ownership is renounced." : ` Owner: <a href="${EXP}/address/${owner}" target="_blank" rel="noopener"><code>${short(owner)}</code></a>.`;
-    const extraFns = [...new Set(abi.filter((x) => x.type === "function" && x.stateMutability !== "view" && x.stateMutability !== "pure" && !STD_SIGS.has(fnSig(x))).map(fnSig))];
-    const fnTxt = extraFns.length ? `Non-standard functions: <code>${extraFns.slice(0, 12).map(esc).join("</code>, <code>")}</code>${extraFns.length > 12 ? "…" : ""}.` : "";
-    for (const [st, txt] of adminLines(abi, owner, pending, proxy, BURN, token)) {
-      const detail = st === "na" ? "The chain or the explorer didn't give enough to check this."
-        : /^Proxy/.test(txt) ? `This token hands every call to another contract, and neither its code nor the chain says which one. Don't trade it unless you know why. <a href="${EXP}/address/${token}?tab=contract" target="_blank" rel="noopener">Look at it on the explorer</a>`
-        : /^Upgradeable/.test(txt) ? `This token is a proxy: its code can be swapped for new code. <a href="${EXP}/address/${token}?tab=contract" target="_blank" rel="noopener">Read it on the explorer</a>`
-        : `${fnTxt}${ownerTxt} These can be legitimate, but they can let someone change the rules after you buy. Read the code to see who can call each one.`;
-      checks.push(check(st, esc(txt), detail));
-    }
-  } else {
-    checks.push(check("na", "Admin powers: can't check", "Without verified source code, the contract's functions can't be read."));
+      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(calls.map(([method, params], id) => ({ jsonrpc: "2.0", id, method, params }))), signal: AbortSignal.timeout(8000) });
+      const j = await r.json(), out = Array(calls.length).fill(undefined);
+      if (!Array.isArray(j)) throw new Error("no batch answer");
+      for (const x of j) if (x && x.id in out) out[x.id] = x.error ? null : x.result;
+      if (out.includes(undefined)) throw new Error("batch cut short");
+      return out;
+    } catch (e) { last = e; }
   }
+  throw last || new Error("no RPC reachable");
+}
+const uint = (r) => (r && r.length === 66 ? BigInt(r) : null);
 
-  // 3. Transfer tax: a getter that isn't there is fine; a node that doesn't answer means "couldn't check", not "no tax".
-  const taxReads = await Promise.all(TAX_GETTERS.map(async (n) => ({ n, ...(await callUintR(token, n + "()")) })));
-  const taxHits = taxReads.filter((x) => x.v && x.v > 0n && x.v < 10n ** 6n).map((x) => x.n);
-  const taxOdd = taxReads.filter((x) => x.v && x.v >= 10n ** 6n).map((x) => x.n);
-  // totalSupply() is a probe: every token has it, so if it doesn't answer, empty fee reads can't be trusted as "no tax".
-  const probe = await callUintR(token, "totalSupply()");
-  const taxFails = taxReads.filter((x) => x.fail).length + (probe.fail || probe.v === null ? 1 : 0);
-  checks.push(taxHits.length
-    ? check("warn", "Charges a transfer tax", `It exposes fee settings above zero (<code>${taxHits.map(esc).join("</code>, <code>")}</code>). Reef's router can buy tax tokens but can't sell them. <a href="/docs/#taxed">Why</a>`)
-    : taxOdd.length ? check("warn", "Fee setting with an unusual value", `<code>${taxOdd.map(esc).join("</code>, <code>")}</code> returns a large number. It may be a transfer tax on another scale. Test with a small amount first. <a href="/docs/#taxed">Why</a>`)
-    : taxFails ? check("na", "Transfer tax: couldn't check", "The network didn't answer for some of the fee settings. Try again in a moment.")
-    : check("ok", "No transfer tax found", "None of the common fee settings are set. A token can hide a tax under another name, so a test sell of a small amount is still wise."));
+// ---- small pieces ----
+const hue = (a) => parseInt(String(a).slice(2, 8), 16) % 360;
+function badge(token, sym, idx) { // the token's logo, or a coloured ball with its first letter
+  const v = idx && idx[low(token)], h = hue(token);
+  return v ? `<span class="tlogo" style="background-image:url('${LOGOS}/logo/1404/${low(token)}?v=${encodeURIComponent(v)}')"></span>`
+    : `<span class="tlogo" style="background-image:radial-gradient(circle at 50% 22%,hsl(${h} 85% 85%),hsl(${h} 62% 48%) 62%,hsl(${h} 70% 16%))" aria-hidden="true">${esc([...String(sym || "?")][0] || "?")}</span>`;
+}
+const chg = (x) => (x == null || !isFinite(x) ? "" : `<span class="${x > 0 ? "up" : x < 0 ? "dn" : ""}">${x > 0 ? "▲ " : x < 0 ? "▼ " : ""}${Math.abs(x) >= 100 ? Math.abs(x).toFixed(0) : Math.abs(x).toFixed(2)}%</span> in 24h`);
+const lockWords = (x) => (x == null ? "&nbsp;" : x <= 0 ? '<span class="dn">none locked</span>' : `<span class="${x >= 50 ? "up" : ""}">${pct(Math.min(100, x))}</span> locked or burned`);
+const dayOf = (t) => new Date(Number(t) * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const linkTo = (t) => `/token/?a=${t}`;
+function tokenList(rows, idx) {
+  const names = {}; for (const p of rows) names[low(p.symbol)] = (names[low(p.symbol)] || 0) + 1;
+  return `<ul class="tlist">${rows.map((p) => `<li><a href="${linkTo(esc(p.token))}">${badge(p.token, p.symbol, idx)}<span><b>${esc(p.symbol || short(p.token))}</b><small>${names[low(p.symbol)] > 1 && !Object.values(KNOWN).includes(low(p.token)) ? `<span class="same">${esc(short(p.token))}</span> · ` : ""}${esc(p.name || "")}</small></span>
+    <span class="nu"><b>${compact(p.price)}</b><small>BDAG</small></span><span class="nu hm"><b>${compact(p.liquidityBDAG)}</b><small>liquidity</small></span><span class="nu hm"><b>${p.lpLockedPct == null ? "–" : p.lpLockedPct <= 0 ? "0%" : pct(Math.min(100, p.lpLockedPct))}</b><small>locked</small></span></a></li>`).join("")}</ul>`;
+}
 
-  // 4. LP lock
-  const lockPct = pool.lpLockedOrBurnedPct || 0;
-  const lockers = (pool.lpHolders || []).filter((h) => !BURN.has(h.address.toLowerCase()) && h.pct > 0.01);
-  const dates = await Promise.all(lockers.map(async (h) => ({ ...h, until: h.until || await callUint(h.address, "unlockTime()") })));
-  const day = (t) => new Date(Number(t) * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-  const lockTxt = dates.map((d) => d.label === "Reef Lock"
-    ? `<a href="/lock/?token=${pool.pair}">Reef Lock</a> holds ${pct(d.pct)}${d.locks > 1 ? ` in ${d.locks} locks, the first unlocking ${day(d.until)}` : `, locked until ${day(d.until)}`} (UTC)`
-    : `${esc(d.label)} holds ${pct(d.pct)}${d.until ? `, locked until ${day(d.until)} (UTC)` : ""}`).join("; ");
-  const lockIt = `The LP holder can lock it with <a href="/lock/?token=${pool.pair}">Reef Lock</a> for 30 days to 10 years.`;
-  checks.push(lockPct >= 50
-    ? check("ok", `LP ${pct(lockPct)} locked or burned`, `${lockTxt ? lockTxt + ". " : ""}That share of the pool's liquidity can't be pulled. <a href="${EXP}/address/${pool.pair}" target="_blank" rel="noopener">Pool on the explorer</a>`)
-    : lockPct > 0 ? check("warn", `Only ${pct(lockPct)} of the LP is locked or burned`, `${lockTxt ? lockTxt + ". " : ""}Whoever holds the rest can remove that liquidity at any time. ${lockIt}`)
-    : check("bad", "LP not locked", `None of the pool's LP is in a known lock or burned: the liquidity can be removed at any time. ${lockIt} Locked it in a contract Reef doesn't know yet? Tell us and we'll review it.`));
+// ---- which token? ----
+let seq = 0; // a newer look-up cancels an older one that is still loading
+let at = null; // what the page is showing
+const out = $("out");
+async function go(q) {
+  const my = ++seq, id = low(q);
+  at = id;
+  CH = null; MKT = null; setChartFs(false); $("crumb").textContent = "";
+  if (isAddr(id) || KNOWN[id]) return show(isAddr(id) ? id : KNOWN[id], my);
+  document.title = "Check any token on Reef: price, chart and safety checks";
+  const intro = '<h1 id="title">Check any token on Reef</h1><p class="lede">Look one up by name or address, or pick it below: price, chart, recent trades and the facts traders check before buying. Read live from the chain, no wallet needed.</p>';
+  out.innerHTML = intro + '<p class="muted">Loading the tokens…</p>';
+  let pools; try { pools = await feed(); } catch (e) { pools = null; }
+  if (my !== seq) return;
+  if (!pools) { out.innerHTML = intro + '<p class="err">The list of tokens isn\'t loading just now. Paste a token\'s address to look it up directly.</p>'; return; }
+  const idx = await Promise.race([logos(), new Promise((r) => setTimeout(r, 1500, {}))]);
+  if (my !== seq) return;
+  const bySize = (a, b) => b.liquidityBDAG - a.liquidityBDAG;
+  if (!id) { out.innerHTML = intro + `<h2>${pools.length} tokens with a pool on Reef</h2>${tokenList([...pools].sort(bySize), idx)}<p class="note">Biggest pools first. Anyone can make a token with any name, and being listed here isn't an endorsement.</p>`; return; }
+  const exact = pools.filter((p) => low(p.symbol) === id || low(p.name) === id);
+  if (exact.length === 1) { history.replaceState(null, "", linkTo(exact[0].token)); return show(low(exact[0].token), my); }
+  const found = (exact.length ? exact : pools.filter((p) => low(p.symbol).includes(id) || low(p.name).includes(id))).sort(bySize);
+  out.innerHTML = found.length
+    ? `<h1 id="title">${exact.length ? `${exact.length} tokens are called “${esc(q.trim())}”` : `Tokens matching “${esc(q.trim())}”`}</h1><p class="lede">${exact.length ? "Anyone can use any name. Check the address against the one the project gives out." : "Pick the one you mean."}</p>${tokenList(found, idx)}`
+    : `<h1 id="title">No token called “${esc(q.trim())}”</h1><p class="lede">Nothing with a pool on Reef has that name or ticker. Check the spelling, or paste the token's address.</p>${tokenList([...pools].sort(bySize).slice(0, 5), idx)}`;
+}
 
-  // 5. Holder concentration
-  const supply = pool.totalSupply ? Number(pool.totalSupply) : null;
-  const items = (holders && holders.items) || [];
-  const poolAddr = pool.pair.toLowerCase();
-  const rows = items.slice(0, 10).map((i) => {
-    const a = i.address.hash, al = a.toLowerCase();
-    const amt = Number(i.value) / 10 ** dec;
-    const label = al === poolAddr ? "Reef BDAG pool" : BURN.has(al) ? "Burned" : i.address.name ? i.address.name : i.address.is_contract ? "Contract" : "Wallet";
-    const kind = al === poolAddr ? "pool" : BURN.has(al) ? "burn" : i.address.is_contract ? "contract" : "wallet";
-    return { a, label, kind, amt, share: supply ? (amt / supply) * 100 : null };
-  });
-  const wallets = rows.filter((r) => r.kind === "wallet" && r.share !== null);
-  const topWallet = wallets[0];
-  const top5w = wallets.slice(0, 5).reduce((s, r) => s + r.share, 0);
-  if (!rows.length) checks.push(check("na", "Holders: couldn't check", "The explorer didn't return the holder list just now."));
-  else if (topWallet && topWallet.share >= 20) checks.push(check("warn", `One wallet holds ${pct(topWallet.share)} of the supply`, `<a href="${EXP}/address/${topWallet.a}" target="_blank" rel="noopener"><code>${short(topWallet.a)}</code></a> could sell a large amount at once. That's common for a creator early on, but worth knowing. See the holder table below.`));
-  else checks.push(check("ok", "No single wallet holds 20% or more", `The top ${Math.min(5, wallets.length)} ordinary wallets hold ${pct(top5w)} together. Pools, burns and contracts are listed separately below.`));
+// ---- one token ----
+const PLAN = [["code", "Source code"], ["admin", "Admin functions"], ["tax", "Transfer tax"], ["lock", "Liquidity lock"], ["holders", "Who holds it"], ["depth", "Size against liquidity"]];
+const ICON = { ok: "✓", warn: "!", bad: "✕", na: "–" };
+async function show(token, my) {
+  out.innerHTML = '<p class="muted" style="margin-top:18px">Reading the pool…</p>';
+  const fromFeed = feed().then((ps) => ({ ps, row: ps.find((p) => low(p.token) === token || low(p.pair) === token) || null })).catch(() => ({ ps: [], row: null }));
+  const fromReef = poolOf(token).catch(() => undefined); // undefined: couldn't be read. null: no pool
+  let { ps, row } = await fromFeed, pool = null;
+  if (my !== seq) return;
+  if (!row) { // not in the feed: a brand-new pool, or the feed is down
+    pool = await fromReef;
+    if (my !== seq) return;
+    if (pool === undefined) {
+      out.innerHTML = '<p class="err" style="margin-top:18px">Couldn\'t read the chain just now (the network is slow). <button class="cta alt" id="retry" style="margin:0 0 0 6px;padding:6px 12px">Try again</button></p>';
+      $("retry").onclick = () => go(token); return;
+    }
+    if (!pool || !pool.token) { out.innerHTML = `<h1 id="title">No pool for that token yet</h1><p class="lede"><code>${esc(token)}</code> has no BDAG pool on Reef, so there's nothing to show. If it's yours, <a href="/launch/">here's how to open one</a>.</p>`; return; }
+    row = { token: pool.token, pair: pool.pair, symbol: pool.symbol, name: pool.name, price: pool.priceBDAG, liquidityBDAG: Number(pool.liquidityBDAG), fdvBDAG: pool.fdvBDAG != null ? Number(pool.fdvBDAG) : null, lpLockedPct: pool.lpLockedOrBurnedPct ?? null,
+      vol: pool.volume24hBDAG != null ? { d1: Number(pool.volume24hBDAG) } : null, txns: pool.swaps24h != null ? { d1: [pool.swaps24h, 0] } : null, change: {} };
+  }
+  token = low(row.token);
+  const sym = row.symbol || short(token), url = "https://reefdex.fyi" + linkTo(token);
+  at = token;
+  if (new URLSearchParams(location.search).get("a") !== token) history.replaceState(null, "", linkTo(token));
+  document.title = `${sym} on Reef: price, chart and safety checks`;
+  $("crumb").textContent = " · " + sym;
 
-  // 6. FDV vs liquidity
-  const fdv = pool.fdvBDAG != null ? Number(pool.fdvBDAG) : null, liq = Number(pool.liquidityBDAG);
-  const ratio = fdv && liq ? fdv / liq : null;
-  checks.push(ratio === null ? check("na", "FDV: not available", "")
-    : ratio > 100 ? check("warn", "Thin liquidity for its FDV", `FDV is ${compact(fdv)} BDAG but the pool holds ${compact(liq)} BDAG (both sides), about ${Math.round(ratio).toLocaleString("en-US")}× less. Large sells would move the price a lot, so treat the FDV as a rough guide.`)
-    : check("ok", "Liquidity in line with FDV", `FDV ${compact(fdv)} BDAG against ${compact(liq)} BDAG of pool liquidity (both sides). FDV is a theoretical value at today's pool price, not what the supply could be sold for.`));
-
-  const okN = checks.filter((c) => c.state === "ok").length, known = checks.filter((c) => c.state !== "na").length;
-  const icon = { ok: "✓", warn: "!", bad: "✕", na: "–" };
-  const shown = checks.filter((c) => c.state !== "na");
-  const nOk = shown.filter((c) => c.state === "ok").length, nBad = shown.filter((c) => c.state === "bad").length;
-  // A check that couldn't run counts against the headline: "passes" is only said when every check ran and passed.
-  const nNa = checks.length - shown.length;
-  const head = !shown.length ? `${sym} on Reef: safety report` : nBad ? `🔴 ${sym}: ${nBad} red flag${nBad > 1 ? "s" : ""} on Reef`
-    : nOk === shown.length && !nNa ? `🟢 ${sym} passes ${nOk}/${checks.length} safety checks on Reef`
-    : `🟡 ${sym}: ${nOk}/${checks.length} safety checks passed on Reef${nNa ? `, ${nNa} couldn't run` : ""}`;
-  const lines = shown.map((c) => (c.state === "ok" ? "✅ " : c.state === "bad" ? "❌ " : "⚠️ ") + c.title.replace(/<[^>]+>/g, ""));
-  const hook = "Check any 1404 token before you buy 👇";
-  const tags = "#bdag #blockdag";
-  // X counts a link as 23 characters; drop the tags, then the hook, if the post would run long.
-  let share = `${head}\n\n${lines.join("\n")}\n\n${hook}\n${tags}`;
-  if (share.length + 24 > 280) share = `${head}\n\n${lines.join("\n")}\n\n${hook}`;
-  if (share.length + 24 > 280) share = `${head}\n\n${lines.join("\n")}`;
-
+  // Same name as another token here? Said first, with both addresses. Reef's own tokens keep their names.
+  const mine = Object.values(KNOWN).includes(token), same = ps.filter((p) => low(p.token) !== token && ((low(p.symbol) && low(p.symbol) === low(row.symbol)) || (low(p.name) && low(p.name) === low(row.name))));
+  const copyOf = !mine && KNOWN[low(row.symbol)];
+  const alarms = [
+    copyOf && `<b>This is not Reef's ${esc(low(row.symbol).toUpperCase())} token.</b> It only uses the same name. Reef's is <a href="${linkTo(copyOf)}"><code>${copyOf}</code></a>.`,
+    row.warning && row.warning.text && `<b>${esc(row.warning.text)}</b>${row.warning.at ? " on " + dayOf(row.warning.at) : ""}. Treat any price move here with care.`,
+    !mine && !copyOf && same.length && `<b>Another token on Reef uses this name.</b> This one is <code>${token}</code>${row.created ? `, opened ${dayOf(row.created)}` : ""}. The other: ${same.slice(0, 3).map((p) => `<a href="${linkTo(esc(p.token))}">${esc(p.symbol)} <code>${esc(short(p.token))}</code></a> with ${compact(p.liquidityBDAG)} BDAG of liquidity`).join("; ")}. Check the address you were given.`,
+  ].filter(Boolean);
+  const d1 = row.txns && row.txns.d1 ? row.txns.d1[0] + row.txns.d1[1] : null, vol = row.vol && row.vol.d1 != null ? row.vol.d1 : null, dec = pool && pool.decimals != null ? pool.decimals : 18;
   out.innerHTML = `
-  <p class="addrline">${token} · <a href="${EXP}/token/${token}" target="_blank" rel="noopener">explorer</a></p>
+  <div class="thead">${badge(token, sym, null)}
+    <div class="tname"><h1 id="title">${esc(sym)} <small>${low(row.name) === low(row.symbol) ? "" : esc(row.name || "")}</small></h1>
+      <p class="addrline"><button type="button" id="copyA" title="Copy the address"><span class="fu">${token}</span><span class="sh">${short(token)}</span></button> · <a href="${EXP}/token/${token}" target="_blank" rel="noopener">explorer</a></p></div>
+    <div class="tact"><a class="cta" href="/app/?from=bdag&to=${token}">Swap ${esc(sym)}</a><button type="button" class="cta alt" id="shareB" aria-haspopup="true" aria-expanded="false">Share</button>
+      <div class="smenu" id="shareM" hidden><button type="button" id="shareC">Copy link</button><a id="shareX" target="_blank" rel="noopener" href="#">Post on X</a><a id="shareT" target="_blank" rel="noopener" href="#">Send on Telegram</a></div></div>
+  </div>
+  ${alarms.map((a) => `<div class="alarm" role="note">${a}</div>`).join("")}
+  <div class="tprof" id="prof" hidden></div>
   <div class="grid">
-    <div class="box"><div class="k">Price</div><div class="v">${pool.priceBDAG != null ? compact(pool.priceBDAG) : "–"} <span class="s">BDAG</span></div><div class="s">in its Reef BDAG pool</div></div>
-    <div class="box"><div class="k">FDV</div><div class="v">${fdv != null ? compact(fdv) : "–"} <span class="s">BDAG</span></div><div class="s">supply after burns × pool price · theoretical, not what it could be sold for</div></div>
-    <div class="box"><div class="k">Liquidity</div><div class="v">${compact(liq)} <span class="s">BDAG</span></div><div class="s">both sides of the pool</div></div>
-    <div class="box"><div class="k">Holders</div><div class="v">${info && (info.holders_count ?? info.holders) ? Number(info.holders_count ?? info.holders).toLocaleString("en-US") : "–"}</div><div class="s">supply ${supply ? compact(supply) : "–"} ${esc(sym)}</div></div>
+    <div class="box"><div class="k">Price</div><div class="v">${row.price ? compact(row.price) : "–"} <span class="s">BDAG</span></div><div class="s">${chg(row.change && row.change.d1) || "in its Reef pool"}</div></div>
+    <div class="box"><div class="k">Liquidity</div><div class="v">${compact(row.liquidityBDAG)} <span class="s">BDAG</span></div><div class="s">${lockWords(row.lpLockedPct)}</div></div>
+    <div class="box"><div class="k">Volume 24h</div><div class="v">${vol == null ? "–" : compact(vol)} <span class="s">BDAG</span></div><div class="s">${d1 == null ? "&nbsp;" : d1 === 1 ? "1 trade" : d1.toLocaleString("en-US") + " trades"}</div></div>
+    <div class="box" title="Supply after burns x pool price. Theoretical: not what the tokens could be sold for."><div class="k">FDV</div><div class="v">${row.fdvBDAG ? compact(row.fdvBDAG) : "–"} <span class="s">BDAG</span></div><div class="s">supply × price</div></div>
+    <a class="box wide" href="#checks"><div class="k">Safety checks</div><div class="v" id="sumV">…</div><div class="s" id="sumS">reading the chain</div></a>
   </div>
   <div id="chartArea"><div class="chead"><h2>Price</h2><div class="tfs" id="tfs"><button data-tf="5m">5m</button><button data-tf="15m">15m</button><button data-tf="1h" class="on">1h</button><button data-tf="4h">4h</button><button data-tf="1d">1d</button></div>
     <span class="s" id="chartNote"></span><button type="button" class="fsb" id="fsBtn" aria-pressed="false" title="Full screen">⤢ Full screen</button></div>
@@ -481,8 +494,8 @@ async function run(id) {
   <p class="note">Pool price in BDAG after each trade on Reef. Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a>, © TradingView, Inc.</p>
   <h2>Recent trades</h2>
   <div id="trades"><p class="muted">Loading…</p></div>
-  <h2>Checks</h2>
-  <p class="summary">${okN} of ${checks.length} checks look good${checks.length > known ? `. ${checks.length - known} couldn't run, so this isn't a full report: try again in a moment` : ""}.</p>
+  <h2 id="checks">Safety checks</h2>
+  <p class="summary" id="summary">Reading the chain and the explorer…</p>
   <details class="how"><summary>How these checks decide</summary><ul>
     <li><b>Source code:</b> ✓ if the explorer has verified source, or it's a Kitchen token (one known template). ✗ if unverified: nobody can read what it does.</li>
     <li><b>Admin functions:</b> read from the verified code, by full signature. ⚠ if it has setters, mint, pause, freeze, blocklist, role or upgrade functions, unless the owner is a burn address and there are no roles, pending owner or upgrade controls. ✓ means none were found, not that none exist: a function anyone can call isn't covered.</li>
@@ -494,20 +507,151 @@ async function run(id) {
     <li><b>FDV vs liquidity:</b> ⚠ if the FDV is over 100 times the BDAG in the pool: the price would move a lot on any real sale.</li>
     <li>These are facts read from the chain and the explorer, not ratings. A token can pass every check and still lose its value.</li>
   </ul></details>
-  <ul class="checks">${checks.map((c) => `<li class="check ${c.state}"><span class="ic">${icon[c.state]}</span><div><b>${c.title}</b>${c.text ? `<p>${c.text}</p>` : ""}</div></li>`).join("")}</ul>
-  <div style="margin-top:16px">
-    <a class="cta" href="/app/?from=bdag&to=${token}">Trade ${esc(sym)} on Reef</a>
-    <a class="cta alt" id="shareX" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(share)}&url=${encodeURIComponent("https://reefdex.fyi/token/?a=" + token)}">Share this report on X</a>
-  </div>
-  <h2>Top holders</h2>
-  ${rows.length ? `<table><thead><tr><th>Holder</th><th class="hm">Type</th><th>${esc(sym)}</th><th>Share</th></tr></thead><tbody>${rows.map((r) => `<tr><td><a href="${EXP}/address/${r.a}" target="_blank" rel="noopener"><code>${short(r.a)}</code></a><span class="tag">${esc(r.label)}</span></td><td class="hm">${r.kind}</td><td>${compact(r.amt)}</td><td>${r.share !== null ? pct(r.share) : "–"}</td></tr>`).join("")}</tbody></table>
-  <p class="note">From the explorer's holder list. "Contract" can be a lock, vesting, presale or another app; open it to see which.</p>` : '<p class="muted">The explorer didn\'t return the holder list just now.</p>'}`;
-  CH = null; MKT = pool.pair ? { pair: String(pool.pair).toLowerCase(), sym } : null;
-  if (MKT) { loadChart("1h"); loadTrades(); } else { $("chart").innerHTML = '<div class="empty">No Reef pool found for this token.</div>'; $("trades").innerHTML = ""; }
+  <ul class="checks" id="checkList"></ul>
+  <p style="margin:16px 0 0"><a class="cta alt" id="shareR" target="_blank" rel="noopener" href="#" hidden>Share this report on X</a></p>
+  <h2>Top holders <small class="s" id="holdN"></small></h2>
+  <div id="holders"><p class="muted">Loading…</p></div>`;
+  logos().then((idx) => { const b = out.querySelector(".thead .tlogo"); if (my === seq && b && idx[token]) b.outerHTML = badge(token, sym, idx); });
+  wireShare(sym, url);
+  showProfile(token);
+  MKT = row.pair ? { pair: low(row.pair), sym } : null;
+  if (MKT) { loadChart("1h"); loadTrades(); }
+
+  // ---- the checks: each appears as soon as it's known ----
+  const got = {}, paint = () => {
+    if (my !== seq) return;
+    $("checkList").innerHTML = PLAN.map(([k, name]) => (got[k] ? got[k].map((c) => `<li class="check ${c.state}"><span class="ic">${ICON[c.state]}</span><div><b>${c.title}</b>${c.text ? `<p>${c.text}</p>` : ""}</div></li>`).join("") : `<li class="check wait"><span class="ic"></span><div><b>${name}</b></div></li>`)).join("");
+    const left = PLAN.filter(([k]) => !got[k]).length;
+    if (left) { $("sumV").textContent = `${PLAN.length - left} of ${PLAN.length}`; $("sumS").textContent = "read so far"; }
+  };
+  const give = (k, p) => p.then((list) => { got[k] = list; }, () => { got[k] = [check("na", `${PLAN.find((x) => x[0] === k)[1]}: couldn't check`, "The chain or the explorer didn't answer just now.")]; }).then(paint);
+  paint();
+  const word = token.slice(2).padStart(64, "0"), taxNames = TAX_GETTERS;
+  // Everything the checks need from the chain, in one request: is it a Kitchen token, its owner, its code and proxy slots,
+  // every fee setting, and totalSupply(). Every token has that last one, so if it doesn't answer, empty fee settings can't
+  // be trusted as "no tax".
+  const ask = (sig) => ["eth_call", [{ to: token, data: SEL[sig] }, "latest"]];
+  const chain = rpcBatch([ask("totalSupply()"), ask("owner()"), ask("pendingOwner()"), ["eth_getCode", [token, "latest"]], ...PROXY_SLOTS.map((x) => ["eth_getStorageAt", [token, x, "latest"]]),
+    ...KITCHENS.map((k) => ["eth_call", [{ to: k.addr, data: "0x5819ad16" + word }, "latest"]]), ...taxNames.map((n) => ask(n + "()"))])
+    .then((r) => ({ supply: uint(r[0]), owner: uint(r[1]), pending: uint(r[2]), code: r[3], slots: r.slice(4, 4 + PROXY_SLOTS.length), kitchens: r.slice(4 + PROXY_SLOTS.length, 4 + PROXY_SLOTS.length + KITCHENS.length), tax: r.slice(4 + PROXY_SLOTS.length + KITCHENS.length) }));
+  const addrOf = (v) => (v === null ? null : "0x" + v.toString(16).padStart(40, "0"));
+  const kitchen = chain.then((r) => KITCHENS.find((k, i) => uint(r.kitchens[i]) === 1n) || null, () => null);
+  const source = getJson(`${EXP_API}/smart-contracts/${token}`).catch(() => undefined);
+  const holderList = getJson(`${EXP_API}/tokens/${token}/holders`).catch(() => null);
+  const full = pool ? Promise.resolve(pool) : fromReef.then((p) => { if (!p) throw new Error("pool not read"); return p; });
+  getJson(`${EXP_API}/tokens/${token}`).catch(() => null).then((i) => { const n = i && (i.holders_count ?? i.holders); if (my === seq && n) $("holdN").textContent = `${Number(n).toLocaleString("en-US")} in all`; });
+
+  give("code", Promise.all([kitchen, source]).then(([k, sc]) => {
+    if (k) return [check("ok", "Made by The Kitchen: verified code", `This token was made by <a href="${EXP}/address/${k.addr}?tab=contract" target="_blank" rel="noopener">${k.name}</a>, whose verified source includes the exact token code every Kitchen token uses: a plain fixed-supply ERC-20. <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>`)];
+    return [sc === undefined ? check("na", "Source code: couldn't check", "The explorer didn't answer just now.")
+      : sc && sc.is_verified ? check("ok", "Source code is verified", `Anyone can read exactly what the contract does. <a href="${EXP}/address/${token}?tab=contract" target="_blank" rel="noopener">Read it on the explorer</a>`)
+      : check("bad", "Source code is not verified", "Nobody can check what this token's contract really does. Treat any claims about it with care.")];
+  }));
+
+  give("admin", Promise.all([kitchen, source]).then(async ([k, sc]) => {
+    if (k) return [check("ok", "No admin functions", "A Kitchen token has no owner and only the standard ERC-20 functions: nobody can mint more, pause trading, block wallets or change fees.")];
+    if (!sc || !sc.is_verified) return [check("na", "Admin powers: can't check", "Without verified source code, the contract's functions can't be read.")];
+    const abi = sc.abi || [], has = (n) => abi.some((x) => x.name === n && x.type === "function");
+    const r = await chain.catch(() => null), owner = r && has("owner") ? addrOf(r.owner) : null, pending = r && has("pendingOwner") ? addrOf(r.pending) : null;
+    const proxy = r ? await proxyState(token, async () => r.code, async (x, sl) => r.slots[PROXY_SLOTS.indexOf(sl)], (x) => callAddr(x, "implementation()")).catch(() => null) : null;
+    const renounced = owner !== null && BURN.has(owner.toLowerCase());
+    const ownerTxt = owner === null ? "" : renounced ? " Ownership is renounced." : ` Owner: <a href="${EXP}/address/${owner}" target="_blank" rel="noopener"><code>${short(owner)}</code></a>.`;
+    const extraFns = [...new Set(abi.filter((x) => x.type === "function" && x.stateMutability !== "view" && x.stateMutability !== "pure" && !STD_SIGS.has(fnSig(x))).map(fnSig))];
+    const fnTxt = extraFns.length ? `Non-standard functions: <code>${extraFns.slice(0, 12).map(esc).join("</code>, <code>")}</code>${extraFns.length > 12 ? "…" : ""}.` : "";
+    return adminLines(abi, owner, pending, proxy, BURN, token).map(([st, txt]) => check(st, esc(txt), st === "na" ? "The chain or the explorer didn't give enough to check this."
+      : /^Proxy/.test(txt) ? `This token hands every call to another contract, and neither its code nor the chain says which one. Don't trade it unless you know why. <a href="${EXP}/address/${token}?tab=contract" target="_blank" rel="noopener">Look at it on the explorer</a>`
+      : /^Upgradeable/.test(txt) ? `This token is a proxy: its code can be swapped for new code. <a href="${EXP}/address/${token}?tab=contract" target="_blank" rel="noopener">Read it on the explorer</a>`
+      : st === "ok" && !extraFns.length ? `Nobody has a special power over it that this check knows about.${ownerTxt}`
+      : st === "ok" ? `${fnTxt}${ownerTxt}`
+      : `${fnTxt}${ownerTxt} These can be legitimate, but they can let someone change the rules after you buy. Read the code to see who can call each one.`));
+  }));
+
+  // A fee setting that isn't there is fine; a node that doesn't answer means "couldn't check", not "no tax".
+  give("tax", chain.then((r) => {
+    if (r.supply === null) return [check("na", "Transfer tax: couldn't check", "The network didn't answer for some of the fee settings. Try again in a moment.")];
+    const reads = taxNames.map((n, i) => ({ n, v: uint(r.tax[i]) })), hits = reads.filter((x) => x.v && x.v < 10n ** 6n).map((x) => x.n), odd = reads.filter((x) => x.v && x.v >= 10n ** 6n).map((x) => x.n);
+    return [hits.length ? check("warn", "Charges a transfer tax", `It exposes fee settings above zero (<code>${hits.map(esc).join("</code>, <code>")}</code>). Reef's router can buy tax tokens but can't sell them. <a href="/docs/#taxed">Why</a>`)
+      : odd.length ? check("warn", "Fee setting with an unusual value", `<code>${odd.map(esc).join("</code>, <code>")}</code> returns a large number. It may be a transfer tax on another scale. Test with a small amount first. <a href="/docs/#taxed">Why</a>`)
+      : check("ok", "No transfer tax found", "None of the common fee settings are set. A token can hide a tax under another name, so a test sell of a small amount is still wise.")];
+  }));
+
+  give("lock", full.then(async (p) => {
+    const lockPct = p.lpLockedOrBurnedPct || 0, lockers = (p.lpHolders || []).filter((h) => !BURN.has(low(h.address)) && h.pct > 0.01);
+    const dates = await Promise.all(lockers.map(async (h) => ({ ...h, until: h.until || await callUint(h.address, "unlockTime()") })));
+    const lockTxt = dates.map((d) => d.label === "Reef Lock"
+      ? `<a href="/lock/?token=${p.pair}">Reef Lock</a> holds ${pct(d.pct)}${d.locks > 1 ? ` in ${d.locks} locks, the first unlocking ${dayOf(d.until)}` : `, locked until ${dayOf(d.until)}`} (UTC)`
+      : `${esc(d.label)} holds ${pct(d.pct)}${d.until ? `, locked until ${dayOf(d.until)} (UTC)` : ""}`).join("; ");
+    const lockIt = `The LP holder can lock it with <a href="/lock/?token=${p.pair}">Reef Lock</a> for 30 days to 10 years.`;
+    return [lockPct >= 50
+      ? check("ok", `LP ${pct(lockPct)} locked or burned`, `${lockTxt ? lockTxt + ". " : ""}That share of the pool's liquidity can't be pulled. <a href="${EXP}/address/${p.pair}" target="_blank" rel="noopener">Pool on the explorer</a>`)
+      : lockPct > 0 ? check("warn", `Only ${pct(lockPct)} of the LP is locked or burned`, `${lockTxt ? lockTxt + ". " : ""}Whoever holds the rest can remove that liquidity at any time. ${lockIt}`)
+      : check("bad", "LP not locked", `None of the pool's LP is in a known lock or burned: the liquidity can be removed at any time. ${lockIt} Locked it in a contract Reef doesn't know yet? Tell us and we'll review it.`)];
+  }));
+
+  give("holders", Promise.all([holderList, full]).then(([list, p]) => {
+    const supply = p.totalSupply ? Number(p.totalSupply) : null, dp = p.decimals ?? dec, poolAddr = low(p.pair);
+    const rows = ((list && list.items) || []).slice(0, 10).map((i) => {
+      const a = i.address.hash, al = low(a), amt = Number(i.value) / 10 ** dp;
+      const label = al === poolAddr ? "Reef BDAG pool" : BURN.has(al) ? "Burned" : i.address.name ? i.address.name : i.address.is_contract ? "Contract" : "Wallet";
+      return { a, label, kind: al === poolAddr ? "pool" : BURN.has(al) ? "burn" : i.address.is_contract ? "contract" : "wallet", amt, share: supply ? (amt / supply) * 100 : null };
+    });
+    if (my === seq) $("holders").innerHTML = rows.length ? `<table><thead><tr><th>Holder</th><th class="hm">Type</th><th>${esc(sym)}</th><th>Share</th></tr></thead><tbody>${rows.map((r) => `<tr><td><a href="${EXP}/address/${r.a}" target="_blank" rel="noopener"><code>${short(r.a)}</code></a><span class="tag">${esc(r.label)}</span></td><td class="hm">${r.kind}</td><td>${compact(r.amt)}</td><td>${r.share !== null ? pct(r.share) : "–"}</td></tr>`).join("")}</tbody></table>
+      <p class="note">From the explorer's holder list. "Contract" can be a lock, vesting, presale or another app; open it to see which.</p>` : '<p class="muted">The explorer didn\'t return the holder list just now.</p>';
+    const wallets = rows.filter((r) => r.kind === "wallet" && r.share !== null), top = wallets[0], top5 = wallets.slice(0, 5).reduce((s, r) => s + r.share, 0);
+    return [!rows.length ? check("na", "Holders: couldn't check", "The explorer didn't return the holder list just now.")
+      : top && top.share >= 20 ? check("warn", `One wallet holds ${pct(top.share)} of the supply`, `<a href="${EXP}/address/${top.a}" target="_blank" rel="noopener"><code>${short(top.a)}</code></a> could sell a large amount at once. That's common for a creator early on, but worth knowing. See the holder table below.`)
+      : check("ok", "No single wallet holds 20% or more", `${wallets.length > 1 ? `The top ${Math.min(5, wallets.length)} ordinary wallets hold ${pct(top5)} together.` : wallets.length ? `The biggest ordinary wallet holds ${pct(top5)}.` : "Everything on the explorer's list is a pool, a burn or a contract."} Pools, burns and contracts are listed separately below.`)];
+  }).catch((e) => { if (my === seq) $("holders").innerHTML = '<p class="muted">The holder list isn\'t loading just now.</p>'; throw e; }));
+
+  give("depth", Promise.resolve(row.fdvBDAG && row.liquidityBDAG ? row : full.then((p) => ({ fdvBDAG: Number(p.fdvBDAG), liquidityBDAG: Number(p.liquidityBDAG) }))).then(({ fdvBDAG: fdv, liquidityBDAG: liq }) => {
+    const ratio = fdv && liq ? fdv / liq : null;
+    return [ratio === null ? check("na", "FDV: not available", "")
+      : ratio > 100 ? check("warn", "Thin liquidity for its FDV", `FDV is ${compact(fdv)} BDAG but the pool holds ${compact(liq)} BDAG (both sides), about ${Math.round(ratio).toLocaleString("en-US")}× less. Large sells would move the price a lot, so treat the FDV as a rough guide.`)
+      : check("ok", "Liquidity in line with FDV", `FDV ${compact(fdv)} BDAG against ${compact(liq)} BDAG of pool liquidity (both sides). FDV is a theoretical value at today's pool price, not what the supply could be sold for.`)];
+  }));
+
+  // ---- the headline, once every check has reported ----
+  for (let i = 0; i < 400 && PLAN.some(([k]) => !got[k]); i++) { await new Promise((r) => setTimeout(r, 100)); if (my !== seq) return; }
+  const checks = PLAN.flatMap(([k]) => got[k] || []), shown = checks.filter((c) => c.state !== "na"), nNa = checks.length - shown.length;
+  const nOk = shown.filter((c) => c.state === "ok").length, nBad = shown.filter((c) => c.state === "bad").length;
+  $("summary").textContent = `${nOk} of ${checks.length} checks look good${nNa ? `. ${nNa} couldn't run, so this isn't a full report: try again in a moment` : ""}.`;
+  $("sumV").textContent = `${nOk} of ${checks.length}`; $("sumV").className = "v " + (nBad ? "dn" : nOk === checks.length ? "up" : "");
+  $("sumS").textContent = nBad ? `look good, ${nBad} red flag${nBad > 1 ? "s" : ""} ↓` : "look good ↓";
+  // A check that couldn't run counts against the headline: "passes" is only said when every check ran and passed.
+  const head = !shown.length ? `${sym} on Reef: safety report` : nBad ? `🔴 ${sym}: ${nBad} red flag${nBad > 1 ? "s" : ""} on Reef`
+    : nOk === shown.length && !nNa ? `🟢 ${sym} passes ${nOk}/${checks.length} safety checks on Reef`
+    : `🟡 ${sym}: ${nOk}/${checks.length} safety checks passed on Reef${nNa ? `, ${nNa} couldn't run` : ""}`;
+  const lines = shown.map((c) => (c.state === "ok" ? "✅ " : c.state === "bad" ? "❌ " : "⚠️ ") + c.title.replace(/<[^>]+>/g, ""));
+  const hook = "Check any 1404 token before you buy 👇", tags = "#bdag #blockdag";
+  // X counts a link as 23 characters; drop the tags, then the hook, if the post would run long.
+  let share = `${head}\n\n${lines.join("\n")}\n\n${hook}\n${tags}`;
+  if (share.length + 24 > 280) share = `${head}\n\n${lines.join("\n")}\n\n${hook}`;
+  if (share.length + 24 > 280) share = `${head}\n\n${lines.join("\n")}`;
+  const r = $("shareR"); r.href = `https://x.com/intent/post?text=${encodeURIComponent(share)}&url=${encodeURIComponent(url)}`; r.hidden = false;
 }
 
+// ---- copy and share ----
+async function copy(text, el, done) {
+  try { await navigator.clipboard.writeText(text); } catch (e) { return; }
+  const was = el.innerHTML; el.textContent = done; setTimeout(() => { el.innerHTML = was; }, 1400);
+}
+function wireShare(sym, url) {
+  const b = $("shareB"), m = $("shareM"), say = `${sym} on Reef: price, chart and safety checks, read live from BlockDAG chain 1404.`;
+  $("shareX").href = `https://x.com/intent/post?text=${encodeURIComponent(say + "\n\n#bdag #blockdag")}&url=${encodeURIComponent(url)}`;
+  $("shareT").href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(say)}`;
+  const open = (on) => { m.hidden = !on; b.setAttribute("aria-expanded", String(on)); };
+  b.onclick = async () => { // a phone has its own share sheet; everything else gets the small menu
+    if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ title: `${sym} on Reef`, url }); } catch (e) {} return; }
+    open(m.hidden);
+  };
+  $("shareC").onclick = () => { copy(url, $("shareC"), "Copied"); setTimeout(() => open(false), 900); };
+  for (const a of [$("shareX"), $("shareT")]) a.addEventListener("click", () => open(false));
+  $("copyA").onclick = (e) => { const el = e.currentTarget.querySelector(getComputedStyle(e.currentTarget.querySelector(".sh")).display === "none" ? ".fu" : ".sh"); copy(url.split("a=")[1], el, "Address copied"); };
+}
+document.addEventListener("click", (e) => { const m = $("shareM"); if (m && !m.hidden && !e.target.closest(".tact")) { m.hidden = true; $("shareB").setAttribute("aria-expanded", "false"); } });
+document.addEventListener("keydown", (e) => { const m = $("shareM"); if (e.key === "Escape" && m && !m.hidden) { m.hidden = true; $("shareB").setAttribute("aria-expanded", "false"); $("shareB").focus(); } });
+
 // ---- chart and trades (Reef Sonar's trade history) ----
-const DATA = "https://data.reefdex.fyi";
 let LWC = null, CH = null, SER = null, VOL = null, MKT = null;
 function loadLwc() {
   if (LWC) return LWC;
@@ -517,14 +661,16 @@ function loadLwc() {
 const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || getComputedStyle(document.body).getPropertyValue(n).trim();
 function ago(ts) { const s = Math.max(0, Date.now() / 1000 - ts); return s < 60 ? Math.round(s) + "s ago" : s < 3600 ? Math.round(s / 60) + "m ago" : s < 86400 ? Math.round(s / 3600) + "h ago" : Math.round(s / 86400) + "d ago"; }
 async function loadChart(tf) {
-  const el = $("chart"); if (!el || !MKT) return;
+  const el = $("chart"), mk = MKT; if (!el || !mk) return;
   document.querySelectorAll("#tfs button").forEach((b) => b.classList.toggle("on", b.dataset.tf === tf));
   let data;
   try { data = await (await fetch(`${DATA}/api/candles?pair=${MKT.pair}&tf=${tf}&limit=300`, { signal: AbortSignal.timeout(10000) })).json(); }
-  catch (e) { el.innerHTML = '<div class="empty">Couldn\'t load the chart just now.</div>'; return; }
+  catch (e) { if (mk === MKT) el.innerHTML = '<div class="empty">Couldn\'t load the chart just now.</div>'; return; }
+  if (mk !== MKT) return;
   const c = (data && data.candles) || [];
   if (!c.length) { el.innerHTML = '<div class="empty">No trades in this period yet.</div>'; CH = null; return; }
   let L; try { L = await loadLwc(); } catch (e) { el.innerHTML = '<div class="empty">Couldn\'t load the chart library.</div>'; return; }
+  if (mk !== MKT) return;
   if (!CH) {
     el.innerHTML = "";
     const text = cssVar("--muted") || "#a6c4ca", line = "rgba(150,210,225,.10)";
@@ -541,15 +687,16 @@ async function loadChart(tf) {
   $("chartNote").textContent = `${c.reduce((s, x) => s + x.n, 0)} trades shown`;
 }
 async function loadTrades() {
-  const el = $("trades"); if (!el || !MKT) return;
+  const el = $("trades"), mk = MKT; if (!el || !mk) return;
   try {
     const t = (await (await fetch(`${DATA}/api/trades?pair=${MKT.pair}&limit=25`, { signal: AbortSignal.timeout(10000) })).json()).trades || [];
+    if (mk !== MKT) return;
     el.innerHTML = t.length ? `<table class="trades"><thead><tr><th>When</th><th>Side</th><th>BDAG</th><th>${esc(MKT.sym)}</th><th class="hm">Price</th><th class="hm">Wallet</th></tr></thead><tbody>${t.map((x) => `<tr>
       <td><a href="${EXP}/tx/${x.tx}" target="_blank" rel="noopener" title="${new Date(x.ts * 1000).toISOString().replace("T", " ").slice(0, 19)} UTC">${ago(x.ts)}</a></td><td class="side ${x.side === "buy" ? "up" : "dn"}">${x.side === "buy" ? "Buy" : "Sell"}</td>
       <td>${compact(x.bdag)}</td><td>${compact(x.tok)}</td><td class="hm">${compact(x.price)}</td>
       <td class="hm">${x.trader ? `<a href="${EXP}/address/${x.trader}" target="_blank" rel="noopener"><code>${short(x.trader)}</code></a>` : "–"}</td></tr>`).join("")}</tbody></table>`
       : '<p class="muted">No trades recorded for this pool yet.</p>';
-  } catch (e) { el.innerHTML = '<p class="muted">Couldn\'t load trades just now.</p>'; }
+  } catch (e) { if (mk === MKT) el.innerHTML = '<p class="muted">Couldn\'t load trades just now.</p>'; }
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("#tfs button"); if (b) loadChart(b.dataset.tf); });
 function setChartFs(on) {
@@ -561,9 +708,15 @@ function setChartFs(on) {
 document.addEventListener("click", (e) => { if (e.target.closest("#fsBtn")) setChartFs(!$("chartArea").classList.contains("fs")); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("chartArea") && $("chartArea").classList.contains("fs")) setChartFs(false); });
 
-$("find").addEventListener("submit", (e) => { e.preventDefault(); const v = $("q").value.trim(); if (v) run(v.toLowerCase()); });
-const start = new URLSearchParams(location.search).get("a");
-if (start) { $("q").value = start; run(start.toLowerCase()); }
+const asked = () => new URLSearchParams(location.search).get("a") || "";
+$("find").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("q").value.trim(); if (!v) return;
+  $("q").blur(); history.pushState(null, "", "/token/?a=" + encodeURIComponent(v)); $("q").value = "";
+  go(v);
+});
+addEventListener("popstate", () => { if (low(asked()) !== at) go(asked()); });
+go(asked());
 </script>
 <footer class="rh-foot"><p><a href="/docs/">Docs</a> · <a href="/roadmap/">Roadmap</a> · <a href="/scoreboard/">Scoreboard</a> · <a href="/launch/">Launch a token</a> · <a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a> · <a href="/launchpad/">Launchpad</a> · <a href="/pairs/">Pairs</a> · <a href="/lock/">Reef Lock</a> · <a href="/pay/">Get paid</a> · <a href="/developers/">Developers</a> · <a href="/app/#terminal">Terminal</a> · <a href="/mcp/">Reef MCP</a> · <a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar alerts</a> · <a href="/security/">Security</a> · <a href="/reefguard/">ReefGuard</a> · <a href="/reef/">REEF token</a> · <a href="/portfolio/">Portfolio</a> · <a href="/token/">Token safety reports</a> · <a href="https://github.com/undercurrent-works/reef-dex-site" target="_blank" rel="noopener">Source code (GitHub)</a> · <a href="/overview.pdf" target="_blank" rel="noopener">Overview (PDF)</a> · built by <a href="https://undercurrent-works.pages.dev" target="_blank" rel="noopener">Undercurrent Works</a></p></footer>
 <nav class="rh-bottom" aria-label="Sections">
