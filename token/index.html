@@ -483,7 +483,7 @@ async function show(token, my) {
     <div class="tname"><h1 id="title">${esc(sym)} <small>${low(row.name) === low(row.symbol) ? "" : esc(row.name || "")}</small></h1>
       <p class="addrline"><button type="button" id="copyA" title="Copy the address"><span class="fu">${token}</span><span class="sh">${short(token)}</span></button> · <a href="${EXP}/token/${token}" target="_blank" rel="noopener">explorer</a></p></div>
     <div class="tact"><a class="cta" href="/app/?from=bdag&to=${token}">Swap ${esc(sym)}</a><button type="button" class="cta alt" id="shareB" aria-haspopup="true" aria-expanded="false">Share</button>
-      <div class="smenu" id="shareM" hidden><button type="button" id="shareC">Copy link</button><button type="button" id="shareP">Copy picture</button><a id="shareX" target="_blank" rel="noopener" href="#">Post on X</a><a id="shareT" target="_blank" rel="noopener" href="#">Send on Telegram</a><small>No picture in X's draft? Close it and share again: X skips it the first time it meets a link.</small></div></div>
+      <div class="smenu" id="shareM" hidden><button type="button" id="shareC">Copy link</button><button type="button" id="shareP">Copy picture</button><a id="shareX" target="_blank" rel="noopener" href="#">Post on X</a><a id="shareT" target="_blank" rel="noopener" href="#">Send on Telegram</a><small>X often leaves the picture out of a draft and adds it once you post. To put it in yourself, use Copy picture.</small></div></div>
   </div>
   ${alarms.map((a) => `<div class="alarm" role="note">${a}</div>`).join("")}
   <div class="tprof" id="prof" hidden></div>
@@ -515,7 +515,7 @@ async function show(token, my) {
   </ul></details>
   <ul class="checks" id="checkList"></ul>
   <p style="margin:16px 0 0"><a class="cta alt" id="shareR" target="_blank" rel="noopener" href="#" hidden>Share this report on X</a></p>
-  <p class="note" id="shareN" hidden>No picture in the draft? Close it and press the button again: X skips it the first time it meets a link.</p>
+  <p class="note" id="shareN" hidden>No picture in the draft? X usually adds it once you post. To put it in yourself, use Share at the top of this page, then Copy picture.</p>
   <h2>Top holders <small class="s" id="holdN"></small></h2>
   <div id="holders"><p class="muted">Loading…</p></div>`;
   logos().then((idx) => { const b = out.querySelector(".thead .tlogo"); if (my === seq && b && idx[token]) b.outerHTML = badge(token, sym, idx); });
