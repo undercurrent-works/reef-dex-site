@@ -122,6 +122,7 @@ details.how ul{margin:8px 0 0;padding-left:18px;line-height:1.55}
 .smenu[hidden]{display:none}
 .smenu a,.smenu button{display:block;width:100%;text-align:left;font:500 14px "Instrument Sans",sans-serif;color:var(--text);background:none;border:0;text-decoration:none;padding:10px 12px;border-radius:9px;cursor:pointer}
 .smenu a:hover,.smenu button:hover{background:var(--raised)}
+.smenu small{display:block;max-width:230px;margin-top:6px;padding:9px 12px 6px;border-top:1px solid var(--line2);font-size:12.5px;line-height:1.45;color:var(--muted)}
 .alarm{border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);background:color-mix(in srgb,var(--amber) 10%,transparent);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:14.5px}
 .alarm b{color:var(--amber)} .alarm code{font:400 12.5px "JetBrains Mono",monospace;overflow-wrap:anywhere}
 .up{color:var(--good)} .dn{color:var(--ember)}
@@ -142,7 +143,7 @@ a.box{color:inherit;text-decoration:none;display:block} a.box:hover{border-color
 @media (max-width:640px){
   .tlist a{grid-template-columns:36px minmax(0,1fr) auto;gap:10px;padding:10px 12px} .tlist .tlogo{width:36px;height:36px} .tlist .nu.hm{display:none}
   .thead{gap:12px} .tlogo{width:52px;height:52px;font-size:22px} .tname{flex-basis:200px}
-  .tact{flex:1 1 100%} .tact .cta{flex:1;text-align:center} .smenu{left:0;right:0}
+  .tact{flex:1 1 100%} .tact .cta{flex:1;text-align:center} .smenu{left:0;right:0} .smenu small{max-width:none}
   .addrline .fu{display:none} .addrline .sh{display:inline}
   .grid{grid-template-columns:1fr 1fr;gap:10px} .box{padding:12px 13px} .v{font-size:19px} .grid .wide{grid-column:1/-1}
 }
@@ -482,7 +483,7 @@ async function show(token, my) {
     <div class="tname"><h1 id="title">${esc(sym)} <small>${low(row.name) === low(row.symbol) ? "" : esc(row.name || "")}</small></h1>
       <p class="addrline"><button type="button" id="copyA" title="Copy the address"><span class="fu">${token}</span><span class="sh">${short(token)}</span></button> · <a href="${EXP}/token/${token}" target="_blank" rel="noopener">explorer</a></p></div>
     <div class="tact"><a class="cta" href="/app/?from=bdag&to=${token}">Swap ${esc(sym)}</a><button type="button" class="cta alt" id="shareB" aria-haspopup="true" aria-expanded="false">Share</button>
-      <div class="smenu" id="shareM" hidden><button type="button" id="shareC">Copy link</button><a id="shareX" target="_blank" rel="noopener" href="#">Post on X</a><a id="shareT" target="_blank" rel="noopener" href="#">Send on Telegram</a></div></div>
+      <div class="smenu" id="shareM" hidden><button type="button" id="shareC">Copy link</button><button type="button" id="shareP">Copy picture</button><a id="shareX" target="_blank" rel="noopener" href="#">Post on X</a><a id="shareT" target="_blank" rel="noopener" href="#">Send on Telegram</a><small>No picture in X's draft? Close it and share again: X skips it the first time it meets a link.</small></div></div>
   </div>
   ${alarms.map((a) => `<div class="alarm" role="note">${a}</div>`).join("")}
   <div class="tprof" id="prof" hidden></div>
@@ -514,6 +515,7 @@ async function show(token, my) {
   </ul></details>
   <ul class="checks" id="checkList"></ul>
   <p style="margin:16px 0 0"><a class="cta alt" id="shareR" target="_blank" rel="noopener" href="#" hidden>Share this report on X</a></p>
+  <p class="note" id="shareN" hidden>No picture in the draft? Close it and press the button again: X skips it the first time it meets a link.</p>
   <h2>Top holders <small class="s" id="holdN"></small></h2>
   <div id="holders"><p class="muted">Loading…</p></div>`;
   logos().then((idx) => { const b = out.querySelector(".thead .tlogo"); if (my === seq && b && idx[token]) b.outerHTML = badge(token, sym, idx); });
@@ -631,7 +633,7 @@ async function show(token, my) {
   // question goes first and the tags second.
   const hook = "Check any 1404 token before you buy 👇", tags = "#bdag #blockdag", body = `${head}\n\n${lines.join("\n")}\n\n`;
   const end = [`${hook}\n\n${tags}\n`, `${tags}\n`, ""].find((t) => xLength(body + t) + 23 <= 280) ?? "";
-  const r = $("shareR"); r.href = `https://x.com/intent/post?text=${encodeURIComponent(body + end + url)}`; r.hidden = false;
+  const r = $("shareR"); r.href = `https://x.com/intent/post?text=${encodeURIComponent(body + end + url)}`; r.hidden = $("shareN").hidden = false;
 }
 
 // ---- copy and share ----
@@ -649,6 +651,16 @@ function wireShare(sym, url, token) {
     open(m.hidden);
   };
   $("shareC").onclick = () => { copy(url, $("shareC"), "Copied"); setTimeout(() => open(false), 900); };
+  // The picture itself, to paste into a post or a chat, so nobody has to wait for an app to fetch it. The clipboard is given
+  // the promise, not the finished file: a browser only allows the copy as part of the press.
+  const pic = `/token/card?a=${token}`;
+  $("shareP").onclick = async (e) => {
+    const el = e.currentTarget;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": fetch(pic).then((r) => { if (!r.ok || r.headers.get("content-type") !== "image/png") throw new Error("no picture"); return r.blob(); }) })]);
+      el.textContent = "Copied: paste it in your post"; setTimeout(() => { el.textContent = "Copy picture"; }, 2600);
+    } catch (err) { window.open(pic, "_blank", "noopener"); } // this browser can't copy pictures: open it instead, to save
+  };
   for (const a of [$("shareX"), $("shareT")]) a.addEventListener("click", () => open(false));
   $("copyA").onclick = (e) => { const el = e.currentTarget.querySelector(getComputedStyle(e.currentTarget.querySelector(".sh")).display === "none" ? ".fu" : ".sh"); copy(token, el, "Address copied"); };
 }
