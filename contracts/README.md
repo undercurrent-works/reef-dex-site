@@ -14,7 +14,7 @@ Each address below was checked on 2 Oct 2026: the code on chain is byte-for-byte
 | ReefRouter | `0xbd6fbA41Ab84292163A599510a12d6Bf8B7CCc76` | `contracts/reef/ReefRouter.sol` |
 | WBDAG | `0x62ba5c4F067989a7f6644488C875bEa69Bfa1FBA` | `contracts/reef/WBDAG.sol` |
 | Admin multisig (2-of-3) | `0x4E2401bFD24c66166fABF9Cc5cD5B6B2c5c860fc` | `contracts/reef/ReefAdminMultisig.sol` |
-| NodalRouter (since 22 Dec 2026, checked that day) | `0x085f21378683Ca64425c39d751ce44DDe890137D` | `contracts/nodal/NodalRouter.sol` |
+| NodalRouter (since 27 Dec 2026, checked that day) | `0xA94718d1C312DC741f2D6eEb27eC037615439662` | `contracts/nodal/NodalRouter.sol` |
 | NodalRouter v1 (retired 22 Dec 2026) | `0xA06f8a856896aA1836f04F758C1E5Ac5dbe24672` | this file before RG-1, in git history |
 | NodalReefAdapter | `0x4b60D344eDA7E3D859739B5AbC1176d756E22d56` | `contracts/nodal/NodalReefAdapter.sol` |
 | Handshake OTCEscrow | `0xD907701A2D96f7D0E7596b02737C9F36446cf5CA` | `contracts/handshake/OTCEscrow.sol` |
