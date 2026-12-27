@@ -1178,7 +1178,9 @@ async function tokenInfo(address) {
   if (!address) return { ...NATIVE };
   const key = address.toLowerCase();
   if (tokenCache[key]) return tokenCache[key];
-  const reverted = (e) => e && (e.code === "CALL_EXCEPTION" || e.code === "BAD_DATA");
+  // ethers reports a node's own error ("busy") as CALL_EXCEPTION too, so look for a real revert: guessing 18 decimals for a
+  // token that has others would show, and trade, the wrong amount.
+  const reverted = (e) => e && (e.code === "BAD_DATA" || (e.code === "CALL_EXCEPTION" && /revert/i.test((e.info && e.info.error && e.info.error.message) || "")));
   const read = async (p) => {
     const c = new ethers.Contract(address, ERC20_ABI, p);
     return Promise.all([
@@ -1259,21 +1261,26 @@ function oppositeToken() {
   if (pickerFor === "liqB") return liqTokA;
   return null;
 }
+// Every pool's address and its two tokens. These never change, so each pool is read once per visit and shared by the pool
+// list, the token picker and the airdrop hints (27 Dec 2026: they each read all of it, and nodes limit requests a second).
+const pairBook = [];
+async function pairList(p, max = Infinity) {
+  const factory = new ethers.Contract(ADDR.FACTORY, FACTORY_ABI, p), n = Number(await factory.allPairsLength());
+  return Promise.all(Array.from({ length: Math.min(n, max) }, (_, i) => pairBook[i] || (pairBook[i] = (async () => {
+    const addr = await factory.allPairs(i), c = new ethers.Contract(addr, PAIR_ABI, p), [t0, t1] = await Promise.all([c.token0(), c.token1()]);
+    return { addr, t0, t1 };
+  })().catch((e) => { pairBook[i] = null; throw e; }))));
+}
 // Tokens that already have a Reef pool, read from the factory (cached for the session).
 let poolTokensPromise = null;
 function loadPoolTokens() {
   if (!poolTokensPromise) {
     poolTokensPromise = tryRpcFallback(async (p) => {
-      const factory = new ethers.Contract(ADDR.FACTORY, FACTORY_ABI, p);
-      const n = Number(await factory.allPairsLength());
-      const pairs = await Promise.all(Array.from({ length: Math.min(n, 300) }, (_, i) => factory.allPairs(i)));
       const seen = new Set();
-      await Promise.all(pairs.map(async (pa, idx) => {
+      (await pairList(p, 300)).forEach(({ t0, t1 }, idx) => {
         if (HIDDEN_PAIR_INDEXES.has(idx)) return;
-        const c = new ethers.Contract(pa, PAIR_ABI, p);
-        const [t0, t1] = await Promise.all([c.token0(), c.token1()]);
         seen.add(t0.toLowerCase()); seen.add(t1.toLowerCase());
-      }));
+      });
       seen.delete(ADDR.WBDAG.toLowerCase()); // shown as native BDAG
       const infos = await Promise.all([...seen].map((a) => tokenInfo(ethers.getAddress(a)).catch(() => null)));
       if (infos.some((x) => !x)) setTimeout(() => { poolTokensPromise = null; }, 0); // a token couldn't be read: try again next time
@@ -1585,17 +1592,12 @@ const AD_ROUNDING = 10n ** 15n;
 const meets = (amt, min) => amt + AD_ROUNDING >= min;
 let adRunning = false;
 async function bdagPairs(p) {
-  const factory = new ethers.Contract(ADDR.FACTORY, FACTORY_ABI, p);
-  const n = Number(await factory.allPairsLength());
-  const addrs = await Promise.all(Array.from({ length: Math.min(n, 300) }, (_, i) => factory.allPairs(i)));
   const w = ADDR.WBDAG.toLowerCase(), out = {};
-  await Promise.all(addrs.map(async (pa, idx) => {
+  (await pairList(p, 300)).forEach(({ addr: pa, t0, t1 }, idx) => {
     if (HIDDEN_PAIR_INDEXES.has(idx)) return;
-    const c = new ethers.Contract(pa, PAIR_ABI, p);
-    const [t0, t1] = await Promise.all([c.token0(), c.token1()]);
     if (t0.toLowerCase() === w) out[pa.toLowerCase()] = { bdagIs0: true, token: t1 };
     else if (t1.toLowerCase() === w) out[pa.toLowerCase()] = { bdagIs0: false, token: t0 };
-  }));
+  });
   return out;
 }
 // Block range for the window: estimate from the recent block rate with a wide safety margin,
@@ -3301,18 +3303,12 @@ async function loadPoolList() {
   } else if (!poolRows.length) { list.innerHTML = skelRows(5); poolRows = []; }
   $("#poolCount").textContent = "";
   try {
-    const addrs = await tryRpcFallback(async (p) => {
-      const factory = new ethers.Contract(ADDR.FACTORY, FACTORY_ABI, p);
-      const n = await factory.allPairsLength();
-      const count = Number(n);
-      if (count === 0) return [];
-      return Promise.all(Array.from({ length: count }, (_, i) => factory.allPairs(i)));
-    });
-    if (addrs.length === 0) { list.innerHTML = '<div class="empty">No pools yet. Be the first to add liquidity.</div>'; return; }
-    const rows = await Promise.all(addrs.map(async (addr, idx) => {
+    const book = await tryRpcFallback((p) => pairList(p));
+    if (book.length === 0) { list.innerHTML = '<div class="empty">No pools yet. Be the first to add liquidity.</div>'; return; }
+    const rows = await Promise.all(book.map(async ({ addr, t0: t0a, t1: t1a }, idx) => {
       if (HIDDEN_PAIR_INDEXES.has(idx)) return null;
       const p = new ethers.Contract(addr, PAIR_ABI, ro);
-      const [t0a, t1a, r] = await Promise.all([p.token0(), p.token1(), p.getReserves()]);
+      const r = await p.getReserves();
       let [t0, t1] = await Promise.all([tokenInfoWrappedOrLabel(t0a), tokenInfoWrappedOrLabel(t1a)]);
       let r0 = r[0], r1 = r[1];
       // Always list the token first and BDAG second (e.g. COOKED / BDAG), whatever the on-chain token order.
