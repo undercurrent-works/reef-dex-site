@@ -35,7 +35,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/reef.css?v=20261226a">
+<link rel="stylesheet" href="/reef.css?v=20261227a">
 </head>
 <body>
 
@@ -164,6 +164,7 @@
       <div class="qmeta" id="quoteMeta" style="display:none"><span id="quoteAge"></span><span class="btns"><button type="button" class="qbtn ref" onclick="refreshSwapQuote()">Refresh</button><button type="button" class="qbtn" id="copySwapLink" onclick="copySwapLink()">Copy link</button></span></div>
       <div class="adhint" id="shareNote" style="display:none"></div>
       <div class="adhint" id="swapAirdrop" aria-live="polite"></div>
+      <div class="hsoffer" id="hsOffer" hidden></div>
       <div class="impactwarn" id="impactWarn" style="display:none"></div>
       <div class="impactwarn severe" id="taxWarn" style="display:none"></div>
       <div class="tcheck" id="tokCheck" style="display:none" aria-live="polite"></div>
@@ -874,7 +875,7 @@ const RPC_TIMEOUT_MS = 8000;
 function makeProvider(url) {
   const req = new ethers.FetchRequest(url);
   req.timeout = RPC_TIMEOUT_MS;
-  return new ethers.JsonRpcProvider(req, { chainId: CHAIN_ID, name: "blockdag" }, { staticNetwork: true });
+  return new ethers.JsonRpcProvider(req, { chainId: CHAIN_ID, name: "blockdag" }, { staticNetwork: true, batchMaxCount: /escrowhubs/.test(url) ? 20 : 50 }); // the most a node takes at once; smaller means more requests, and those are limited per second
 }
 function initReadOnly(url) {
   activeRpc = url || activeRpc;
@@ -1177,7 +1178,9 @@ async function tokenInfo(address) {
   if (!address) return { ...NATIVE };
   const key = address.toLowerCase();
   if (tokenCache[key]) return tokenCache[key];
-  const reverted = (e) => e && (e.code === "CALL_EXCEPTION" || e.code === "BAD_DATA");
+  // ethers reports a node's own error ("busy") as CALL_EXCEPTION too, so look for a real revert: guessing 18 decimals for a
+  // token that has others would show, and trade, the wrong amount.
+  const reverted = (e) => e && (e.code === "BAD_DATA" || (e.code === "CALL_EXCEPTION" && /revert/i.test((e.info && e.info.error && e.info.error.message) || "")));
   const read = async (p) => {
     const c = new ethers.Contract(address, ERC20_ABI, p);
     return Promise.all([
@@ -1258,21 +1261,26 @@ function oppositeToken() {
   if (pickerFor === "liqB") return liqTokA;
   return null;
 }
+// Every pool's address and its two tokens. These never change, so each pool is read once per visit and shared by the pool
+// list, the token picker and the airdrop hints (27 Dec 2026: they each read all of it, and nodes limit requests a second).
+const pairBook = [];
+async function pairList(p, max = Infinity) {
+  const factory = new ethers.Contract(ADDR.FACTORY, FACTORY_ABI, p), n = Number(await factory.allPairsLength());
+  return Promise.all(Array.from({ length: Math.min(n, max) }, (_, i) => pairBook[i] || (pairBook[i] = (async () => {
+    const addr = await factory.allPairs(i), c = new ethers.Contract(addr, PAIR_ABI, p), [t0, t1] = await Promise.all([c.token0(), c.token1()]);
+    return { addr, t0, t1 };
+  })().catch((e) => { pairBook[i] = null; throw e; }))));
+}
 // Tokens that already have a Reef pool, read from the factory (cached for the session).
 let poolTokensPromise = null;
 function loadPoolTokens() {
   if (!poolTokensPromise) {
     poolTokensPromise = tryRpcFallback(async (p) => {
-      const factory = new ethers.Contract(ADDR.FACTORY, FACTORY_ABI, p);
-      const n = Number(await factory.allPairsLength());
-      const pairs = await Promise.all(Array.from({ length: Math.min(n, 300) }, (_, i) => factory.allPairs(i)));
       const seen = new Set();
-      await Promise.all(pairs.map(async (pa, idx) => {
+      (await pairList(p, 300)).forEach(({ t0, t1 }, idx) => {
         if (HIDDEN_PAIR_INDEXES.has(idx)) return;
-        const c = new ethers.Contract(pa, PAIR_ABI, p);
-        const [t0, t1] = await Promise.all([c.token0(), c.token1()]);
         seen.add(t0.toLowerCase()); seen.add(t1.toLowerCase());
-      }));
+      });
       seen.delete(ADDR.WBDAG.toLowerCase()); // shown as native BDAG
       const infos = await Promise.all([...seen].map((a) => tokenInfo(ethers.getAddress(a)).catch(() => null)));
       if (infos.some((x) => !x)) setTimeout(() => { poolTokensPromise = null; }, 0); // a token couldn't be read: try again next time
@@ -1584,17 +1592,12 @@ const AD_ROUNDING = 10n ** 15n;
 const meets = (amt, min) => amt + AD_ROUNDING >= min;
 let adRunning = false;
 async function bdagPairs(p) {
-  const factory = new ethers.Contract(ADDR.FACTORY, FACTORY_ABI, p);
-  const n = Number(await factory.allPairsLength());
-  const addrs = await Promise.all(Array.from({ length: Math.min(n, 300) }, (_, i) => factory.allPairs(i)));
   const w = ADDR.WBDAG.toLowerCase(), out = {};
-  await Promise.all(addrs.map(async (pa, idx) => {
+  (await pairList(p, 300)).forEach(({ addr: pa, t0, t1 }, idx) => {
     if (HIDDEN_PAIR_INDEXES.has(idx)) return;
-    const c = new ethers.Contract(pa, PAIR_ABI, p);
-    const [t0, t1] = await Promise.all([c.token0(), c.token1()]);
     if (t0.toLowerCase() === w) out[pa.toLowerCase()] = { bdagIs0: true, token: t1 };
     else if (t1.toLowerCase() === w) out[pa.toLowerCase()] = { bdagIs0: false, token: t0 };
-  }));
+  });
   return out;
 }
 // Block range for the window: estimate from the recent block rate with a wide safety margin,
@@ -2782,6 +2785,41 @@ function syncSwapBtn() {
   }
   b.textContent = "Swap";
 }
+// ---------- A Handshake offer for this pair, next to the pool's price (27 Dec 2026) ----------
+// Extra information only: if Handshake can't be read, nothing shows and the swap works as before.
+let hsSeq = 0, hsPair = "", hsTimer = null;
+function showHsOffer(left = 2) {
+  const box = $("#hsOffer"), my = ++hsSeq; clearTimeout(hsTimer);
+  if (!box || !window.HSOffers) return;
+  const from = tokFrom, to = tokTo, pair = from && to ? wrapped(from) + ">" + wrapped(to) : "";
+  if (pair !== hsPair) { hsPair = pair; box.hidden = true; } // another pair: the old offer goes at once
+  if (!from || !to || !from.native === !to.native) { box.hidden = true; return; } // offers are always a token against BDAG
+  hsTimer = setTimeout(async () => {
+    try {
+      const H = window.HSOffers, list = H.offersFor(await H.load(ethers, ro), { from: from.native ? null : from.address, to: to.native ? null : to.address, me: account });
+      if (my !== hsSeq) return;
+      if (!list.length) { box.hidden = true; return; }
+      let typed = 0n; try { typed = ethers.parseUnits($("#fromAmt").value.trim() || "0", from.decimals); } catch (e) { /* the quote says what's wrong */ }
+      const [path, bal] = await Promise.all([findPath(from, to), account ? balanceOf(from, account).catch(() => null) : null]);
+      const router = new ethers.Contract(ADDR.ROUTER, ROUTER_ABI, ro);
+      const rows = await Promise.all(list.slice(0, 12).map(async (o) => {
+        // "Can't fill it" only when the pool itself says so; a node that doesn't answer is tried again below.
+        const pool = path ? await router.getAmountsOut(o.pay, path).then((a) => a[a.length - 1]).catch((e) => { if (/revert/i.test(String((e.info && e.info.error && e.info.error.message) || e.reason || ""))) return 0n; throw e; }) : 0n;
+        return { ...o, pool, better: H.betterBy(o.get, pool) };
+      }));
+      if (my !== hsSeq) return;
+      const o = H.pick(rows, typed, bal);
+      if (!o) { box.hidden = true; return; }
+      const b = o.better, good = b === null || b >= 0.1, pct = b === null ? "" : Math.abs(b).toFixed(1) + "%";
+      const n = (v, t) => fmtAmount(ethers.formatUnits(v, t.decimals));
+      box.className = "hsoffer" + (good ? " good" : "");
+      box.innerHTML = `<b>${b === null ? "A Handshake offer can fill this" : good ? `A Handshake offer gives you ${pct} more` : b > -0.1 ? "A Handshake offer gives you about the same" : `A Handshake offer gives you ${pct} less`}</b>
+        <span>You pay <i>${n(o.pay, from)} ${escHtml(from.symbol)}</i> and get <i>${n(o.get, to)} ${escHtml(to.symbol)}</i> after fees. ${b === null ? "The pool can't fill that size." : `A swap here gives ${n(o.pool, to)} for the same amount.`} An offer is filled in full, not in part${typed > o.pay ? ", so you'd swap the rest here" : ""}.</span>
+        <span class="hsl"><a href="${H.url(o.id)}" target="_blank" rel="noopener">See offer #${o.id} on Handshake ↗</a><small>Built by the same team as Reef.</small></span>`;
+      box.hidden = false;
+    } catch (e) { if (my === hsSeq && left) hsTimer = setTimeout(() => showHsOffer(left - 1), 4000); }
+  }, Math.max(500, 5000 - performance.now())); // while the page is loading, the pools and the quote go first
+}
 // The floor for a swap: used for the number shown and for the one signed.
 function minReceived(out, bp) { return out - (out * BigInt(bp)) / 10000n; }
 function setSwapInfo(info) {
@@ -2790,6 +2828,7 @@ function setSwapInfo(info) {
   fitAllAmts();
   showHint("swapAirdrop", swapAirdropHint(info));
   renderQuoteAge();
+  showHsOffer();
   if (!info) { box.innerHTML = ""; renderImpactWarn(null); syncSwapBtn(); return; }
   const hops = info.path.length > 2 ? " (via WBDAG)" : "";
   const nHops = info.path.length - 1;
@@ -3264,18 +3303,12 @@ async function loadPoolList() {
   } else if (!poolRows.length) { list.innerHTML = skelRows(5); poolRows = []; }
   $("#poolCount").textContent = "";
   try {
-    const addrs = await tryRpcFallback(async (p) => {
-      const factory = new ethers.Contract(ADDR.FACTORY, FACTORY_ABI, p);
-      const n = await factory.allPairsLength();
-      const count = Number(n);
-      if (count === 0) return [];
-      return Promise.all(Array.from({ length: count }, (_, i) => factory.allPairs(i)));
-    });
-    if (addrs.length === 0) { list.innerHTML = '<div class="empty">No pools yet. Be the first to add liquidity.</div>'; return; }
-    const rows = await Promise.all(addrs.map(async (addr, idx) => {
+    const book = await tryRpcFallback((p) => pairList(p));
+    if (book.length === 0) { list.innerHTML = '<div class="empty">No pools yet. Be the first to add liquidity.</div>'; return; }
+    const rows = await Promise.all(book.map(async ({ addr, t0: t0a, t1: t1a }, idx) => {
       if (HIDDEN_PAIR_INDEXES.has(idx)) return null;
       const p = new ethers.Contract(addr, PAIR_ABI, ro);
-      const [t0a, t1a, r] = await Promise.all([p.token0(), p.token1(), p.getReserves()]);
+      const r = await p.getReserves();
       let [t0, t1] = await Promise.all([tokenInfoWrappedOrLabel(t0a), tokenInfoWrappedOrLabel(t1a)]);
       let r0 = r[0], r1 = r[1];
       // Always list the token first and BDAG second (e.g. COOKED / BDAG), whatever the on-chain token order.
@@ -3889,6 +3922,7 @@ window.loadSales = async function () {
 })();
 </script>
 <script src="/approvals.js?v=3"></script>
+<script src="/hs-offers.js?v=1"></script>
 <script>UWApprovals.mount(document.getElementById("uwApprovals"), { getReadProvider: function () { return ro; }, getSigner: function () { return signer; }, getAccount: function () { return account; }, app: "Reef" });</script>
 </body>
 </html>
