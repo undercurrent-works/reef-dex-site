@@ -35,7 +35,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/reef.css?v=20261226a">
+<link rel="stylesheet" href="/reef.css?v=20261227a">
 </head>
 <body>
 
@@ -164,6 +164,7 @@
       <div class="qmeta" id="quoteMeta" style="display:none"><span id="quoteAge"></span><span class="btns"><button type="button" class="qbtn ref" onclick="refreshSwapQuote()">Refresh</button><button type="button" class="qbtn" id="copySwapLink" onclick="copySwapLink()">Copy link</button></span></div>
       <div class="adhint" id="shareNote" style="display:none"></div>
       <div class="adhint" id="swapAirdrop" aria-live="polite"></div>
+      <div class="hsoffer" id="hsOffer" hidden></div>
       <div class="impactwarn" id="impactWarn" style="display:none"></div>
       <div class="impactwarn severe" id="taxWarn" style="display:none"></div>
       <div class="tcheck" id="tokCheck" style="display:none" aria-live="polite"></div>
@@ -874,7 +875,7 @@ const RPC_TIMEOUT_MS = 8000;
 function makeProvider(url) {
   const req = new ethers.FetchRequest(url);
   req.timeout = RPC_TIMEOUT_MS;
-  return new ethers.JsonRpcProvider(req, { chainId: CHAIN_ID, name: "blockdag" }, { staticNetwork: true });
+  return new ethers.JsonRpcProvider(req, { chainId: CHAIN_ID, name: "blockdag" }, { staticNetwork: true, batchMaxCount: 20 }); // public nodes refuse bigger batches (20 or 50)
 }
 function initReadOnly(url) {
   activeRpc = url || activeRpc;
@@ -2782,6 +2783,41 @@ function syncSwapBtn() {
   }
   b.textContent = "Swap";
 }
+// ---------- A Handshake offer for this pair, next to the pool's price (27 Dec 2026) ----------
+// Extra information only: if Handshake can't be read, nothing shows and the swap works as before.
+let hsSeq = 0, hsPair = "", hsTimer = null;
+function showHsOffer(left = 2) {
+  const box = $("#hsOffer"), my = ++hsSeq; clearTimeout(hsTimer);
+  if (!box || !window.HSOffers) return;
+  const from = tokFrom, to = tokTo, pair = from && to ? wrapped(from) + ">" + wrapped(to) : "";
+  if (pair !== hsPair) { hsPair = pair; box.hidden = true; } // another pair: the old offer goes at once
+  if (!from || !to || !from.native === !to.native) { box.hidden = true; return; } // offers are always a token against BDAG
+  hsTimer = setTimeout(async () => {
+    try {
+      const H = window.HSOffers, list = H.offersFor(await H.load(ethers, ro), { from: from.native ? null : from.address, to: to.native ? null : to.address, me: account });
+      if (my !== hsSeq) return;
+      if (!list.length) { box.hidden = true; return; }
+      let typed = 0n; try { typed = ethers.parseUnits($("#fromAmt").value.trim() || "0", from.decimals); } catch (e) { /* the quote says what's wrong */ }
+      const [path, bal] = await Promise.all([findPath(from, to), account ? balanceOf(from, account).catch(() => null) : null]);
+      const router = new ethers.Contract(ADDR.ROUTER, ROUTER_ABI, ro);
+      const rows = await Promise.all(list.slice(0, 12).map(async (o) => {
+        // "Can't fill it" only when the pool itself says so; a node that doesn't answer is tried again below.
+        const pool = path ? await router.getAmountsOut(o.pay, path).then((a) => a[a.length - 1]).catch((e) => { if (/revert/i.test(String((e.info && e.info.error && e.info.error.message) || e.reason || ""))) return 0n; throw e; }) : 0n;
+        return { ...o, pool, better: H.betterBy(o.get, pool) };
+      }));
+      if (my !== hsSeq) return;
+      const o = H.pick(rows, typed, bal);
+      if (!o) { box.hidden = true; return; }
+      const b = o.better, good = b === null || b >= 0.1, pct = b === null ? "" : Math.abs(b).toFixed(1) + "%";
+      const n = (v, t) => fmtAmount(ethers.formatUnits(v, t.decimals));
+      box.className = "hsoffer" + (good ? " good" : "");
+      box.innerHTML = `<b>${b === null ? "A Handshake offer can fill this" : good ? `A Handshake offer gives you ${pct} more` : b > -0.1 ? "A Handshake offer gives you about the same" : `A Handshake offer gives you ${pct} less`}</b>
+        <span>You pay <i>${n(o.pay, from)} ${escHtml(from.symbol)}</i> and get <i>${n(o.get, to)} ${escHtml(to.symbol)}</i> after fees. ${b === null ? "The pool can't fill that size." : `A swap here gives ${n(o.pool, to)} for the same amount.`} An offer is filled in full, not in part${typed > o.pay ? ", so you'd swap the rest here" : ""}.</span>
+        <span class="hsl"><a href="${H.url(o.id)}" target="_blank" rel="noopener">See offer #${o.id} on Handshake ↗</a><small>Built by the same team as Reef.</small></span>`;
+      box.hidden = false;
+    } catch (e) { if (my === hsSeq && left) hsTimer = setTimeout(() => showHsOffer(left - 1), 4000); }
+  }, 500);
+}
 // The floor for a swap: used for the number shown and for the one signed.
 function minReceived(out, bp) { return out - (out * BigInt(bp)) / 10000n; }
 function setSwapInfo(info) {
@@ -2790,6 +2826,7 @@ function setSwapInfo(info) {
   fitAllAmts();
   showHint("swapAirdrop", swapAirdropHint(info));
   renderQuoteAge();
+  showHsOffer();
   if (!info) { box.innerHTML = ""; renderImpactWarn(null); syncSwapBtn(); return; }
   const hops = info.path.length > 2 ? " (via WBDAG)" : "";
   const nHops = info.path.length - 1;
@@ -3889,6 +3926,7 @@ window.loadSales = async function () {
 })();
 </script>
 <script src="/approvals.js?v=3"></script>
+<script src="/hs-offers.js?v=1"></script>
 <script>UWApprovals.mount(document.getElementById("uwApprovals"), { getReadProvider: function () { return ro; }, getSigner: function () { return signer; }, getAccount: function () { return account; }, app: "Reef" });</script>
 </body>
 </html>
