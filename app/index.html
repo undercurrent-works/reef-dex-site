@@ -875,7 +875,7 @@ const RPC_TIMEOUT_MS = 8000;
 function makeProvider(url) {
   const req = new ethers.FetchRequest(url);
   req.timeout = RPC_TIMEOUT_MS;
-  return new ethers.JsonRpcProvider(req, { chainId: CHAIN_ID, name: "blockdag" }, { staticNetwork: true, batchMaxCount: 20 }); // public nodes refuse bigger batches (20 or 50)
+  return new ethers.JsonRpcProvider(req, { chainId: CHAIN_ID, name: "blockdag" }, { staticNetwork: true, batchMaxCount: /escrowhubs/.test(url) ? 20 : 50 }); // the most a node takes at once; smaller means more requests, and those are limited per second
 }
 function initReadOnly(url) {
   activeRpc = url || activeRpc;
@@ -2816,7 +2816,7 @@ function showHsOffer(left = 2) {
         <span class="hsl"><a href="${H.url(o.id)}" target="_blank" rel="noopener">See offer #${o.id} on Handshake ↗</a><small>Built by the same team as Reef.</small></span>`;
       box.hidden = false;
     } catch (e) { if (my === hsSeq && left) hsTimer = setTimeout(() => showHsOffer(left - 1), 4000); }
-  }, 500);
+  }, Math.max(500, 5000 - performance.now())); // while the page is loading, the pools and the quote go first
 }
 // The floor for a swap: used for the number shown and for the one signed.
 function minReceived(out, bp) { return out - (out * BigInt(bp)) / 10000n; }
