@@ -14,6 +14,7 @@ describe("NodalRouter -> NodalReefAdapter -> Reef (real contracts)", function ()
     nocap = await M.deploy("NoCap", "NOCAP", E(10_000_000));
     usdx = await M.deploy("USD X", "USDX", E(10_000_000));
     nodal = await (await ethers.getContractFactory("NodalRouter")).deploy(treasury.address);
+    await nodal.setFeeBps(15); // it starts at 0 (27 Dec 2026); a fee here also tests the split
     adapter = await (await ethers.getContractFactory("NodalReefAdapter")).deploy(await reef.getAddress());
     deadline = (await ethers.provider.getBlock("latest")).timestamp + 3600;
 
