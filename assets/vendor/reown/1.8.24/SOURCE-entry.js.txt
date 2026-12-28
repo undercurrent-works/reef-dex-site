@@ -7,15 +7,16 @@ import { defineChain, mainnet } from "@reown/appkit/networks";
 let kit = null;
 export function init(c) {
   if (kit) return kit;
-  const net = defineChain({
-    id: c.chainId, caipNetworkId: "eip155:" + c.chainId, chainNamespace: "eip155", name: c.name,
-    nativeCurrency: { name: c.symbol, symbol: c.symbol, decimals: 18 },
-    rpcUrls: { default: { http: c.rpcs } },
-    blockExplorers: { default: { name: "Explorer", url: c.explorer } },
+  const def = (n) => defineChain({
+    id: n.chainId, caipNetworkId: "eip155:" + n.chainId, chainNamespace: "eip155", name: n.name,
+    nativeCurrency: { name: n.symbol, symbol: n.symbol, decimals: 18 },
+    rpcUrls: { default: { http: n.rpcs } },
+    blockExplorers: { default: { name: "Explorer", url: n.explorer } },
   });
+  const net = def(c), also = (c.also || []).map(def);
   kit = createAppKit({
     // Ethereum is offered too, so a wallet that doesn't know our network yet can still connect and then be asked to add it.
-    adapters: [new EthersAdapter()], networks: [net, mainnet], defaultNetwork: net, projectId: c.projectId,
+    adapters: [new EthersAdapter()], networks: [net, ...also, mainnet], defaultNetwork: net, projectId: c.projectId,
     metadata: { name: c.app.name, description: c.app.text, url: location.origin, icons: [location.origin + c.app.icon] },
     features: { email: false, socials: false, emailShowWallets: false, analytics: false, swaps: false, onramp: false, send: false, history: false, connectMethodsOrder: ["wallet"], legalCheckbox: false },
     enableWalletGuide: false, enableInjected: false, enableEIP6963: false, enableCoinbase: false, allowUnsupportedChain: true,
@@ -25,15 +26,21 @@ export function init(c) {
 }
 const live = () => { const p = kit && kit.getWalletProvider(); return p && p.session ? p : null; };
 // Opens the wallet list. Resolves with the provider once a wallet has said yes, or null if the list was closed.
-export function connect(c) {
+// The list waits for WalletConnect's servers before it shows: opened() runs once it's there, and a list that isn't there
+// after 30 seconds is an error, so nobody is left looking at a page that does nothing.
+export function connect(c, opened) {
   const k = init(c); k.setThemeMode(c.light ? "light" : "dark");
-  if (live()) return Promise.resolve(live());
+  if (live()) { opened(); return Promise.resolve(live()); }
   return new Promise((resolve, reject) => {
-    let done = false, seen = false; const off = [];
-    const finish = (v) => { if (done) return; done = true; clearInterval(poll); off.forEach((f) => f && f()); if (v) k.close(); resolve(v); };
-    const poll = setInterval(() => { const p = live(); if (p) finish(p); }, 400);
-    off.push(k.subscribeState((s) => { if (s.open) seen = true; else if (seen) setTimeout(() => finish(live()), 400); }));
-    k.open({ view: "Connect" }).catch((e) => { if (!done) { done = true; clearInterval(poll); off.forEach((f) => f && f()); reject(e); } });
+    let done = false, seen = false, poll = 0, late = 0; const off = [];
+    const end = () => { if (done) return false; done = true; clearInterval(poll); clearTimeout(late); off.forEach((f) => f && f()); return true; };
+    const finish = (v) => { if (!end()) return; if (v) k.close(); resolve(v); };
+    const fail = (e) => { if (end()) { k.close(); reject(e); } };
+    const look = (open) => { if (open) { if (!seen) { seen = true; clearTimeout(late); opened(); } } else if (seen) setTimeout(() => finish(live()), 400); };
+    late = setTimeout(() => fail(new Error("slow")), 30000);
+    poll = setInterval(() => { const p = live(); if (p) finish(p); }, 400);
+    off.push(k.subscribeState((s) => look(s.open)));
+    k.open({ view: "Connect" }).then(() => { if (k.getState().open) look(true); }, fail);
   });
 }
 // A returning visitor: the saved session, or null if it has ended.

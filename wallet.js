@@ -18,7 +18,9 @@ window.WALLET_CFG = {
   css: "--uw-bg:var(--raised,#12262c);--uw-card:var(--card,#0e1f24);--uw-line:var(--line2,rgba(150,210,225,.22));--uw-ink:var(--text,#e7f3f5);--uw-dim:var(--muted,#a6c4ca);--uw-accent:var(--tide,#0a71a1);--uw-link:var(--sky,#7fd0f7);--uw-on:#fff;--uw-font:'Instrument Sans',system-ui,sans-serif",
 };
 window.WALLET = (() => {
-  const C = window.WALLET_CFG, HEX = "0x" + C.chainId.toString(16), ME = "eip155:" + C.chainId, KEY = "uw.wallet";
+  const C = window.WALLET_CFG, KEY = "uw.wallet";
+  let N = C; // the network in use; a site with more than one lists the others in CFG.also and calls setNet
+  const HEX = () => "0x" + N.chainId.toString(16), ME = () => "eip155:" + N.chainId;
   const PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   const inj = () => (C.only === "wc" ? null : window.ethereum || null); // only: the page lists browser wallets itself
   const mem = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
@@ -43,12 +45,12 @@ window.WALLET = (() => {
 
   // ---------------------------------------------------------------- WalletConnect
   const ns = () => (ep && ep.session && ep.session.namespaces && ep.session.namespaces.eip155) || { accounts: [], methods: [] };
-  const approved = () => ns().accounts.some((a) => a.startsWith(ME + ":"));
+  const approved = () => ns().accounts.some((a) => a.startsWith(ME() + ":"));
   function accounts() {
-    const all = ns().accounts, here = all.filter((a) => a.startsWith(ME + ":"));
+    const all = ns().accounts, here = all.filter((a) => a.startsWith(ME() + ":"));
     return [...new Set((here.length ? here : all).map((a) => a.split(":")[2]))];
   }
-  const chain = () => (approved() || !ns().accounts.length ? HEX : "0x" + Number(ns().accounts[0].split(":")[1]).toString(16));
+  const chain = () => (approved() || !ns().accounts.length ? HEX() : "0x" + Number(ns().accounts[0].split(":")[1]).toString(16));
   const wcCfg = () => ({ ...C, light: C.isLight ? C.isLight() : false });
   const load = async () => (mod = mod || await import(C.module));
   function restore() { // a returning visitor who used WalletConnect last time
@@ -57,7 +59,7 @@ window.WALLET = (() => {
   }
   async function node(method, params) { // reads go to our own nodes, the next one if a node fails
     let last;
-    for (const url of C.rpcs) {
+    for (const url of N.rpcs) {
       try {
         const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: params || [] }), signal: AbortSignal.timeout(12000) });
         const j = await r.json();
@@ -67,17 +69,17 @@ window.WALLET = (() => {
     }
     throw last || new Error("The network didn't answer.");
   }
-  const phone = (method, params) => ep.request({ method, params }, ME);
+  const phone = (method, params) => ep.request({ method, params }, ME());
   // Ask the phone wallet to add or switch to our network. MetaMask can; many others can't.
   async function wcNetwork() {
     if (approved()) return null;
-    const first = ns().accounts[0], net = { chainId: HEX, chainName: C.name, nativeCurrency: { name: C.symbol, symbol: C.symbol, decimals: 18 }, rpcUrls: C.rpcs.slice(0, 2), blockExplorerUrls: [C.explorer] };
+    const first = ns().accounts[0], net = { chainId: HEX(), chainName: N.name, nativeCurrency: { name: N.symbol, symbol: N.symbol, decimals: 18 }, rpcUrls: N.rpcs.slice(0, 2), blockExplorerUrls: [N.explorer] };
     if (first && ns().methods.includes("wallet_addEthereumChain")) {
       await Promise.race([ep.client.request({ topic: ep.session.topic, chainId: first.split(":").slice(0, 2).join(":"), request: { method: "wallet_addEthereumChain", params: [net] } }).catch((e) => { if (e && (e.code === 4001 || e.code === 5000)) throw err(4001, "User rejected the request."); }), sleep(90000)]);
       for (let i = 0; i < 20 && !approved(); i++) await sleep(300);
     }
-    if (approved()) { emit("chainChanged", HEX); return null; }
-    await say(`Add ${C.name} to your wallet first`, `<p>Your phone wallet is connected, but it hasn't shared ${esc(C.name)} with this site.</p><p>In your wallet, add a network with these details, then disconnect here and connect again:</p>${netTable()}<p>Some wallets can't add networks. MetaMask can.</p>`, [["ok", "OK"]]);
+    if (approved()) { emit("chainChanged", HEX()); return null; }
+    await say(`Add ${N.name} to your wallet first`, `<p>Your phone wallet is connected, but it hasn't shared ${esc(N.name)} with this site.</p><p>In your wallet, add a network with these details, then disconnect here and connect again:</p>${netTable()}<p>Some wallets can't add networks. MetaMask can.</p>`, [["ok", "OK"]]);
     throw err(4001, "User rejected the request.");
   }
 
@@ -85,13 +87,13 @@ window.WALLET = (() => {
   const okKey = () => "uw.net." + (ep && ep.session ? ep.session.topic : "");
   const arrived = async (hash, ms) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(2500)) if (await node("eth_getTransactionByHash", [hash]).catch(() => null)) return true; return false; };
   async function test(from) {
-    if (!C.twin || mem.get(okKey())) return;
-    if (await say("One test before you pay", `<p>Two separate networks use the number ${C.chainId}. If your phone wallet is set to the other one, what you send there would be lost.</p><p>So first, your wallet sends <b>0 ${esc(C.symbol)} from your address to itself</b>. You only pay the small network fee. You do this once for each connection.</p>`, [["ok", "Send the test"], ["", "Cancel"]]) !== "ok") throw err(4001, "User rejected the request.");
+    if (!N.twin || mem.get(okKey())) return;
+    if (await say("One test before you pay", `<p>Two separate networks use the number ${N.chainId}. If your phone wallet is set to the other one, what you send there would be lost.</p><p>So first, your wallet sends <b>0 ${esc(N.symbol)} from your address to itself</b>. You only pay the small network fee. You do this once for each connection.</p>`, [["ok", "Send the test"], ["", "Cancel"]]) !== "ok") throw err(4001, "User rejected the request.");
     const box = open("Check your phone", "<p>Approve the test in your wallet. This closes by itself when the test arrives.</p>", []);
     let hash; try { hash = await phone("eth_sendTransaction", [{ from, to: from, value: "0x0", data: "0x", gas: "0x5208" }]); } finally { if (!hash) box.close(); }
     const ok = await arrived(hash, 60000); box.close();
     if (ok) return mem.set(okKey(), "1");
-    await say("The test didn't arrive", `<p>Your wallet sent the test, but it hasn't reached ${esc(C.name)}. Your payment was <b>not</b> sent.</p><p>Most likely your wallet is set to the other network. Change its ${esc(C.name)} network to these details, then try again:</p>${netTable()}`, [["ok", "OK"]]);
+    await say("The test didn't arrive", `<p>Your wallet sent the test, but it hasn't reached ${esc(N.name)}. Your payment was <b>not</b> sent.</p><p>Most likely your wallet is set to the other network. Change its ${esc(N.name)} network to these details, then try again:</p>${netTable()}`, [["ok", "OK"]]);
     throw err(4001, "User rejected the request.");
   }
   async function wcSend(params) {
@@ -99,7 +101,7 @@ window.WALLET = (() => {
     const tx = params[0] || {}, pays = tx.value && BigInt(tx.value) > 0n;
     if (pays) await test(tx.from || accounts()[0]);
     const hash = await phone("eth_sendTransaction", params);
-    if (C.twin) arrived(hash, 60000).then((ok) => { if (ok) mem.set(okKey(), "1"); else say("We can't see your transaction", `<p>Your wallet sent it, but after a minute it still hasn't reached ${esc(C.name)}. The network may be slow, or your wallet may be set to the other network with the same number.</p><p>Check your wallet's network details before you try again:</p>${netTable()}`, [["ok", "OK"]]); });
+    if (N.twin) arrived(hash, 60000).then((ok) => { if (ok) mem.set(okKey(), "1"); else say("We can't see your transaction", `<p>Your wallet sent it, but after a minute it still hasn't reached ${esc(N.name)}. The network may be slow, or your wallet may be set to the other network with the same number.</p><p>Check your wallet's network details before you try again:</p>${netTable()}`, [["ok", "OK"]]); });
     return hash;
   }
 
@@ -110,7 +112,7 @@ window.WALLET = (() => {
       case "eth_chainId": return chain();
       case "net_version": return String(parseInt(chain(), 16));
       case "wallet_switchEthereumChain": case "wallet_addEthereumChain":
-        if (parseInt(params[0] && params[0].chainId, 16) !== C.chainId) throw err(4902, "This site only uses " + C.name + ".");
+        if (parseInt(params[0] && params[0].chainId, 16) !== N.chainId) throw err(4902, "This page is set to " + N.name + ".");
         return wcNetwork();
       case "eth_sendTransaction": return wcSend(params);
       case "wallet_requestPermissions": return [];
@@ -133,7 +135,7 @@ window.WALLET = (() => {
     }
     if (inj()) return inj().request(a);
     if (/^(eth_send|personal_|eth_sign|wallet_)/.test(a.method)) throw err(4100, "Connect a wallet first.");
-    return a.method === "eth_chainId" ? HEX : node(a.method, a.params);
+    return a.method === "eth_chainId" ? HEX() : node(a.method, a.params);
   }
   async function connect() {
     let pick = "browser";
@@ -141,8 +143,9 @@ window.WALLET = (() => {
     if (C.only === "wc") pick = "wc"; else if (!(PHONE && inj())) pick = await choose();
     if (!pick) throw err(4001, "User rejected the request.");
     if (pick === "browser") { const r = await inj().request({ method: "eth_requestAccounts" }); use("browser", inj()); return r; }
-    const box = open("WalletConnect", "<p>Loading…</p>", []);
-    let p; try { const m = await load(); box.close(); p = await m.connect(wcCfg()); } catch (e) { box.close(); throw new Error("WalletConnect didn't load. Check your connection and try again."); }
+    const box = open("WalletConnect", "<p>Loading the list of wallets…</p>", []);
+    let p;
+    try { p = await (await load()).connect(wcCfg(), box.close); } catch (e) { throw new Error("WalletConnect didn't load. Check your connection and try again."); } finally { box.close(); }
     if (!p) throw err(4001, "User rejected the request.");
     use("wc", p);
     return accounts();
@@ -161,7 +164,11 @@ window.WALLET = (() => {
 
   // ---------------------------------------------------------------- windows
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-  const netTable = () => `<dl class="uw-net"><dt>Network name</dt><dd>${esc(C.name)}</dd><dt>RPC URL</dt><dd>${esc(C.rpcs[0])}</dd><dt>Chain ID</dt><dd>${C.chainId}</dd><dt>Symbol</dt><dd>${esc(C.symbol)}</dd></dl>`;
+  const netTable = () => `<dl class="uw-net"><dt>Network name</dt><dd>${esc(N.name)}</dd><dt>RPC URL</dt><dd>${esc(N.rpcs[0])}</dd><dt>Chain ID</dt><dd>${N.chainId}</dd><dt>Symbol</dt><dd>${esc(N.symbol)}</dd></dl>`;
+  function setNet(id) {
+    const n = [C, ...(C.also || [])].find((x) => x.chainId === id); if (!n || n === N) return;
+    N = n; if (kind === "wc") emit("chainChanged", chain());
+  }
   function css() {
     if (document.getElementById("uw-css")) return;
     const s = document.createElement("style"); s.id = "uw-css";
@@ -191,11 +198,11 @@ html body>w3m-modal{position:fixed!important;z-index:2147483000!important}`;
   const say = (t, h, b) => open(t, h, b).done;
   async function choose() {
     const page = location.href.split("#")[0], wc = (t) => `<button type="button" class="uw-pick" data-v="wc"><b>WalletConnect</b><small>${t}</small></button>`;
-    if (PHONE) return (await say("Connect a wallet", `<a class="uw-pick" href="https://link.metamask.io/dapp/${encodeURI(page.replace(/^https?:\/\//, ""))}"><b>Open in MetaMask</b><small>Opens this page inside the app. The easiest way on a phone.</small></a><a class="uw-pick" href="https://link.trustwallet.com/open_url?coin_id=60&url=${encodeURIComponent(page)}"><b>Open in Trust Wallet</b><small>Opens this page inside the app</small></a>${wc(`Stay in this browser and approve in your wallet app. Your wallet needs ${esc(C.name)} added.`)}`, [])) || null;
+    if (PHONE) return (await say("Connect a wallet", `<a class="uw-pick" href="https://link.metamask.io/dapp/${encodeURI(page.replace(/^https?:\/\//, ""))}"><b>Open in MetaMask</b><small>Opens this page inside the app. The easiest way on a phone.</small></a><a class="uw-pick" href="https://link.trustwallet.com/open_url?coin_id=60&url=${encodeURIComponent(page)}"><b>Open in Trust Wallet</b><small>Opens this page inside the app</small></a>${wc(`Stay in this browser and approve in your wallet app. Your wallet needs ${esc(N.name)} added.`)}`, [])) || null;
     const none = `<p>No wallet extension was found in this browser. You can install <a href="https://metamask.io/download/" target="_blank" rel="noopener" style="color:var(--uw-link,var(--uw-accent))">MetaMask</a> and reload, or use a phone wallet:</p>`;
     return (await say("Connect a wallet", (inj() ? `<button type="button" class="uw-pick" data-v="browser"><b>Browser wallet</b><small>MetaMask, Rabby and other extensions</small></button>` : none) + wc("Scan a code with your phone wallet"), [])) || null;
   }
 
-  const W = { request, on, off, addListener: on, removeListener: off, account, disconnect, isWC: () => kind === "wc", canWatch: () => (kind === "wc" ? ns().methods.includes("wallet_watchAsset") : !!inj()) };
+  const W = { request, setNet, on, off, addListener: on, removeListener: off, account, disconnect, isWC: () => kind === "wc", canWatch: () => (kind === "wc" ? ns().methods.includes("wallet_watchAsset") : !!inj()) };
   return W;
 })();
