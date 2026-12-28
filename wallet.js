@@ -20,7 +20,7 @@ window.WALLET_CFG = {
 window.WALLET = (() => {
   const C = window.WALLET_CFG, HEX = "0x" + C.chainId.toString(16), ME = "eip155:" + C.chainId, KEY = "uw.wallet";
   const PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  const inj = () => window.ethereum || null;
+  const inj = () => (C.only === "wc" ? null : window.ethereum || null); // only: the page lists browser wallets itself
   const mem = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
   const err = (code, message) => Object.assign(new Error(message), { code });
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -138,7 +138,7 @@ window.WALLET = (() => {
   async function connect() {
     let pick = "browser";
     // A wallet app's own browser on a phone: use that wallet. Anywhere else, offer the choice.
-    if (!(PHONE && inj())) pick = await choose();
+    if (C.only === "wc") pick = "wc"; else if (!(PHONE && inj())) pick = await choose();
     if (!pick) throw err(4001, "User rejected the request.");
     if (pick === "browser") { const r = await inj().request({ method: "eth_requestAccounts" }); use("browser", inj()); return r; }
     const box = open("WalletConnect", "<p>Loading…</p>", []);

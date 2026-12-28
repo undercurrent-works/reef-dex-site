@@ -2,7 +2,7 @@
 // Built and self-hosted by Undercurrent Works; wallet.js loads it only when someone picks WalletConnect.
 import { createAppKit } from "@reown/appkit";
 import { EthersAdapter } from "@reown/appkit-adapter-ethers";
-import { defineChain } from "@reown/appkit/networks";
+import { defineChain, mainnet } from "@reown/appkit/networks";
 
 let kit = null;
 export function init(c) {
@@ -14,7 +14,8 @@ export function init(c) {
     blockExplorers: { default: { name: "Explorer", url: c.explorer } },
   });
   kit = createAppKit({
-    adapters: [new EthersAdapter()], networks: [net], defaultNetwork: net, projectId: c.projectId,
+    // Ethereum is offered too, so a wallet that doesn't know our network yet can still connect and then be asked to add it.
+    adapters: [new EthersAdapter()], networks: [net, mainnet], defaultNetwork: net, projectId: c.projectId,
     metadata: { name: c.app.name, description: c.app.text, url: location.origin, icons: [location.origin + c.app.icon] },
     features: { email: false, socials: false, emailShowWallets: false, analytics: false, swaps: false, onramp: false, send: false, history: false, connectMethodsOrder: ["wallet"], legalCheckbox: false },
     enableWalletGuide: false, enableInjected: false, enableEIP6963: false, enableCoinbase: false, allowUnsupportedChain: true,
