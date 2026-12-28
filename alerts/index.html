@@ -169,6 +169,7 @@ footer a{color:var(--muted)}
   </ul>
 </main>
 <script src="/assets/vendor/qrcode-generator-1.4.4.js"></script>
+<script src="/wallet.js?v=1"></script>
 <script>
 "use strict";
 const BOT = "https://t.me/reefsonar_bot?start=", $ = (id) => document.getElementById(id), short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
@@ -221,8 +222,7 @@ document.addEventListener("click", (e) => {
 });
 $("tok").addEventListener("change", drawToken); $("px").addEventListener("input", drawToken); $("addr").addEventListener("input", drawWallet);
 $("walletBtn").onclick = async () => {
-  if (!window.ethereum) { $("walNote").textContent = "No wallet found in this browser. Paste your address instead."; return; }
-  try { const a = await window.ethereum.request({ method: "eth_requestAccounts" }); if (a && a[0]) { $("addr").value = a[0]; drawWallet(); } }
+  try { const a = await WALLET.request({ method: "eth_requestAccounts" }); if (a && a[0]) { $("addr").value = a[0]; drawWallet(); } }
   catch { $("walNote").textContent = "The wallet didn't share an address. You can paste it instead."; }
 };
 if (from.get("w")) $("addr").value = from.get("w").slice(0, 42);

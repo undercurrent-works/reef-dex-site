@@ -173,7 +173,7 @@ td.in{color:var(--good)}td.out{color:var(--coral-text)}
     <div class="row"><button class="btn primary" id="payBtn">Pay with my wallet</button><button class="btn" id="copyTo">Copy address</button><button class="btn" id="printBtn" hidden>Print or save as PDF</button></div>
     <div class="err" id="payErr"></div>
     <p class="note" id="payHint" hidden>A payment of this amount was found above. If you haven't paid this one yet, you can still pay it here.</p>
-    <p class="note" id="noWallet" hidden>No wallet found in this browser. On a phone, open this link in your wallet app's browser. Or send exactly the amount above to the address from any wallet.</p>
+    <p class="note" id="noWallet" hidden>You can also send exactly the amount above to the address from any wallet on BlockDAG (chain 1404).</p>
     <div class="status" id="pStatus"><span class="dot"></span><span id="pStatusText"></span></div>
     <p class="note">Only pay if you know who sent you this link, and check the address with them another way. Payments on a blockchain can't be reversed.</p>
   </div>
@@ -236,6 +236,7 @@ td.in{color:var(--good)}td.out{color:var(--coral-text)}
 </section>
 </main>
 <script src="/assets/vendor/ethers-6.17.0.umd.min.js"></script>
+<script src="/wallet.js?v=1"></script>
 <script src="/assets/vendor/qrcode-generator-1.4.4.js"></script>
 <script>
 "use strict";
@@ -629,14 +630,14 @@ async function payerView(q) {
   }
   if (token.addr && !paid) { if (!block) { try { block = Math.max(0, (await (await provider()).getBlockNumber()) - 20000); } catch { block = 0; } } stopWatch = watchPayment($("pStatus"), $("pStatusText"), token, to, amount, block, seen, issuedTs); }
   else if (!token.addr) $("pStatus").hidden = true;
-  if (!window.ethereum) { $("noWallet").hidden = false; $("payBtn").disabled = true; return; }
+  if (!window.ethereum) $("noWallet").hidden = false;
   $("payBtn").onclick = async () => {
     if (paid) return; $("payErr").textContent = ""; $("payBtn").disabled = true;
     try {
-      await window.ethereum.request({ method: "eth_requestAccounts" });
-      try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CFG.chainHex }] }); }
-      catch (e) { if (e && e.code === 4902) await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{ chainId: CFG.chainHex, chainName: CFG.name, rpcUrls: [CFG.rpcs[0]], nativeCurrency: { name: "BDAG", symbol: "BDAG", decimals: 18 }, blockExplorerUrls: [CFG.explorer] }] }); else throw e; }
-      const bp = new ethers.BrowserProvider(window.ethereum);
+      await WALLET.request({ method: "eth_requestAccounts" });
+      try { await WALLET.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CFG.chainHex }] }); }
+      catch (e) { if (e && e.code === 4902) await WALLET.request({ method: "wallet_addEthereumChain", params: [{ chainId: CFG.chainHex, chainName: CFG.name, rpcUrls: [CFG.rpcs[0]], nativeCurrency: { name: "BDAG", symbol: "BDAG", decimals: 18 }, blockExplorerUrls: [CFG.explorer] }] }); else throw e; }
+      const bp = new ethers.BrowserProvider(WALLET);
       if (Number((await bp.getNetwork()).chainId) !== CFG.chainId) throw new Error("Please switch your wallet to BlockDAG (chain 1404).");
       // Two separate networks use the number 1404. A payment sent on the other one would never show up here.
       if ((await bp.getCode(CFG.factory).catch(() => null)) === "0x") throw new Error("Nothing was sent: your wallet is on a different network that also uses the number 1404. In your wallet's settings, change the BlockDAG network's RPC URL to " + CFG.rpcs[0] + " and try again.");

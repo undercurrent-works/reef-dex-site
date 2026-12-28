@@ -216,6 +216,7 @@ code{font-size:12px;background:var(--raised);padding:1px 5px;border-radius:6px;w
 </nav>
 
 <script src="/assets/vendor/ethers-6.17.0.umd.min.js"></script>
+<script src="/wallet.js?v=1"></script>
 <script>
 const CFG = { chainId: 1404, cards: "0xc30918566EE9dA799622E14B14133a21652e4062",
   rpcs: ["https://rpc.community.bdag-us.org", "https://rpc.bdagexplorer.com", "https://rpc.england.bdag-us.org"] };
@@ -284,10 +285,9 @@ const CFG = { chainId: 1404, cards: "0xc30918566EE9dA799622E14B14133a21652e4062"
   const fill = (own) => { const d = own.slice(0, 5); return d.concat(deal(5 - d.length, d)).sort(() => Math.random() - 0.5); };
   $("mPractice").onclick = () => { lastMode = "practice"; msg(""); start(deal(5)); };
   $("mMine").onclick = async () => {
-    if (!window.ethereum) { msg("No wallet in this browser. Practice mode still works.", "err"); return; }
     try {
       msg("Reading your cards…");
-      const [acc] = await window.ethereum.request({ method: "eth_requestAccounts" });
+      const [acc] = await WALLET.request({ method: "eth_requestAccounts" });
       const ro = await pickRpc(); if (!ro) { msg("Can't reach BlockDAG right now. Try practice mode.", "err"); return; }
       const c = new ethers.Contract(CFG.cards, ABI, ro);
       if (!(await c.revealed())) { msg("Your cards stay face down until the reveal (sell-out or 15 Nov 2026). Practice mode deals from the full set meanwhile.", "err"); return; }
