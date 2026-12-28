@@ -293,6 +293,7 @@ footer a{text-decoration:underline}
 
 
 <script src="/assets/vendor/ethers-6.17.0.umd.min.js"></script>
+<script src="/wallet.js?v=1"></script>
 <script>
 // =====================================================================
 // Reef Launchpad: one page for every listed ReefLaunchSale.
@@ -629,26 +630,14 @@ const STANDARD = {
   }
 
   // ------------------------------------------------------------ wallet
-  function walletAppLinks() {
-    const page = location.href.split("#")[0];
-    const mm = "https://link.metamask.io/dapp/" + encodeURI(page.replace(/^https?:\/\//, ""));
-    const tw = "https://link.trustwallet.com/open_url?coin_id=60&url=" + encodeURIComponent(page);
-    const s = 'style="display:inline-block;margin:6px 8px 0 0;padding:8px 12px;border:1px solid currentColor;border-radius:10px;font-weight:600;text-decoration:none"';
-    return '<a ' + s + ' href="' + mm + '">Open in MetaMask</a><a ' + s + ' href="' + tw + '">Open in Trust Wallet</a>';
-  }
   async function connect() {
-    if (!window.ethereum) {
-      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) msg("No wallet in this browser. Open this page in your wallet app:<br>" + walletAppLinks(), "ok");
-      else msg("No wallet found. Install MetaMask or a similar wallet, then reload.", "err");
-      return;
-    }
     try {
-      const accs = await window.ethereum.request({ method: "eth_requestAccounts" });
+      const accs = await WALLET.request({ method: "eth_requestAccounts" });
       account = ethers.getAddress(accs[0]);
-      wallet = new ethers.BrowserProvider(window.ethereum);
-      if (!listening && window.ethereum.on) {
-        window.ethereum.on("accountsChanged", (a) => { account = a && a.length ? ethers.getAddress(a[0]) : null; checkNet().then(load); });
-        window.ethereum.on("chainChanged", () => { wallet = new ethers.BrowserProvider(window.ethereum); checkNet().then(load); });
+      wallet = new ethers.BrowserProvider(WALLET);
+      if (!listening) {
+        WALLET.on("accountsChanged", (a) => { account = a && a.length ? ethers.getAddress(a[0]) : null; checkNet().then(load); });
+        WALLET.on("chainChanged", () => { wallet = new ethers.BrowserProvider(WALLET); checkNet().then(load); });
         listening = true;
       }
       msg("", "info");
@@ -669,16 +658,16 @@ const STANDARD = {
   }
   async function switchNet() {
     const hex = "0x" + LP_CFG.chainId.toString(16);
-    try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
+    try { await WALLET.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
     catch (e) {
       const code = e && (e.code || (e.data && e.data.originalError && e.data.originalError.code));
       if (code !== 4902) { msg(errText(e), "err"); return; }
       try {
-        await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex, chainName: LP_CFG.chainName,
+        await WALLET.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex, chainName: LP_CFG.chainName,
           nativeCurrency: { name: "BlockDAG", symbol: "BDAG", decimals: 18 }, rpcUrls: LP_CFG.rpcs, blockExplorerUrls: [LP_CFG.explorer] }] });
       } catch (e2) { msg(errText(e2), "err"); return; }
     }
-    wallet = new ethers.BrowserProvider(window.ethereum);
+    wallet = new ethers.BrowserProvider(WALLET);
     await checkNet(); await load();
   }
 

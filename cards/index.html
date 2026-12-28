@@ -289,6 +289,7 @@ code{font-size:12px;background:var(--raised);padding:1px 5px;border-radius:6px;w
 </nav>
 
 <script src="/assets/vendor/ethers-6.17.0.umd.min.js"></script>
+<script src="/wallet.js?v=1"></script>
 <script>
 // Set `cards` to the deployed ReefCards address to open the page. Until then it shows "coming soon".
 const CFG = {
@@ -372,13 +373,13 @@ const CFG = {
   // When the wallet's own RPC for chain 1404 is down (often the retired rpc.blockdag.engineering saved in older
   // wallet setups), the page can still read the chain but the wallet can't send. Say so plainly instead of a raw error.
   async function walletRpcOk() {
-    try { await Promise.race([window.ethereum.request({ method: "eth_blockNumber" }), new Promise((_, r) => setTimeout(() => r(new Error("timeout")), 6000))]); return true; }
+    try { await Promise.race([WALLET.request({ method: "eth_blockNumber" }), new Promise((_, r) => setTimeout(() => r(new Error("timeout")), 6000))]); return true; }
     catch (e) { return false; }
   }
   const RPC_FIX = "In your wallet, edit the BlockDAG network (chain ID 1404), set its RPC URL to <code>https://rpc.community.bdag-us.org</code>, then reload this page.";
   async function walletErr(e, sentLink) {
     if (e && (e.code === "ACTION_REJECTED" || e.code === 4001)) return errText(e);
-    if (window.ethereum && !(await walletRpcOk()))
+    if (!(await walletRpcOk()))
       return (sentLink ? `Your wallet's BlockDAG connection stopped responding. The transaction may still go through: ${sentLink}. `
         : "Your wallet's BlockDAG connection isn't responding, so nothing was sent. ") + RPC_FIX;
     return errText(e);
@@ -447,13 +448,12 @@ const CFG = {
       : next ? `Mint the next card (${next.name}, ${TIER[next.tier]}) for 100,000 BDAG` : `Mint a ${brand === 0 ? "COOKED" : "NOCAP"} card for 100,000 BDAG`;
   }
   async function connect() {
-    if (!window.ethereum) { msg("No wallet in this browser. On a phone, open this page in your wallet app's browser.", "err"); return; }
     try {
-      const accs = await window.ethereum.request({ method: "eth_requestAccounts" });
-      account = ethers.getAddress(accs[0]); wallet = new ethers.BrowserProvider(window.ethereum);
-      if (!listening && window.ethereum.on) {
-        window.ethereum.on("accountsChanged", (a) => { account = a && a.length ? ethers.getAddress(a[0]) : null; checkNet().then(load); });
-        window.ethereum.on("chainChanged", () => { wallet = new ethers.BrowserProvider(window.ethereum); checkNet().then(load); });
+      const accs = await WALLET.request({ method: "eth_requestAccounts" });
+      account = ethers.getAddress(accs[0]); wallet = new ethers.BrowserProvider(WALLET);
+      if (!listening) {
+        WALLET.on("accountsChanged", (a) => { account = a && a.length ? ethers.getAddress(a[0]) : null; checkNet().then(load); });
+        WALLET.on("chainChanged", () => { wallet = new ethers.BrowserProvider(WALLET); checkNet().then(load); });
         listening = true;
       }
       await checkNet(); await load();
@@ -467,13 +467,13 @@ const CFG = {
   }
   async function switchNet() {
     const hex = "0x" + CFG.chainId.toString(16);
-    try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
+    try { await WALLET.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
     catch (e) {
       if ((e && e.code) !== 4902) { msg(errText(e), "err"); return; }
-      await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex, chainName: CFG.chainName,
+      await WALLET.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex, chainName: CFG.chainName,
         nativeCurrency: { name: "BlockDAG", symbol: "BDAG", decimals: 18 }, rpcUrls: CFG.rpcs, blockExplorerUrls: [CFG.explorer] }] });
     }
-    wallet = new ethers.BrowserProvider(window.ethereum); await checkNet(); await load();
+    wallet = new ethers.BrowserProvider(WALLET); await checkNet(); await load();
   }
   async function mint() {
     if (busy) return; busy = true; render();

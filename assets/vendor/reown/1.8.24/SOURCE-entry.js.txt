@@ -1,0 +1,44 @@
+// WalletConnect through Reown AppKit 1.8.24, wallets only (no email or social logins, no swaps, on-ramp or analytics).
+// Built and self-hosted by Undercurrent Works; wallet.js loads it only when someone picks WalletConnect.
+import { createAppKit } from "@reown/appkit";
+import { EthersAdapter } from "@reown/appkit-adapter-ethers";
+import { defineChain } from "@reown/appkit/networks";
+
+let kit = null;
+export function init(c) {
+  if (kit) return kit;
+  const net = defineChain({
+    id: c.chainId, caipNetworkId: "eip155:" + c.chainId, chainNamespace: "eip155", name: c.name,
+    nativeCurrency: { name: c.symbol, symbol: c.symbol, decimals: 18 },
+    rpcUrls: { default: { http: c.rpcs } },
+    blockExplorers: { default: { name: "Explorer", url: c.explorer } },
+  });
+  kit = createAppKit({
+    adapters: [new EthersAdapter()], networks: [net], defaultNetwork: net, projectId: c.projectId,
+    metadata: { name: c.app.name, description: c.app.text, url: location.origin, icons: [location.origin + c.app.icon] },
+    features: { email: false, socials: false, emailShowWallets: false, analytics: false, swaps: false, onramp: false, send: false, history: false, connectMethodsOrder: ["wallet"], legalCheckbox: false },
+    enableWalletGuide: false, enableInjected: false, enableEIP6963: false, enableCoinbase: false, allowUnsupportedChain: true,
+    themeMode: c.light ? "light" : "dark", themeVariables: { "--w3m-accent": c.accent, "--w3m-border-radius-master": "2px", "--w3m-font-family": c.font || "Inter, system-ui, sans-serif" },
+  });
+  return kit;
+}
+const live = () => { const p = kit && kit.getWalletProvider(); return p && p.session ? p : null; };
+// Opens the wallet list. Resolves with the provider once a wallet has said yes, or null if the list was closed.
+export function connect(c) {
+  const k = init(c); k.setThemeMode(c.light ? "light" : "dark");
+  if (live()) return Promise.resolve(live());
+  return new Promise((resolve, reject) => {
+    let done = false, seen = false; const off = [];
+    const finish = (v) => { if (done) return; done = true; clearInterval(poll); off.forEach((f) => f && f()); if (v) k.close(); resolve(v); };
+    const poll = setInterval(() => { const p = live(); if (p) finish(p); }, 400);
+    off.push(k.subscribeState((s) => { if (s.open) seen = true; else if (seen) setTimeout(() => finish(live()), 400); }));
+    k.open({ view: "Connect" }).catch((e) => { if (!done) { done = true; clearInterval(poll); off.forEach((f) => f && f()); reject(e); } });
+  });
+}
+// A returning visitor: the saved session, or null if it has ended.
+export async function restore(c) {
+  init(c);
+  for (let i = 0; i < 25; i++) { const p = live(); if (p) return p; await new Promise((r) => setTimeout(r, 200)); }
+  return null;
+}
+export async function disconnect() { if (kit) await kit.disconnect(); }

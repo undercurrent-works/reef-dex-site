@@ -494,6 +494,7 @@ footer a{text-decoration:underline}
 
 
 <script src="/assets/vendor/ethers-6.17.0.umd.min.js"></script>
+<script src="/wallet.js?v=1"></script>
 <script>
 // =====================================================================
 // REEF presale: buy & claim panel
@@ -548,13 +549,13 @@ const REEF_CFG = {
   // When the wallet's own RPC for chain 1404 is down (often the retired rpc.blockdag.engineering saved in older
   // wallet setups), the page can still read the chain but the wallet can't send. Say so plainly instead of a raw error.
   async function walletRpcOk() {
-    try { await Promise.race([window.ethereum.request({ method: "eth_blockNumber" }), new Promise((_, r) => setTimeout(() => r(new Error("timeout")), 6000))]); return true; }
+    try { await Promise.race([WALLET.request({ method: "eth_blockNumber" }), new Promise((_, r) => setTimeout(() => r(new Error("timeout")), 6000))]); return true; }
     catch (e) { return false; }
   }
   const RPC_FIX = "In your wallet, edit the BlockDAG network (chain ID 1404), set its RPC URL to <code>https://rpc.community.bdag-us.org</code>, then reload this page.";
   async function walletErr(e, sentLink) {
     if (e && (e.code === "ACTION_REJECTED" || e.code === 4001)) return errText(e);
-    if (window.ethereum && !(await walletRpcOk()))
+    if (!(await walletRpcOk()))
       return (sentLink ? `Your wallet's BlockDAG connection stopped responding. The transaction may still go through: ${sentLink}. `
         : "Your wallet's BlockDAG connection isn't responding, so nothing was sent. ") + RPC_FIX;
     return errText(e);
@@ -724,28 +725,14 @@ const REEF_CFG = {
   }
 
   // ------------------------------------------------------------ wallet
-  function walletAppLinks() {
-    // Phones: a normal browser has no wallet, so offer to reopen this page inside the wallet app's own browser.
-    const page = location.href.split("#")[0];
-    const mm = "https://link.metamask.io/dapp/" + encodeURI(page.replace(/^https?:\/\//, ""));
-    const tw = "https://link.trustwallet.com/open_url?coin_id=60&url=" + encodeURIComponent(page);
-    const st = 'style="display:inline-block;margin:6px 8px 0 0;padding:8px 12px;border:1px solid currentColor;border-radius:10px;font-weight:600;text-decoration:none"';
-    return '<a ' + st + ' href="' + mm + '">Open in MetaMask</a><a ' + st + ' href="' + tw + '">Open in Trust Wallet</a>';
-  }
-  function isMobileBrowser() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); }
   async function connect() {
-    if (!window.ethereum) {
-      if (isMobileBrowser()) msg("No wallet in this browser. Open this page in your wallet app:<br>" + walletAppLinks(), "ok");
-      else msg("No wallet found. Install MetaMask or a similar wallet, then reload.", "err");
-      return;
-    }
     try {
-      const accs = await window.ethereum.request({ method: "eth_requestAccounts" });
+      const accs = await WALLET.request({ method: "eth_requestAccounts" });
       account = ethers.getAddress(accs[0]);
-      wallet = new ethers.BrowserProvider(window.ethereum);
-      if (!listening && window.ethereum.on) {
-        window.ethereum.on("accountsChanged", (a) => { account = a && a.length ? ethers.getAddress(a[0]) : null; checkNet().then(load); });
-        window.ethereum.on("chainChanged", () => { wallet = new ethers.BrowserProvider(window.ethereum); checkNet().then(load); });
+      wallet = new ethers.BrowserProvider(WALLET);
+      if (!listening) {
+        WALLET.on("accountsChanged", (a) => { account = a && a.length ? ethers.getAddress(a[0]) : null; checkNet().then(load); });
+        WALLET.on("chainChanged", () => { wallet = new ethers.BrowserProvider(WALLET); checkNet().then(load); });
         listening = true;
       }
       msg("", "info");
@@ -769,19 +756,19 @@ const REEF_CFG = {
   async function switchNet() {
     const hex = "0x" + REEF_CFG.chainId.toString(16);
     try {
-      await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] });
+      await WALLET.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] });
     } catch (e) {
       const code = e && (e.code || (e.data && e.data.originalError && e.data.originalError.code));
       if (code !== 4902) { msg(errText(e), "err"); return; }
       try {
-        await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{
+        await WALLET.request({ method: "wallet_addEthereumChain", params: [{
           chainId: hex, chainName: REEF_CFG.chainName,
           nativeCurrency: { name: "BlockDAG", symbol: "BDAG", decimals: 18 },
           rpcUrls: REEF_CFG.rpcs, blockExplorerUrls: [REEF_CFG.explorer],
         }] });
       } catch (e2) { msg(errText(e2), "err"); return; }
     }
-    wallet = new ethers.BrowserProvider(window.ethereum);
+    wallet = new ethers.BrowserProvider(WALLET);
     await checkNet(); await load();
   }
 
@@ -911,11 +898,10 @@ const REEF_CFG = {
     } catch (e) { st.textContent = ""; btn.hidden = true; }
   }
   btn.addEventListener("click", async () => {
-    if (!window.ethereum) { st.textContent = "Open this page in a wallet browser (MetaMask or similar) to release."; return; }
     btn.disabled = true; const label = btn.textContent;
     try {
-      await window.ethereum.request({ method: "eth_requestAccounts" });
-      const w = new ethers.BrowserProvider(window.ethereum);
+      await WALLET.request({ method: "eth_requestAccounts" });
+      const w = new ethers.BrowserProvider(WALLET);
       if (Number((await w.getNetwork()).chainId) !== REEF_CFG.chainId) { st.textContent = "Switch your wallet to BlockDAG (chain 1404), then press Release again."; return; }
       const c = new ethers.Contract(ADDR, ABI, await w.getSigner());
       await c.release.staticCall();  // shows the contract's reason before you sign

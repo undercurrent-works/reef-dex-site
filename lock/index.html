@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <script src="/assets/vendor/ethers-6.17.0.umd.min.js"></script>
+<script src="/wallet.js?v=1"></script>
 <style>
 /* Titles: Reef sky in dark mode, normal text colour in light mode. Page rules that colour a heading still win. */
 :root{--head:#b9e4f8}
@@ -359,14 +360,13 @@ ul.plain{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)} ul.
     else { p.className = "pill ok"; $("wText").textContent = short(account) + " · BlockDAG"; b.style.display = "none"; }
   }
   async function connect() {
-    if (!window.ethereum) { say("tMsg", "No wallet in this browser. On a phone, open this page in your wallet app's browser.", "err"); return; }
     if (account && !onChain) return switchNet();
     try {
-      const accs = await window.ethereum.request({ method: "eth_requestAccounts" });
-      account = ethers.getAddress(accs[0]); wallet = new ethers.BrowserProvider(window.ethereum);
-      if (!listening && window.ethereum.on) {
-        window.ethereum.on("accountsChanged", (a) => { account = a && a.length ? ethers.getAddress(a[0]) : null; checkNet().then(afterWallet); });
-        window.ethereum.on("chainChanged", () => { wallet = new ethers.BrowserProvider(window.ethereum); checkNet().then(afterWallet); });
+      const accs = await WALLET.request({ method: "eth_requestAccounts" });
+      account = ethers.getAddress(accs[0]); wallet = new ethers.BrowserProvider(WALLET);
+      if (!listening) {
+        WALLET.on("accountsChanged", (a) => { account = a && a.length ? ethers.getAddress(a[0]) : null; checkNet().then(afterWallet); });
+        WALLET.on("chainChanged", () => { wallet = new ethers.BrowserProvider(WALLET); checkNet().then(afterWallet); });
         listening = true;
       }
       await checkNet(); await afterWallet();
@@ -384,13 +384,13 @@ ul.plain{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)} ul.
   }
   async function switchNet() {
     const hex = "0x" + CFG.chainId.toString(16);
-    try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
+    try { await WALLET.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
     catch (e) {
       if ((e && e.code) !== 4902) { say("tMsg", esc(errText(e)), "err"); return; }
-      await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex, chainName: CFG.chainName,
+      await WALLET.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex, chainName: CFG.chainName,
         nativeCurrency: { name: "BlockDAG", symbol: "BDAG", decimals: 18 }, rpcUrls: CFG.rpcs, blockExplorerUrls: [CFG.explorer] }] });
     }
-    wallet = new ethers.BrowserProvider(window.ethereum); await checkNet(); await afterWallet();
+    wallet = new ethers.BrowserProvider(WALLET); await checkNet(); await afterWallet();
   }
   async function afterWallet() { await loadToken(); await loadMine(); }
 
@@ -461,7 +461,7 @@ ul.plain{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)} ul.
   async function send(to, data, value) {
     const tx = { from: account, to, data };
     if (value) tx.value = "0x" + value.toString(16);
-    const hash = await window.ethereum.request({ method: "eth_sendTransaction", params: [tx] });
+    const hash = await WALLET.request({ method: "eth_sendTransaction", params: [tx] });
     return { hash };
   }
   // Wait for the receipt on Reef's own RPC, not through the wallet: some wallets' BlockDAG connections return
@@ -576,7 +576,7 @@ ul.plain{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)} ul.
     await loadStats();
     const q = new URLSearchParams(location.search).get("token");
     if (q && ethers.isAddress(q)) { $("qAddr").value = q; $("tAddr").value = q; lookup(); loadToken(); }
-    if (window.ethereum) { try { const a = await window.ethereum.request({ method: "eth_accounts" }); if (a && a.length) await connect(); } catch (e) {} }
+    { try { const a = await WALLET.request({ method: "eth_accounts" }); if (a && a.length) await connect(); } catch (e) {} }
   })();
 })();
 </script>

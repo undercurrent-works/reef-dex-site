@@ -610,6 +610,7 @@
 </dialog>
 
 <script src="/assets/vendor/ethers-6.17.0.umd.min.js"></script>
+<script src="/wallet.js?v=1"></script>
 <script>
 // ---------- Config ----------
 const CHAIN_ID = 1404;
@@ -1036,15 +1037,6 @@ function rpcRow(e, r) {
 }
 
 // ---------- Wallet ----------
-function walletAppLinks() {
-  // Phones: a normal browser has no wallet, so offer to reopen this page inside the wallet app's own browser.
-  const page = location.href.split("#")[0];
-  const mm = "https://link.metamask.io/dapp/" + encodeURI(page.replace(/^https?:\/\//, ""));
-  const tw = "https://link.trustwallet.com/open_url?coin_id=60&url=" + encodeURIComponent(page);
-  const st = 'style="display:inline-block;margin:6px 8px 0 0;padding:8px 12px;border:1px solid currentColor;border-radius:10px;font-weight:600;text-decoration:none"';
-  return '<a ' + st + ' href="' + mm + '">Open in MetaMask</a><a ' + st + ' href="' + tw + '">Open in Trust Wallet</a>';
-}
-function isMobileBrowser() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); }
 function walletNotice(title, html) {
   const d = document.getElementById("walletDialog");
   document.getElementById("walletDlgTitle").textContent = title;
@@ -1055,24 +1047,17 @@ function walletNotice(title, html) {
 // where a wallet message shows: next to the button that was pressed
 const msgBox = () => (mode === "pool" ? "pool" : "swap");
 async function connect() {
-  if (!window.ethereum) {
-    if (isMobileBrowser()) {
-      walletNotice("Open Reef in your wallet", '<p class="hint" style="margin:0 0 6px">This browser has no wallet. On a phone, open Reef inside your wallet app&rsquo;s own browser and connect there:</p>' + walletAppLinks() + '<p class="hint" style="margin:12px 0 0">Or open your wallet app, go to its browser, and type <b>reefdex.fyi</b>.</p>');
-    } else {
-      walletNotice("No wallet found", '<p class="hint" style="margin:0">This browser has no wallet extension. Install <a href="https://metamask.io/download/" target="_blank" rel="noopener">MetaMask</a> or <a href="https://rabby.io" target="_blank" rel="noopener">Rabby</a>, then reload this page and press Connect wallet again.</p>');
-    }
-    return;
-  }
+  if (account && isReef1404) return WALLET.account(); // already connected: which wallet, and a way out
   if (!(await askGate())) return;
   try {
-    const accs = await window.ethereum.request({ method: "eth_requestAccounts" });
-    provider = new ethers.BrowserProvider(window.ethereum);
+    const accs = await WALLET.request({ method: "eth_requestAccounts" });
+    provider = new ethers.BrowserProvider(WALLET);
     signer = await provider.getSigner();
     account = accs[0];
-    window.ethereum.removeListener && window.ethereum.removeListener("accountsChanged", onAccountsChanged);
-    window.ethereum.removeListener && window.ethereum.removeListener("chainChanged", onChainChanged);
-    window.ethereum.on && window.ethereum.on("accountsChanged", onAccountsChanged);
-    window.ethereum.on && window.ethereum.on("chainChanged", onChainChanged);
+    WALLET.removeListener("accountsChanged", onAccountsChanged);
+    WALLET.removeListener("chainChanged", onChainChanged);
+    WALLET.on("accountsChanged", onAccountsChanged);
+    WALLET.on("chainChanged", onChainChanged);
     await checkNetwork();
     renderWallet();
     refreshAll();
@@ -1097,7 +1082,7 @@ async function onAccountsChanged(accs) {
 }
 async function onChainChanged() {
   // ethers ties a provider to the network it first saw, so a wallet that has moved needs a new one
-  provider = new ethers.BrowserProvider(window.ethereum);
+  provider = new ethers.BrowserProvider(WALLET);
   signer = account ? await provider.getSigner(account).catch(() => signer) : null;
   await checkNetwork();
   renderWallet(); refreshAll();
@@ -1126,14 +1111,14 @@ function otherNetNotice() {
     + '<p class="hint" style="margin:12px 0 0">Or do it by hand: open the BlockDAG network in your wallet&rsquo;s settings and change its RPC URL to <code>' + FALLBACK_RPC_URLS[0] + '</code></p>');
   document.getElementById("fixNetBtn").onclick = async () => {
     try { await addNetwork(); } catch (e) {}
-    provider = new ethers.BrowserProvider(window.ethereum);
+    provider = new ethers.BrowserProvider(WALLET);
     signer = await provider.getSigner().catch(() => signer);
     if (await checkNetwork()) document.getElementById("walletDialog").close();
     renderWallet(); refreshAll();
   };
 }
 function addNetwork() {
-  return window.ethereum.request({
+  return WALLET.request({
     method: "wallet_addEthereumChain",
     params: [{
       chainId: CHAIN_ID_HEX,
@@ -1145,16 +1130,15 @@ function addNetwork() {
   });
 }
 async function switchNetwork() {
-  if (!window.ethereum) return;
   if (otherNet) return otherNetNotice();
   try {
-    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_ID_HEX }] });
+    await WALLET.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_ID_HEX }] });
   } catch (e) {
     if (e && (e.code === 4902 || (e.data && e.data.originalError && e.data.originalError.code === 4902))) {
       try { await addNetwork(); } catch (e2) { showMsg(msgBox(), walletErr(e2), "err"); return; }
     } else { showMsg(msgBox(), walletErr(e), "err"); return; }
   }
-  provider = new ethers.BrowserProvider(window.ethereum);
+  provider = new ethers.BrowserProvider(WALLET);
   signer = await provider.getSigner();
   await checkNetwork();
   renderWallet(); refreshAll();
@@ -3570,7 +3554,7 @@ async function renderLpCard() {
   $("#lpName").textContent = `${x.symbol} / ${y.symbol} LP token`;
   $("#lpLink").textContent = short(pair); $("#lpLink").href = `${EXPLORER}/address/${pair}`; $("#lpLink").title = pair;
   $("#lpCopy").setAttribute("data-copy", pair); $("#lpCopy").textContent = "Copy";
-  $("#lpAdd").hidden = !window.ethereum; $("#lpAdd").dataset.pair = pair; $("#lpAdd").dataset.token = x.native ? "" : x.address; $("#lpAdd").textContent = "Add to wallet";
+  $("#lpAdd").hidden = !WALLET.canWatch(); $("#lpAdd").dataset.pair = pair; $("#lpAdd").dataset.token = x.native ? "" : x.address; $("#lpAdd").textContent = "Add to wallet";
   $("#lpAll").href = "/portfolio/" + (who ? "#address=" + who : "");
   $("#lpBal").textContent = "";
   card.hidden = false;
@@ -3582,10 +3566,10 @@ $("#lpAdd").addEventListener("click", async (e) => {
   const btn = e.currentTarget, idle = "Add to wallet", say = (t) => { btn.textContent = t; setTimeout(() => { if (btn.textContent === t) btn.textContent = idle; }, 2500); };
   try {
     // The wallet adds a token to the network it is on, so it has to be on BlockDAG first.
-    if (Number(await window.ethereum.request({ method: "eth_chainId" })) !== 1404) return say("Switch to BlockDAG first");
+    if (Number(await WALLET.request({ method: "eth_chainId" })) !== 1404) return say("Switch to BlockDAG first");
     // The symbol has to be the contract's own (MetaMask refuses any other), so the token's logo tells the LP tokens apart.
     const image = logoUrl(btn.dataset.token);
-    const ok = await window.ethereum.request({ method: "wallet_watchAsset", params: { type: "ERC20", options: { address: btn.dataset.pair, symbol: "REEF-LP", decimals: 18, ...(image ? { image } : {}) } } });
+    const ok = await WALLET.request({ method: "wallet_watchAsset", params: { type: "ERC20", options: { address: btn.dataset.pair, symbol: "REEF-LP", decimals: 18, ...(image ? { image } : {}) } } });
     say(ok ? "Added" : "Not added");
   } catch (err) { say("Not added"); }
 });
@@ -3652,13 +3636,13 @@ function init() {
   renderNet();
   $("#poolSearch").addEventListener("input", filterPools);
   loadPoolList();
-  if (window.ethereum && gateAccepted()) {
-    window.ethereum.request({ method: "eth_accounts" }).then((accs) => {
+  if (gateAccepted()) {
+    WALLET.request({ method: "eth_accounts" }).then((accs) => {
       if (accs && accs.length) {
-        provider = new ethers.BrowserProvider(window.ethereum);
+        provider = new ethers.BrowserProvider(WALLET);
         provider.getSigner().then((s) => { signer = s; account = accs[0]; renderWallet(); checkNetwork().then(refreshAll); });
-        window.ethereum.on && window.ethereum.on("accountsChanged", onAccountsChanged);
-        window.ethereum.on && window.ethereum.on("chainChanged", onChainChanged);
+        WALLET.on("accountsChanged", onAccountsChanged);
+        WALLET.on("chainChanged", onChainChanged);
       }
     }).catch(() => {});
   }
