@@ -180,13 +180,12 @@ html body>w3m-modal{position:fixed!important;z-index:2147483000!important}`;
   // Opens a window; .done resolves with the button that was pressed ("" if it was closed).
   function open(title, html, buttons) {
     css();
-    const d = document.createElement("dialog"); d.className = "uw-dlg"; d.tabIndex = -1; d.autofocus = true; // focus the window, not its close button
-     d.setAttribute("aria-label", title);
+    const d = document.createElement("dialog"); d.className = "uw-dlg"; d.tabIndex = -1;  d.setAttribute("aria-label", title);
     d.innerHTML = `<h3>${esc(title)}</h3><button type="button" class="uw-x" aria-label="Close">&times;</button><div>${html}</div>${buttons.length ? `<div class="uw-row">${buttons.map(([v, t]) => `<button type="button" data-v="${v}"${v === "ok" ? ' class="go"' : ""}>${esc(t)}</button>`).join("")}</div>` : ""}`;
     let val = "", end; const done = new Promise((r) => { end = r; });
     d.addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) { val = b.dataset.v; d.close(); } else if (e.target.closest(".uw-x") || e.target === d) d.close(); });
     d.addEventListener("close", () => { d.remove(); end(val); });
-    document.body.appendChild(d); d.showModal();
+    document.body.appendChild(d); d.showModal(); d.focus({ preventScroll: true }); // the window itself, not its close button
     return { done, close: () => { if (d.open) d.close(); } };
   }
   const say = (t, h, b) => open(t, h, b).done;
