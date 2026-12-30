@@ -1,6 +1,7 @@
 /* Your approvals: lists token allowances a wallet has left open to Reef, Reef Lock, Nodal or Handshake on chain 1404,
  * and revokes any of them (approve(spender, 0)). Shared by reefdex.fyi, nodaldex.fyi and handshakeotc.fyi.
  * Read-only until the user presses Revoke; nothing here ever approves anything.
+ * An approval that backs open Handshake offers says so, and has to be pressed twice (30 Dec 2026).
  *
  * Tokens checked: every token with a Reef pool (and its LP token), plus tokens the wallet holds and tokens it has
  * sent an approve() for, both from the explorer. A read that fails is reported as "couldn't check", never as zero.
@@ -21,7 +22,7 @@
       note: "Nodal moved to a new router on 27 Dec 2026. The old one isn't used any more, so it's safe to revoke." },
     { address: "0xA06f8a856896aA1836f04F758C1E5Ac5dbe24672", app: "Nodal", label: "Nodal router v1 (retired)",
       note: "Nodal moved to a new router on 22 Dec 2026. The old one isn't used any more, so it's safe to revoke." },
-    { address: "0xDf55Ac60F6436CD06b221b4Fd7252990EFC5C040", app: "Handshake", label: "Handshake",
+    { address: "0xDf55Ac60F6436CD06b221b4Fd7252990EFC5C040", app: "Handshake", label: "Handshake", offers: true,
       note: "This approval may cover your open Handshake offers. Revoking it means they can't be filled, so cancel those offers first if you no longer want them." },
     { address: "0x7E13D7dC4B35a5a1681Ecb4237580A7d90aeAffe", app: "Handshake", label: "Handshake v4 (retired)" },
     { address: "0xD907701A2D96f7D0E7596b02737C9F36446cf5CA", app: "Handshake", label: "Handshake v3 (retired)" },
@@ -31,6 +32,7 @@
   var ERC20 = ["function allowance(address,address) view returns (uint256)", "function approve(address,uint256) returns (bool)",
     "function symbol() view returns (string)", "function decimals() view returns (uint8)"];
   var FACTORY_ABI = ["function allPairsLength() view returns (uint256)", "function allPairs(uint256) view returns (address)"];
+  var OFFERS_ABI = ["function committed(address,address) view returns (uint256)"]; // what a maker's open offers promise in one token
   var PAIR_ABI = ["function token0() view returns (address)", "function token1() view returns (address)"];
 
   var CSS = ".uwa{margin-top:14px;border:1px solid var(--line2,rgba(127,127,127,.25));border-radius:12px;padding:14px 16px;font-size:13.5px}" +
@@ -150,16 +152,29 @@
           return;
         }
         var meta = await inChunks(open, function (r) { return describe(E, ro, r.t); });
+        // How much of each Handshake approval is promised to open offers. null: couldn't be read, so the general note stays.
+        await inChunks(open, async function (r) {
+          r.promised = r.s.offers ? await new E.Contract(r.s.address, OFFERS_ABI, ro).committed(account, r.t.address).catch(function () { return null; }) : 0n;
+        });
+        function num(v, m) { return Number(E.formatUnits(v, m.decimals)).toLocaleString(undefined, { maximumFractionDigits: 6 }) + " " + m.name; }
+        function note(r, m) {
+          if (!r.s.offers || r.promised === null) return r.s.note || "";
+          return r.promised > 0n ? "In use: your open Handshake offers promise " + num(r.promised, m) + ". If you revoke this, nobody can fill them until you approve again."
+            : "No open Handshake offer needs this, so it's safe to revoke.";
+        }
         out.innerHTML = '<ul>' + open.map(function (r, i) {
           var m = meta[i], unl = r.v >= UNLIMITED;
           var amt = unl ? '<span class="amt unl">Unlimited</span>' : '<span class="amt">' + esc(Number(E.formatUnits(r.v, m.decimals)).toLocaleString(undefined, { maximumFractionDigits: 6 })) + ' ' + esc(m.name) + '</span>';
           return '<li data-i="' + i + '"><div><b>' + esc(m.name) + '</b> \u2192 ' + esc(r.s.label) + amt + '</div><button type="button">Revoke</button>' +
-            (r.s.note ? '<small>' + esc(r.s.note) + '</small>' : '') + '</li>';
+            (note(r, m) ? '<small>' + esc(note(r, m)) + '</small>' : '') + '</li>';
         }).join("") + '</ul><p>Revoking sets the allowance to 0. It costs a little gas and never moves your tokens.</p>' + gapTxt;
         out.querySelectorAll("li button").forEach(function (b) {
           b.onclick = async function () {
             var E = cfg.ethers || window.ethers, r = open[Number(b.parentNode.dataset.i)], signer = await Promise.resolve(cfg.getSigner()).catch(function () { return null; });
             if (!signer) { b.textContent = "Connect wallet"; return; }
+            if (r.promised !== 0n && !b.dataset.sure) { // it backs open offers (or we couldn't check): ask once more
+              b.dataset.sure = "1"; b.textContent = r.promised ? "Stop my offers and revoke" : "Revoke anyway"; return;
+            }
             b.disabled = true; b.textContent = "Confirm in wallet\u2026";
             try {
               var tx = await new E.Contract(r.t.address, ERC20, signer).approve(r.s.address, 0);
