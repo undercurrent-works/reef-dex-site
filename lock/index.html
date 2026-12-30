@@ -271,7 +271,9 @@ ul.plain{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)} ul.
     if (e && e.revert && ERRS[e.revert.name]) return ERRS[e.revert.name];
     const m = (e && (e.reason || e.shortMessage || (e.info && e.info.error && e.info.error.message) || e.message)) || "Something went wrong.";
     for (const k of Object.keys(ERRS)) if (m.includes(k)) return ERRS[k];
-    if (/insufficient funds/i.test(m)) return "Not enough BDAG for the fee plus gas.";
+    const node = String((e && e.info && e.info.error && e.info.error.message) || ""); // ethers hides "insufficient funds" behind "missing revert data"
+    if (/insufficient (funds|balance)/i.test(m + node)) return "Not enough BDAG for the fee plus gas.";
+    if (/missing revert data/i.test(m)) return "BlockDAG turned this down without giving a reason. Nothing was sent. Check that your wallet has enough BDAG for the amount plus gas, then try again.";
     return m.replace(/^execution reverted:?\s*/i, "");
   }
   function say(el, html, kind) { const m = $(el); m.className = "msg " + (kind || ""); m.innerHTML = html || ""; }
