@@ -542,7 +542,9 @@ const REEF_CFG = {
     if (e && (e.code === "ACTION_REJECTED" || e.code === 4001)) return "Request cancelled in your wallet.";
     const m = (e && (e.reason || e.shortMessage || (e.info && e.info.error && e.info.error.message) || e.message)) || "Something went wrong.";
     if (/user (rejected|denied)/i.test(m)) return "Request cancelled in your wallet.";
-    if (/insufficient funds/i.test(m)) return "Not enough BDAG in your wallet for this amount plus gas.";
+    const node = String((e && e.info && e.info.error && e.info.error.message) || ""); // ethers hides "insufficient funds" behind "missing revert data"
+    if (/insufficient (funds|balance)/i.test(m + node)) return "Not enough BDAG in your wallet for this amount plus gas.";
+    if (/missing revert data/i.test(m)) return "BlockDAG turned this down without giving a reason. Nothing was sent. Check that your wallet has enough BDAG for the amount plus gas, then try again.";
     return m.replace(/^execution reverted:?\s*/i, "").replace(/^Error:\s*/, "").replace(/^"|"$/g, "");
   }
 
