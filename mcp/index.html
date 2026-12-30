@@ -126,12 +126,13 @@ table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:7px 6px;
 <tr><td><code>nodal_route</code></td><td>Best route across every exchange Nodal aggregates, ranked by what you'd receive.</td></tr>
 <tr><td><code>handshake_offers</code></td><td>Open Handshake OTC offers, or one offer by number, with a fill link.</td></tr>
 <tr><td><code>chain_status</code></td><td>Is chain 1404 healthy? Latest block and its age, which public nodes answer, gas price.</td></tr>
-<tr><td><code>reef_prepare</code></td><td>Turns an action (swap, Nodal swap, add or remove liquidity, fill or create an offer, lock) into a pre-filled link, the steps and a rough gas cost.</td></tr>
+<tr><td><code>reef_prepare</code></td><td>Turns an action (swap, Nodal swap, add or remove liquidity, fill or create an offer, limit order, lock) into a pre-filled link, the steps and a rough gas cost.</td></tr>
 </table>
 
 <h2>Try asking</h2>
 <ul>
 <li>"What would 10,000 BDAG get me in REEF on Reef, and how much does it move the price?"</li>
+<li>"Prepare an order to buy 25 REEF, 5% below the pool price." It becomes a Handshake offer that another trader can take. It doesn't fill by itself.</li>
 <li>"Is this token safe to trade? 0x…"</li>
 <li>"What does my wallet 0x… hold on Reef, including liquidity and locks?"</li>
 <li>"Is BlockDAG chain 1404 running normally right now?"</li>
