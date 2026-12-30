@@ -797,6 +797,7 @@ dialog.rpcdlg{max-width:680px;width:min(680px,calc(100vw - 32px));max-height:86v
 dialog.rpcdlg .dbody{max-height:calc(86vh - 70px);overflow-y:auto;overflow-x:hidden}
 dialog.rpcdlg .rpclist{max-height:none;overflow:visible}
 dialog.rpcdlg .rpcrow{padding:11px 14px}
+uw-add-network .cta{margin-top:0;padding:12px;font-size:15px}
 dialog.rpcdlg .rpcname{font-size:14px}
 dialog.rpcdlg .rpcname small{font-size:12px}
 dialog.rpcdlg .rpcnote{font-size:13px;line-height:1.6}
