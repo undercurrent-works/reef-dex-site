@@ -276,6 +276,7 @@
         </div>
         <div class="empty" id="poolNewNote" style="display:none">No pool exists yet for this pair &mdash; you would create it and set the starting price.</div>
         <div class="empty" id="poolDustNote" style="display:none"></div>
+        <div class="empty" id="poolBlockedNote" style="display:none">Nobody has added liquidity to this pool yet, but someone sent it a speck of one token. That stops the first deposit, so the app corrects it first. You&rsquo;ll confirm a few extra transactions in your wallet, and then add your liquidity at the price you set. They use less than 0.1% of your amounts, which stays in the pool as part of your share.</div>
         <div id="poolShareBox"></div>
         <div class="adhint" id="poolAirdrop" aria-live="polite"></div>
         <button class="cta" id="addBtn" disabled onclick="doAddLiquidity()">Select tokens</button>
@@ -611,6 +612,7 @@
 
 <script src="/assets/vendor/ethers-6.17.0.umd.min.js"></script>
 <script src="/wallet.js?v=2"></script>
+<script src="/app/pool-fix.js?v=1"></script>
 <script>
 // ---------- Config ----------
 const CHAIN_ID = 1404;
@@ -739,7 +741,7 @@ function poolAirdropHint(aStr, bStr, isNewPool) {
   return { cls: "", html: `REEF airdrop: adding 5,000+ BDAG of liquidity in one go counts (Tier 2)${amt > 0n ? `. This adds ${bdagFmt(amt)} BDAG` : ""} (${AIRDROP_RULES}).` };
 }
 function showHint(id, h) { const e = document.getElementById(id); if (!e) return; e.className = "adhint" + (h.cls ? " " + h.cls : ""); e.innerHTML = h.html; }
-let poolIsNew = false;
+let poolIsNew = false, poolBlocked = null; // poolBlocked: the address of a pair with a speck in it and no owner yet (pool-fix.js)
 function renderPoolAirdrop() { showHint("poolAirdrop", poolAirdropHint($("#liqAAmt").value.trim(), $("#liqBAmt").value.trim(), poolIsNew)); }
 
 // ---------- ABIs (only what this app calls) ----------
@@ -2936,19 +2938,19 @@ async function pairFor(a, b) {
 // Keeps the add button's label truthful (it used to stay on "Select tokens" with both tokens picked).
 function setAddBtn(label, enabled) { const b = $("#addBtn"); b.textContent = label; b.disabled = !enabled; }
 // Brand-new pool (or one with no reserves): both amounts are typed by hand and set the starting price.
-async function enableNewPool() {
-  poolIsNew = true; renderPoolAirdrop(); $("#poolNewNote").style.display = ""; $("#poolShareBox").innerHTML = "";
+async function enableNewPool(blocked = null) {
+  poolIsNew = true; poolBlocked = blocked; renderPoolAirdrop(); $("#poolNewNote").style.display = blocked ? "none" : ""; $("#poolBlockedNote").style.display = blocked ? "" : "none"; $("#poolShareBox").innerHTML = "";
   const vA = $("#liqAAmt").value.trim(), vB = $("#liqBAmt").value.trim();
   if (!vA || !vB || !(Number(vA) > 0) || !(Number(vB) > 0)) { setAddBtn("Enter both amounts", false); return; }
   if (!account) { setAddBtn("Connect wallet", true); return; }
   if (!isReef1404) { setAddBtn(NET_LABEL(), true); return; }
   const short = await liqShortfall(vA, vB);
   if (short) { showMsg("pool", short, "err"); setAddBtn("Not enough balance", false); return; }
-  setAddBtn("Create pool & add liquidity", true);
+  setAddBtn(blocked ? "Correct the pool & add liquidity" : "Create pool & add liquidity", true);
 }
-async function quoteLiqFrom(side) {
-  clearMsg("pool");
-  $("#poolDustNote").style.display = "none";
+async function quoteLiqFrom(side, keepMsg = false) {
+  if (!keepMsg) clearMsg("pool");
+  $("#poolDustNote").style.display = "none"; $("#poolBlockedNote").style.display = "none"; poolBlocked = null;
   if (!liqTokA || !liqTokB) { setAddBtn("Select tokens", false); return; }
   const pair = await pairFor(liqTokA, liqTokB);
   $("#addBtn").disabled = true;
@@ -2956,13 +2958,13 @@ async function quoteLiqFrom(side) {
   poolIsNew = false;
   $("#poolNewNote").style.display = "none";
   const p = new ethers.Contract(pair, PAIR_ABI, ro);
-  const [t0, r] = await Promise.all([p.token0(), p.getReserves()]);
+  const [t0, r, supply] = await Promise.all([p.token0(), p.getReserves(), p.totalSupply()]);
   const isA0 = t0.toLowerCase() === wrapped(liqTokA).toLowerCase();
   const [rA, rB] = isA0 ? [r[0], r[1]] : [r[1], r[0]];
+  if (supply === 0n && (rA > 0n || rB > 0n)) return enableNewPool(pair);
   if (rA === 0n || rB === 0n) return enableNewPool();
   // Emptied pool: all LP was removed and only the 1,000 units locked at creation remain. The leftover
   // dust still sets the price, and adding through the router uses it, so say so plainly.
-  const supply = await p.totalSupply();
   if (supply <= 1000n) {
     const px = Number(ethers.formatUnits(rB, liqTokB.decimals)) / Number(ethers.formatUnits(rA, liqTokA.decimals));
     $("#poolDustNote").textContent = `This pool was emptied: all its liquidity was removed, and only a tiny amount locked when it was created is left. That leftover still sets the price, about ${px.toLocaleString("en-GB", { maximumSignificantDigits: 4 })} ${liqTokB.symbol} per ${liqTokA.symbol}, and adding liquidity uses it. Check the amounts below match the price you want before you confirm.`;
@@ -2997,10 +2999,34 @@ async function liqShortfall(vA, vB) {
   try {
     const aAmt = ethers.parseUnits(vA, liqTokA.decimals), bAmt = ethers.parseUnits(vB, liqTokB.decimals);
     const [balA, balB] = await Promise.all([balanceOf(liqTokA, account), balanceOf(liqTokB, account)]);
-    if (balA < aAmt) return "Not enough " + liqTokA.symbol + " in your wallet for this amount. Lower the amount.";
-    if (balB < bAmt) return "Not enough " + liqTokB.symbol + " in your wallet for this amount. Lower the amount.";
+    const slack = (x) => (poolBlocked ? x / 1000n : 0n); // a correction that was stopped halfway already used a speck of the balance
+    if (balA + slack(aAmt) < aAmt) return "Not enough " + liqTokA.symbol + " in your wallet for this amount. Lower the amount.";
+    if (balB + slack(bAmt) < bAmt) return "Not enough " + liqTokB.symbol + " in your wallet for this amount. Lower the amount.";
   } catch (e) {}
   return "";
+}
+// Corrects a blocked pool (pool-fix.js) and returns the amounts left to deposit. Safe to run again if it was interrupted: it starts
+// from what the pair holds now. If someone interferes in between, the deposit's own limits stop it and nothing is lost.
+async function correctPool(pair, a, b) {
+  const p = new ethers.Contract(pair, [...PAIR_ABI, "function sync()"], signer), wa = wrapped(liqTokA), wb = wrapped(liqTokB);
+  const erc = (x) => new ethers.Contract(x, [...ERC20_ABI, "function transfer(address,uint256) returns (bool)", "function deposit() payable"], signer);
+  const read = async () => { const [x, y, t0, r, s] = await Promise.all([erc(wa).balanceOf(pair), erc(wb).balanceOf(pair), p.token0(), p.getReserves(), p.totalSupply()]); const z = t0.toLowerCase() === wa.toLowerCase(); return { x, y, rA: z ? r[0] : r[1], rB: z ? r[1] : r[0], s }; };
+  const say = (t) => showMsg("pool", t, "info"), changed = () => new Error("The pool changed while it was being corrected. Nothing was deposited. Reload the page and check it before you try again.");
+  let now = await read();
+  if (now.s !== 0n) throw changed();
+  const todo = PoolFix.plan(now.x, now.y, a, b);
+  if (todo.tooMuch) throw new Error("Someone has put more than a speck into this pool before it opened, so the app won't correct it by itself. Nothing was sent. Write to hello@reefdex.fyi and we'll look at it with you.");
+  for (const [tok, w, n] of [[liqTokA, wa, todo.sendA], [liqTokB, wb, todo.sendB]]) {
+    if (n === 0n) continue;
+    if (tok.native) { say("Correcting the pool: confirm wrapping a speck of BDAG…"); await (await erc(w).deposit({ value: n })).wait(); }
+    say(`Correcting the pool: confirm sending a speck of ${tok.symbol}…`); await (await erc(w).transfer(pair, n)).wait();
+  }
+  now = await read();
+  if (now.x !== now.rA || now.y !== now.rB) { say("Correcting the pool: confirm the update…"); await (await p.sync()).wait(); now = await read(); }
+  if (now.s !== 0n || now.rA === 0n || now.rB === 0n || !PoolFix.near(now.rA * b, now.rB * a)) throw changed();
+  say("The pool is ready. Now confirm adding your liquidity…");
+  const [ownA, ownB] = await Promise.all([balanceOf(liqTokA, account), balanceOf(liqTokB, account)]), least = (x, y) => (x < y ? x : y);
+  return PoolFix.rest(now.rA, now.rB, least(a - todo.sendA, ownA), least(b - todo.sendB, ownB));
 }
 async function doAddLiquidity() {
   if (!account) return connect();
@@ -3015,31 +3041,33 @@ async function doAddLiquidity() {
   $("#addBtn").disabled = true; $("#addBtn").innerHTML = '<span class="spin"></span>Confirm in wallet…';
   try {
     const router = new ethers.Contract(ADDR.ROUTER, ROUTER_ABI, signer);
-    const deadline = Math.floor(Date.now() / 1000) + DEADLINE_SECS;
+    let deadline = Math.floor(Date.now() / 1000) + DEADLINE_SECS;
     const slipMul = (x) => minReceived(x, bp);
     let tx;
     if (liqTokA.native || liqTokB.native) {
       const tok = liqTokA.native ? liqTokB : liqTokA;
-      const tokAmt = ethers.parseUnits(liqTokA.native ? vB : vA, tok.decimals);
-      const bdagAmt = ethers.parseUnits(liqTokA.native ? vA : vB, 18);
+      let tokAmt = ethers.parseUnits(liqTokA.native ? vB : vA, tok.decimals);
+      let bdagAmt = ethers.parseUnits(liqTokA.native ? vA : vB, 18);
+      if (poolBlocked) { const [x, y] = await correctPool(poolBlocked, liqTokA.native ? bdagAmt : tokAmt, liqTokA.native ? tokAmt : bdagAmt); [bdagAmt, tokAmt] = liqTokA.native ? [x, y] : [y, x]; deadline = Math.floor(Date.now() / 1000) + DEADLINE_SECS; }
       await ensureAllowance(tok, ADDR.ROUTER, tokAmt, "pool");
       tx = await router.addLiquidityBDAG(tok.address, tokAmt, slipMul(tokAmt), slipMul(bdagAmt), account, deadline, { value: bdagAmt });
     } else {
-      const aAmt = ethers.parseUnits(vA, liqTokA.decimals), bAmt = ethers.parseUnits(vB, liqTokB.decimals);
+      let aAmt = ethers.parseUnits(vA, liqTokA.decimals), bAmt = ethers.parseUnits(vB, liqTokB.decimals);
+      if (poolBlocked) { [aAmt, bAmt] = await correctPool(poolBlocked, aAmt, bAmt); deadline = Math.floor(Date.now() / 1000) + DEADLINE_SECS; }
       await ensureAllowance(liqTokA, ADDR.ROUTER, aAmt, "pool");
       await ensureAllowance(liqTokB, ADDR.ROUTER, bAmt, "pool");
       tx = await router.addLiquidity(liqTokA.address, liqTokB.address, aAmt, bAmt, slipMul(aAmt), slipMul(bAmt), account, deadline);
     }
     showTxMsg("pool", "Transaction sent:", tx.hash, "info");
     await tx.wait();
-    showMsg("pool", "Liquidity added.", "ok");
     $("#liqAAmt").value = ""; $("#liqBAmt").value = "";
     refreshPool(); refreshBalances();
+    showMsg("pool", "Liquidity added.", "ok"); // last: refreshPool() clears the box
   } catch (e) {
     showMsg("pool", walletErr(e), "err");
   } finally {
     $("#addBtn").textContent = "Add liquidity";
-    quoteLiqFrom("A");
+    quoteLiqFrom("A", true) /* keep what was just said */;
   }
 }
 
