@@ -3479,7 +3479,8 @@ async function loadTopTokens() {
     });
     list.replaceChildren(...lis); // only once every row is ready, so a failure can't leave the list empty
     list.classList.remove("stale");
-    lkg.set("top5", { html: list.innerHTML, basis: basis.textContent, note: $("#topNote").textContent, tokens: infos });
+    const en = (window.REEF_LANG && REEF_LANG.plain) || ((e) => e); // saved in English, whatever language is on
+    lkg.set("top5", { html: en(list).innerHTML, basis: en(basis).textContent, note: en($("#topNote")).textContent, tokens: infos });
   } catch (e) {
     if (list.classList.contains("stale")) basis.textContent += " · last loaded, couldn't refresh";
     else if (!list.querySelector("li[data-token]")) list.innerHTML = '<li class="empty">Could not load the ranking right now.</li>';

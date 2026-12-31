@@ -91,6 +91,9 @@
   }
   function start() {
     if (ready) return; ready = true; document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang === "pt" ? "pt-BR" : lang;
+    if (lang !== "zh") { // longer words: closer tabs, so the header still fits a small laptop
+      var css = document.createElement("style"); css.textContent = "@media(max-width:1260px){nav.tabs,.rh-tabs,.n-tabs{gap:1px!important;margin-left:0!important}nav.tabs a,.rh-tabs a,.n-tabs a{padding:8px 6px!important;font-size:13px!important}}"; document.head.appendChild(css);
+    }
     walk(document.body);
     new MutationObserver(function (ms) {
       var whole = new Set(), one = new Set();
@@ -113,5 +116,14 @@
     document.body.appendChild(d); set("lang.hello", "done"); setTimeout(function () { d.remove(); }, 15000);
   }
   fetch("/lang/" + lang + ".json?v=" + V).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { load(j); if (document.body && document.readyState !== "loading") start(); else document.addEventListener("DOMContentLoaded", start); }).catch(function () { /* English */ });
-  window.REEF_LANG.tr = tr;
+  /* A copy of an element with its English back, for a page that saves what it shows and puts it back on the next visit. */
+  window.REEF_LANG.plain = function (e) {
+    var c = e.cloneNode(true), a = document.createTreeWalker(e, 5), b = document.createTreeWalker(c, 5);
+    do {
+      var x = a.currentNode, y = b.currentNode;
+      if (x.nodeType === 3) { if (OUT.has(x)) y.nodeValue = english(x); }
+      else { var k = attrs.get(x) || {}; Object.keys(k).forEach(function (n) { if (x.getAttribute(n) === k[n][1]) y.setAttribute(n, k[n][0]); }); }
+    } while (a.nextNode() && b.nextNode());
+    return c;
+  };
 })();

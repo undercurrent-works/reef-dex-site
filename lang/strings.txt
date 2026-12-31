@@ -72,7 +72,7 @@ Please read and accept the terms below. This gate only needs to happen once. | L
 I have read and agree to the Terms of Service above. | He leído y acepto los Términos de servicio de arriba. | Li e aceito os Termos de Serviço acima. | 我已阅读并同意上述服务条款。
 I certify that I am not located in, a resident of, or accessing this from the United States, United Kingdom, or a jurisdiction where use of this software would be unlawful. | Certifico que no estoy en Estados Unidos, el Reino Unido ni ningún lugar donde usar este software sea ilegal, que no resido allí y que no accedo desde allí. | Certifico que não estou nos Estados Unidos, no Reino Unido nem em um lugar onde o uso deste software seja ilegal, que não resido lá e que não acesso de lá. | 我声明：我不在美国、英国或任何使用本软件属于违法的司法管辖区，不是当地居民，也不是从当地访问。
 ## Connecting a wallet
-Connect wallet | Conectar billetera | Conectar carteira | 连接钱包
+Connect wallet | Conectar | Conectar | 连接钱包
 Connecting… | Conectando… | Conectando… | 连接中…
 Connect a wallet | Conectar una billetera | Conectar uma carteira | 连接钱包
 Connect a wallet first. | Conecta primero una billetera. | Conecte uma carteira primeiro. | 请先连接钱包。
