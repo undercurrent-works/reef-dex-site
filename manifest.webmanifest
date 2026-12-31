@@ -6,8 +6,8 @@
   "start_url": "/app/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0e1f24",
-  "theme_color": "#0e1f24",
+  "background_color": "#07090b",
+  "theme_color": "#07090b",
   "categories": [
     "finance"
   ],
