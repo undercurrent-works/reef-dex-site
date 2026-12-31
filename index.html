@@ -94,10 +94,30 @@
     <p class="netline" id="netLine"><span class="rpcdot"></span><span id="netTxt">Checking the BlockDAG network…</span> <a href="/app/?rpcs=1">See RPC status</a></p>
   </section>
 
-  <!-- Big Swell (11 Jan to 8 Feb 2027): hides itself a week after the end. -->
-  <a class="swellbar" id="swellBar" href="/swell/" hidden><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M1 27c5 0 7-6 11-6 3 0 3 4 7 4 6 0 8-14 14-14 5 0 5 12 14 14"/></svg><span><b>Big Swell</b><small id="swellTxt">Starts 11 January: fill your card, win REEF</small></span><i>See how &rarr;</i></a>
-  <style>.swellbar{display:flex;align-items:center;gap:14px;margin:18px 0 26px;padding:13px 17px;border:1px solid var(--line2);border-radius:16px;background:var(--card);color:var(--text);text-decoration:none}.swellbar[hidden]{display:none}.swellbar:hover{border-color:var(--polyp)}.swellbar svg{flex:none;width:46px;height:31px;fill:none;stroke:var(--polyp);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.swellbar span{flex:1;min-width:0}.swellbar b{display:block;font:700 18px/1.25 "Bricolage Grotesque",sans-serif;color:var(--head,var(--text))}.swellbar small{display:block;font-size:14px;line-height:1.4;color:var(--muted)}.swellbar i{font-style:normal;font-weight:600;font-size:14px;color:var(--link);white-space:nowrap}@media (max-width:460px){.swellbar i{display:none}}</style>
-  <script>(function(){var t=Date.now()/1e3,s=1799632800,e=1802052000;if(t>e+7*86400)return;document.getElementById("swellBar").hidden=false;if(t>=s)document.getElementById("swellTxt").textContent=t<e?"On until 8 February: fill your card, win REEF":"Finished. See the full cards"})();</script>
+  <!-- Announcement bar: one message at a time. Add a line to LIST in the script below, with its dates (Bangkok time).
+       The first line that is on, and whose dates fit, is shown; with none, the bar is hidden. A line with on: false waits
+       until it's true (claims, for example, once they are really open). To see any day early: /?bar=2027-02-02 -->
+  <a class="annbar" id="annBar" href="/" hidden><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M1 27c5 0 7-6 11-6 3 0 3 4 7 4 6 0 8-14 14-14 5 0 5 12 14 14"/></svg><span><b id="annT"></b><small id="annS"></small></span><i><span id="annGo"></span> &rarr;</i></a>
+  <style>.annbar{display:flex;align-items:center;gap:14px;margin:18px 0 26px;padding:13px 17px;border:1px solid var(--line2);border-radius:16px;background:var(--card);color:var(--text);text-decoration:none}.annbar[hidden]{display:none}.annbar:hover{border-color:var(--polyp)}.annbar svg{flex:none;width:46px;height:31px;fill:none;stroke:var(--polyp);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.annbar>span{flex:1;min-width:0}.annbar b{display:block;font:700 18px/1.25 "Bricolage Grotesque",sans-serif;color:var(--head,var(--text))}.annbar small{display:block;font-size:14px;line-height:1.4;color:var(--muted)}.annbar i{font-style:normal;font-weight:600;font-size:14px;color:var(--link);white-space:nowrap}@media (max-width:460px){.annbar i{display:none}}</style>
+  <script>
+  (function () {
+    var LIST = [
+      { on: false, from: "2027-01-11T10:00", to: "2027-01-18T09:00", title: "Your liquidity reward is ready", text: "REEF/BDAG liquidity providers can claim their REEF until 15 April", go: "Claim", href: "/app/#airdrop" },
+      { on: true, from: "2027-02-01T09:00", to: "2027-02-04T09:00", title: "Last days to claim the REEF airdrop", text: "Claims close on Thursday 4 February, 09:00 Bangkok (02:00 UTC)", go: "Check your wallet", href: "/app/#airdrop" },
+      { on: false, from: "2027-02-08T09:00", to: "2027-03-01T09:00", title: "Big Swell: the winners", text: "Claims are open until 15 April", go: "See the list", href: "/swell/" },
+      { on: true, from: "2026-12-31T00:00", to: "2027-01-11T09:00", title: "Big Swell", text: "Starts 11 January: fill your card, win REEF", go: "See how", href: "/swell/" },
+      { on: true, from: "2027-01-11T09:00", to: "2027-01-21T09:00", title: "Big Swell is on", text: "Trade, come back, add liquidity: fill your card and win REEF", go: "Your card", href: "/swell/" },
+      { on: true, from: "2027-01-21T09:00", to: "2027-01-25T09:00", title: "Last days to join Big Swell", text: "Make your first trade and add liquidity by Monday 25 January, 09:00 Bangkok", go: "Your card", href: "/swell/" },
+      { on: true, from: "2027-01-25T09:00", to: "2027-02-04T09:00", title: "Big Swell is on", text: "The pot grows at 5, 10 and 20 full cards. Ends 8 February", go: "Your card", href: "/swell/" },
+      { on: true, from: "2027-02-04T09:00", to: "2027-02-08T09:00", title: "Last days of Big Swell", text: "Finish your card by Monday 8 February, 09:00 Bangkok (02:00 UTC)", go: "Your card", href: "/swell/" },
+      { on: true, from: "2027-02-08T09:00", to: "2027-02-22T09:00", title: "Big Swell has finished", text: "Full cards are being checked by hand. The list comes next", go: "Full cards", href: "/swell/" }
+    ];
+    var at = function (s) { return Date.parse(s + ":00+07:00"); }, day = (location.search.match(/[?&]bar=(\d{4}-\d\d-\d\d)/) || [])[1];
+    var t = day ? at(day + "T12:00") : Date.now(), a = LIST.filter(function (x) { return x.on && t >= at(x.from) && t < at(x.to); })[0]; if (!a) return;
+    var $ = function (id) { return document.getElementById(id); };
+    $("annT").textContent = a.title; $("annS").textContent = a.text; $("annGo").textContent = a.go; $("annBar").href = a.href; $("annBar").hidden = false;
+  })();
+  </script>
 
   <section class="sec reefstats" aria-label="REEF token">
     <div class="rshead"><h2>REEF</h2><span id="rPrice">&ndash;</span><small id="rUpd" hidden>updating&hellip;</small><a href="/reef/">About REEF &rarr;</a></div>
