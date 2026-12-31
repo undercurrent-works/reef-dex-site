@@ -9,7 +9,7 @@
   if (location.hostname === "reefdex.pages.dev") location.replace("https://reefdex.fyi" + location.pathname + location.search + location.hash);
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Reef"><script src="/install.js?v=1" defer></script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Reef"><script src="/install.js?v=1" defer></script><script src="/lang.js?v=1" defer></script>
 <title>Reef DEX: swap and pool on BlockDAG (chain 1404)</title>
 <link rel="canonical" href="https://reefdex.fyi/app/">
 <meta name="description" content="Reef &mdash; a permissionless AMM DEX on BlockDAG (chain 1404). Swap, provide liquidity, create pools. Open-source, no gatekeeping.">
@@ -330,6 +330,8 @@
         <div class="lptop"><b id="lpName"></b><span id="lpBal"></span></div>
         <div class="crow"><a id="lpLink" target="_blank" rel="noopener"></a><button type="button" class="copybtn" id="lpCopy">Copy</button><button type="button" class="qbtn" id="lpAdd" hidden>Add to wallet</button></div>
         <p>Wallets show every Reef LP token as REEF-LP, because that name is fixed in the contract. Add to wallet includes the token&rsquo;s logo if it has one, and the address tells you which pool it belongs to. <a id="lpAll" href="/portfolio/">See all your positions</a></p>
+        <button type="button" class="qbtn" id="lpWorthBtn" style="margin-top:8px" hidden>Am I better off than holding?</button>
+        <div id="lpWorth" aria-live="polite"></div>
       </div>
       <p class="swapsafe">Providing liquidity carries impermanent-loss risk. <a href="#safety">Safety</a></p>
     </section>
@@ -616,6 +618,7 @@
 <script src="/wallet.js?v=3"></script>
 <script src="/add-network.js?v=2"></script>
 <script src="/app/pool-fix.js?v=1"></script>
+<script src="/lp-worth.js?v=3" defer></script>
 <script>
 // ---------- Config ----------
 const CHAIN_ID = 1404;
@@ -3476,7 +3479,8 @@ async function loadTopTokens() {
     });
     list.replaceChildren(...lis); // only once every row is ready, so a failure can't leave the list empty
     list.classList.remove("stale");
-    lkg.set("top5", { html: list.innerHTML, basis: basis.textContent, note: $("#topNote").textContent, tokens: infos });
+    const en = (window.REEF_LANG && REEF_LANG.plain) || ((e) => e); // saved in English, whatever language is on
+    lkg.set("top5", { html: en(list).innerHTML, basis: en(basis).textContent, note: en($("#topNote")).textContent, tokens: infos });
   } catch (e) {
     if (list.classList.contains("stale")) basis.textContent += " · last loaded, couldn't refresh";
     else if (!list.querySelector("li[data-token]")) list.innerHTML = '<li class="empty">Could not load the ranking right now.</li>';
@@ -3596,12 +3600,16 @@ async function renderLpCard() {
   $("#lpAll").href = "/portfolio/" + (who ? "#address=" + who : "");
   $("#lpBal").textContent = "";
   card.hidden = false;
+  const wb = $("#lpWorthBtn"), key = pair + who;
+  if (wb.dataset.key !== key) { wb.dataset.key = key; wb.hidden = true; $("#lpWorth").replaceChildren(); $("#lpWorth").lpw = ($("#lpWorth").lpw || 0) + 1; } // another pool or wallet
   if (!who) return;
   const bal = await new ethers.Contract(pair, PAIR_ABI, ro).balanceOf(who).catch(() => null);
   if (run === lpCardRun && bal !== null) $("#lpBal").textContent = bal > 0n ? `You hold ${fmt(ethers.formatUnits(bal, 18), 6)}` : "You hold none";
+  // The answer stays until it's asked for again: working it out reads the wallet's whole history in this pool.
+  if (run === lpCardRun && bal !== null) { wb.hidden = !(bal > 0n) || !window.REEF_LP; wb.onclick = () => { const [t0, t1] = [a, b].map((t) => ({ at: wrapped(t).toLowerCase(), sym: isBdagTok(t) ? "BDAG" : t.symbol, dec: isBdagTok(t) ? 18 : Number(t.decimals), q: isBdagTok(t) ? 2 : t.symbol === "REEF" ? 1 : 0 })).sort((m, n) => (m.at < n.at ? -1 : 1)); REEF_LP.show($("#lpWorth"), who, pair, t0, t1, t0.q > t1.q ? 0 : 1); }; }
 }
 $("#lpAdd").addEventListener("click", async (e) => {
-  const btn = e.currentTarget, idle = "Add to wallet", say = (t) => { btn.textContent = t; setTimeout(() => { if (btn.textContent === t) btn.textContent = idle; }, 2500); };
+  const btn = e.currentTarget, idle = "Add to wallet", say = (t) => { const n = btn.dataset.n = String(Date.now()); btn.textContent = t; setTimeout(() => { if (btn.dataset.n === n) btn.textContent = idle; }, 2500); };
   try {
     // The wallet adds a token to the network it is on, so it has to be on BlockDAG first.
     if (Number(await WALLET.request({ method: "eth_chainId" })) !== 1404) return say("Switch to BlockDAG first");

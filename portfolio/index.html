@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Reef"><script src="/install.js?v=1" defer></script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Reef"><script src="/install.js?v=1" defer></script><script src="/lang.js?v=1" defer></script>
 <title>Reef Portfolio</title>
 <meta name="description" content="See what any address holds on Reef: BDAG, tokens with a Reef pool, and liquidity positions with LP token balances and its share of each pool. Read-only, BlockDAG chain 1404.">
 <link rel="canonical" href="https://reefdex.fyi/portfolio/">
@@ -85,6 +85,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .lpof{font-size:12px;margin-top:2px}
 #lpBody td{white-space:normal}
 #lpBody .amt,#lpBody a{white-space:nowrap}
+#lpBody tr:has(+.lpwrow) td{border-bottom:0}
 .addlp{margin-top:6px}
 tr:last-child td{border-bottom:0}
 .faint{color:var(--muted)}
@@ -136,7 +137,7 @@ footer a{color:var(--muted)}
 <div class="betabar">Read-only: nothing is signed, approved or stored. Balances are read live from BlockDAG chain 1404.</div>
 <main>
   <h1>Reef Portfolio</h1>
-  <p class="lede">See what an address holds on Reef: BDAG, every token with a Reef pool, and its liquidity positions: LP tokens held, share of each pool, and the tokens they're worth.</p>
+  <p class="lede">See what an address holds on Reef: BDAG, every token with a Reef pool, and its liquidity positions: LP tokens held, share of each pool, the tokens they're worth, and whether that beats simply holding.</p>
   <div class="panel">
     <label for="addr">Any BlockDAG address</label>
     <div class="linkbox"><input id="addr" placeholder="0x…" autocomplete="off" spellcheck="false"><button class="btn primary" id="lookBtn">Look up</button></div>
@@ -162,10 +163,10 @@ footer a{color:var(--muted)}
   </div>
 </main>
 <script src="/assets/vendor/ethers-6.17.0.umd.min.js"></script><script src="/assets/steady-reads.js?v=1"></script>
-<script src="/wallet.js?v=3"></script>
+<script src="/wallet.js?v=3"></script><script src="/lp-worth.js?v=3"></script>
 <script>
 "use strict";
-const CFG = { chainId: 1404, explorer: "https://explorer.east.bdag-us.org", factory: "0x9603042044b6B1A1637c508F731ba01219142239",
+const CFG = { chainId: 1404, explorer: "https://explorer.east.bdag-us.org", factory: "0x9603042044b6B1A1637c508F731ba01219142239", wbdag: "0x62ba5c4f067989a7f6644488c875bea69bfa1fba", reef: "0xb7a1e198767bf0fd4c1c3805b9757369e1c3f416",
   rpcs: ["https://rpc.community.bdag-us.org", "https://rpc.capedag.com", "https://rpc.bdagexplorer.com", "https://rpc.england.bdag-us.org"] };
 const MAX_PAIRS = 300;
 // Pools Reef's own site hides (pair index 1 is the BDAG/CTEST test pool): left out here too. Display-only.
@@ -258,9 +259,12 @@ async function lookUp(input) {
       const copy = `<div><button class="btn small addlp copylp" data-pair="${m.x.addr}">Copy address</button></div>`;
       return `<tr><td>${esc(m.x.i0.sym)} / ${esc(m.x.i1.sym)}<div>${link(m.x.addr)}</div>${copy}</td>
         <td class="num"><span class="amt">${fmtLp(m.b)} REEF-LP</span><div class="faint lpof">${pct < 0.01 ? "<0.01" : pct.toFixed(2)}% of the pool's <span class="amt">${fmtLp(m.ts)}</span></div>${add}</td>
-        <td class="num"><span class="amt">${fmt(m.r0 * m.b / m.ts, m.x.i0.dec)} ${esc(m.x.i0.sym)}</span><br><span class="amt">${fmt(m.r1 * m.b / m.ts, m.x.i1.dec)} ${esc(m.x.i1.sym)}</span></td></tr>`;
+        <td class="num"><span class="amt">${fmt(m.r0 * m.b / m.ts, m.x.i0.dec)} ${esc(m.x.i0.sym)}</span><br><span class="amt">${fmt(m.r1 * m.b / m.ts, m.x.i1.dec)} ${esc(m.x.i1.sym)}</span></td></tr><tr class="lpwrow"><td colspan="3"><div data-worth="${m.x.addr}"></div></td></tr>`;
     }).join("") : `<tr><td colspan="3" class="faint">No Reef liquidity held by this address.</td></tr>`;
 
+    // Each position against simply holding the two tokens, two at a time. BDAG prices it, or REEF in a pool without BDAG.
+    const rank = t => (t.addr.toLowerCase() === CFG.wbdag ? 2 : t.addr.toLowerCase() === CFG.reef ? 1 : 0), as = t => ({ sym: rank(t) === 2 ? "BDAG" : t.sym, dec: t.dec });
+    pool(mine, 2, m => REEF_LP.show(document.querySelector(`[data-worth="${m.x.addr}"]`), addr, m.x.addr, as(m.x.i0), as(m.x.i1), rank(m.x.i0) > rank(m.x.i1) ? 0 : 1)).catch(() => {});
     $("scanNote").textContent = total > MAX_PAIRS ? `Checked the first ${MAX_PAIRS} of Reef's ${total} pools.` : `Checked all ${total} Reef pools.`;
   } catch (e) {
     console.error(e);
