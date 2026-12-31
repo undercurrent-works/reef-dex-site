@@ -9,7 +9,7 @@
   // This splits big batches and asks again for the refused reads only, waiting a little longer each time. A real answer,
   // including a contract saying no, is passed on at once. Only the pages' own reads come through here: a connected wallet
   // has its own provider, and no transaction is ever sent or repeated by this.
-  const TRIES = 5, refused = (r) => !!(r && r.error) && (r.error.code === 429 || r.error.code === -32005 || r.error.code === -32029 || /rate limit|too many requests|request limit/i.test(r.error.message || ""))
+  const TRIES = 7, refused = (r) => !!(r && r.error) && (r.error.code === 429 || r.error.code === -32005 || r.error.code === -32029 || /rate limit|too many requests|request limit/i.test(r.error.message || ""))
     && !/more than|results|block range|logs/i.test(r.error.message || "");
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const first = P._send;
@@ -18,7 +18,7 @@
     let left = all, odd = null, most = 50; // the smallest public limit is 20 (escrowhubs), then 50
     try { if (/escrowhubs/.test(this._getConnection().url)) most = 20; } catch (e) { /* keep 50 */ }
     for (let i = 0; left.length && i < TRIES; i++) {
-      if (i) { await wait(250 * 2 ** (i - 1) + Math.random() * 250); if (this.destroyed) break; most = Math.min(most, 20); }
+      if (i) { await wait(200 * 1.7 ** (i - 1) + Math.random() * 200); if (this.destroyed) break; most = Math.min(most, 20); }
       let again = false;
       for (let k = 0; k < left.length; k += most) {
         const part = left.slice(k, k + most); let back;

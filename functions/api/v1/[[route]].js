@@ -95,6 +95,8 @@ async function rankRpcs() {
   return ranked;
 }
 
+// A busy node refuses some reads. That is not an answer (least of all "this contract has no such function"), so ask the next node.
+const refused = (e) => !!e && (e.code === 429 || e.code === -32005 || e.code === -32029 || /rate limit|too many requests|request limit/i.test(e.message || ""));
 async function rpc(batch) {
   let last;
   for (const url of await freshRpcs()) {
@@ -102,6 +104,7 @@ async function rpc(batch) {
       const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(batch.map((c, id) => ({ jsonrpc: "2.0", id, ...c }))), signal: AbortSignal.timeout(8000) });
       const j = await r.json();
       if (!Array.isArray(j)) throw new Error("bad batch reply");
+      if (j.some((x) => x && refused(x.error))) throw new Error("node busy");
       const out = []; for (const x of j) out[x.id] = x.error ? null : x.result;
       return out;
     } catch (e) { last = e; }

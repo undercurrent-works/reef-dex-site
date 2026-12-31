@@ -316,12 +316,15 @@ function compact(n) {
 const pct = (x) => (x < 0.01 && x > 0 ? "<0.01" : x >= 10 ? x.toFixed(0) : x.toFixed(x >= 1 ? 1 : 2)) + "%";
 
 // ---- tiny JSON-RPC helper with fallbacks (no wallet, read-only) ----
+// A busy node refuses some reads. That is not an answer (least of all "this contract has no such function"), so ask the next node.
+const refused = (e) => !!e && (e.code === 429 || e.code === -32005 || e.code === -32029 || /rate limit|too many requests|request limit/i.test(e.message || ""));
 async function rpc(method, params) {
   let last;
   for (const url of RPCS) {
     try {
       const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(6000) });
       const j = await r.json();
+      if (refused(j.error)) throw new Error("node busy");
       if (j.error) return null; // the node answered (e.g. the function doesn't exist): don't ask the others
       return j.result;
     } catch (e) { last = e; } // network trouble: try the next node
@@ -384,6 +387,7 @@ async function rpcBatch(calls) {
       const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(calls.map(([method, params], id) => ({ jsonrpc: "2.0", id, method, params }))), signal: AbortSignal.timeout(8000) });
       const j = await r.json(), out = Array(calls.length).fill(undefined);
       if (!Array.isArray(j)) throw new Error("no batch answer");
+      if (j.some((x) => x && refused(x.error))) throw new Error("node busy");
       for (const x of j) if (x && x.id in out) out[x.id] = x.error ? null : x.result;
       if (out.includes(undefined)) throw new Error("batch cut short");
       return out;

@@ -173,11 +173,13 @@ td:first-child,th:first-child{text-align:left}
     }
     throw new Error("rpc");
   }
+  // A busy node refuses some reads. That is not an answer (least of all "this contract has no such function"), so ask the next node.
+  const refused = (e) => !!e && (e.code === 429 || e.code === -32005 || e.code === -32029 || /rate limit|too many requests|request limit/i.test(e.message || ""));
   async function rpcBatch(calls) {
     for (const url of RPCS) {
       try {
         const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(calls.map((c, id) => ({ jsonrpc: "2.0", id, method: "eth_call", params: [c, "latest"] }))), signal: AbortSignal.timeout(8000) });
-        const j = await r.json(); if (!Array.isArray(j)) continue;
+        const j = await r.json(); if (!Array.isArray(j) || j.some((x) => x && refused(x.error))) continue;
         const out = []; for (const x of j) out[x.id] = x.result || null; return out;
       } catch (e) {}
     }
