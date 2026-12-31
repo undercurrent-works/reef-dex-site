@@ -228,7 +228,7 @@ Nodal routing fee | Comisión de Nodal | Taxa da Nodal | Nodal 路由费
 0% (no fee right now) | 0% (sin comisión ahora) | 0% (sem taxa agora) | 0%（目前不收费）
 Minimum after {a}% slippage | Mínimo con {a}% de deslizamiento | Mínimo com {a}% de slippage | 滑点 {a}% 后的最少数量
 Only {a} could fill this trade right now, so there was nothing to compare. | Solo {a} podía cubrir esta operación ahora, así que no había nada que comparar. | Só a {a} podia atender esta negociação agora, então não havia o que comparar. | 目前只有 {a} 能完成这笔交易，因此没有可比较的报价。
-Compared {a} sources, net of fees, best first | {a} fuentes comparadas, sin comisiones, la mejor primero | {a} fontes comparadas, já sem taxas, a melhor primeiro | 已比较 {a} 个来源（扣除费用），最佳在前
+Compared {a} sources, net of fees, best first | {a} fuentes comparadas, con las comisiones ya descontadas, la mejor primero | {a} fontes comparadas, com as taxas já descontadas, a melhor primeiro | 已比较 {a} 个来源（扣除费用），最佳在前
 This trade uses | Esta operación usa | Esta negociação usa | 本次交易占用
 {a}% of the limit | {a}% del límite | {a}% do limite | 上限的 {a}%
 Token facts | Datos del token | Dados do token | 代币信息
@@ -388,7 +388,7 @@ Total supply | Suministro total | Oferta total | 总供应量
 on chain 1404 | en la cadena 1404 | na rede 1404 | 1404 链
 Every DEX on chain 1404. | Todos los DEX de la cadena 1404. | Todas as DEXs da rede 1404. | 汇集 1404 链上所有 DEX。
 One best price. | Un solo mejor precio. | Um só melhor preço. | 一个最优价格。
-Nodal quotes every liquidity source on BlockDAG and routes your swap to whichever returns the most, after fees. The routing fee is 0%. | Nodal pide precio a todas las fuentes de liquidez de BlockDAG y envía tu intercambio a la que más te da, sin comisiones. La comisión de Nodal es del 0%. | A Nodal pede preço a todas as fontes de liquidez da BlockDAG e envia sua troca para a que paga mais, já sem taxas. A taxa da Nodal é 0%. | Nodal 向 BlockDAG 上的所有流动性来源询价，并将您的兑换发送到扣除费用后收益最高的来源。路由费为 0%。
+Nodal quotes every liquidity source on BlockDAG and routes your swap to whichever returns the most, after fees. The routing fee is 0%. | Nodal pide precio a todas las fuentes de liquidez de BlockDAG y envía tu intercambio a la que más te da tras las comisiones. La comisión de Nodal es del 0%. | A Nodal pede preço a todas as fontes de liquidez da BlockDAG e envia sua troca para a que paga mais depois das taxas. A taxa da Nodal é 0%. | Nodal 向 BlockDAG 上的所有流动性来源询价，并将您的兑换发送到扣除费用后收益最高的来源。路由费为 0%。
 How a swap works | Cómo funciona un intercambio | Como funciona uma troca | 兑换如何进行
 A few seconds from amount to quote. | Unos segundos entre la cantidad y el precio. | Poucos segundos entre o valor e o preço. | 从输入数量到报价只需几秒。
 Pick your trade | Elige tu operación | Escolha sua negociação | 选择交易
@@ -485,7 +485,7 @@ Slither & fuzz test reports | Informes de pruebas Slither y fuzz | Relatórios d
 Also on BlockDAG | También en BlockDAG | Também na BlockDAG | BlockDAG 上的其他应用
 Beta | Beta | Beta | 测试版
 Trades go through NodalRouter ({a}) in a single transaction: your tokens reach the DEX and the proceeds come straight back to your wallet, or the whole trade reverts. For ERC-20s you first approve exactly the amount you're swapping, never an unlimited allowance. | Las operaciones pasan por NodalRouter ({a}) en una sola transacción: tus tokens llegan al DEX y lo que recibes vuelve directo a tu billetera, o se anula toda la operación. Con tokens ERC-20 primero apruebas la cantidad exacta que cambias, nunca un permiso sin límite. | As negociações passam pelo NodalRouter ({a}) em uma única transação: seus tokens chegam à DEX e o que você recebe volta direto para sua carteira, ou toda a negociação é desfeita. Com tokens ERC-20 você primeiro aprova o valor exato da troca, nunca uma permissão ilimitada. | 交易通过 NodalRouter（{a}）在一笔交易内完成：您的代币进入 DEX，所得直接返回您的钱包，否则整笔交易回滚。对于 ERC-20 代币，您需先授权本次兑换的确切数量，绝不会是无限授权。
-Enter an amount and Nodal asks every registered source for a quote, then routes your trade through the one that pays you the most. Today that's Reef, plus any open Handshake offer for the pair. | Escribe una cantidad y Nodal pide precio a cada fuente registrada, y envía tu operación por la que más te paga. Hoy son Reef y las ofertas abiertas de Handshake para ese par. | Digite um valor e a Nodal pede preço a cada fonte registrada e envia sua negociação pela que paga mais. Hoje são a Reef e as ofertas abertas da Handshake para esse par. | 输入数量后，Nodal 会向每个已注册的来源询价，并选择给您最多的那个。目前包括 Reef 以及该交易对在 Handshake 上的公开报价。
+Enter an amount and Nodal asks every registered source for a quote, then routes your trade through the one that pays you the most. Today that's {a}, plus any open Handshake offer for the pair. | Escribe una cantidad y Nodal pide precio a cada fuente registrada, y envía tu operación por la que más te paga. Hoy: {a}, y las ofertas abiertas de Handshake para ese par. | Digite um valor e a Nodal pede preço a cada fonte registrada e envia sua negociação pela que paga mais. Hoje: {a}, e as ofertas abertas da Handshake para esse par. | 输入数量后，Nodal 会向每个已注册的来源询价，并选择给您最多的那个。目前包括 {a}，以及该交易对在 Handshake 上的公开报价。
 Pool fee (Reef) | Comisión del pool (Reef) | Taxa do pool (Reef) | 资金池费用（Reef）
 0.30% per pool | 0.30% por pool | 0.30% por pool | 每个资金池 0.30%
 Pairs without a direct pool route through BDAG, which means two pools and two pool fees. Both fees are shown before you confirm. | Los pares sin pool directo pasan por BDAG: son dos pools y dos comisiones. Ves ambas antes de confirmar. | Pares sem pool direto passam por BDAG: são dois pools e duas taxas. Você vê as duas antes de confirmar. | 没有直接资金池的交易对会经由 BDAG 路由，即两个资金池和两次费用。确认前会显示这两项费用。
@@ -496,3 +496,108 @@ BlockDAG is live · block {a} · {b} of {c} public RPCs answering | BlockDAG est
 Open {a} ↗ | Abrir {a} ↗ | Abrir {a} ↗ | 打开 {a} ↗
 Legal | Legal | Jurídico | 法律信息
 COOKED × NOCAP cards | Cartas COOKED × NOCAP | Cartas COOKED × NOCAP | COOKED × NOCAP 卡片
+
+## Seen while trading: live lists
+Trading on Reef | Se negocia en Reef | Em negociação na Reef | Reef 正在交易
+Trading now | Se negocia ahora | Em negociação agora | 正在交易
+Price in BDAG · 24h change | Precio en BDAG · cambio 24 h | Preço em BDAG · variação 24h | BDAG 价格 · 24 小时涨跌
+Reef pools · price in BDAG · 24h | Pools de Reef · precio en BDAG · 24 h | Pools da Reef · preço em BDAG · 24h | Reef 资金池 · BDAG 价格 · 24 小时
+All pools → | Todos los pools → | Todos os pools → | 全部资金池 →
+NEW | NUEVO | NOVO | 新
+Report → | Informe → | Relatório → | 报告 →
+Ranked by BDAG traded in about the last 24 hours. Tap one to swap. Not an endorsement: check the contract first. | Ordenados por el BDAG negociado en las últimas 24 horas, más o menos. Toca uno para intercambiar. No es una recomendación: revisa antes el contrato. | Ordenados pelo BDAG negociado em cerca de 24 horas. Toque em um para trocar. Não é uma recomendação: confira o contrato antes. | 按最近约 24 小时的 BDAG 成交量排名。点击即可兑换。不代表认可，请先核对合约。
+No trades in the last 24 hours, so ranked by pool liquidity. Tap one to swap. Not an endorsement: check the contract first. | Sin operaciones en las últimas 24 horas, así que se ordenan por liquidez. Toca uno para intercambiar. No es una recomendación: revisa antes el contrato. | Sem negociações nas últimas 24 horas, então a ordem é por liquidez. Toque em um para trocar. Não é uma recomendação: confira o contrato antes. | 最近 24 小时无交易，因此按流动性排名。点击即可兑换。不代表认可，请先核对合约。
+Show quiet pools | Mostrar pools sin actividad | Mostrar pools parados | 显示不活跃的资金池
+Pool: {a} BDAG | Pool: {a} BDAG | Pool: {a} BDAG | 池内价格：{a} BDAG
+Could not load pools right now. | No se pudieron cargar los pools ahora. | Não foi possível carregar os pools agora. | 暂时无法加载资金池。
+{a} output | Resultado en {a} | Resultado na {a} | {a} 可得
+Nodal fee ({a}%) | Comisión de Nodal ({a}%) | Taxa da Nodal ({a}%) | Nodal 费用（{a}%）
+{a} pool fee ({b}%) | Comisión del pool de {a} ({b}%) | Taxa do pool da {a} ({b}%) | {a} 资金池费用（{b}%）
+Only {a} has a pool for this trade. | Solo {a} tiene un pool para esta operación. | Só a {a} tem um pool para esta negociação. | 只有 {a} 有适用于此交易的资金池。
+Nodal also looks for open Handshake offers for your pair and shows one when it's worth a look. Every new DEX that is added appears here automatically. | Nodal también busca ofertas abiertas de Handshake para tu par y te muestra una cuando vale la pena. Cada DEX nuevo aparece aquí automáticamente. | A Nodal também procura ofertas abertas da Handshake para o seu par e mostra uma quando vale a pena. Cada nova DEX aparece aqui automaticamente. | Nodal 还会查找您交易对在 Handshake 上的公开报价，并在值得关注时显示。每个新加入的 DEX 都会自动出现在这里。
+DAGX is built by another team. Its pools can be upgraded by their owners, after a 2-day wait. Your minimum still protects this trade. | DAGX es de otro equipo. Sus dueños pueden actualizar sus pools, tras una espera de 2 días. Tu mínimo sigue protegiendo esta operación. | A DAGX é de outra equipe. Os donos podem atualizar os pools, após uma espera de 2 dias. O seu mínimo continua protegendo esta negociação. | DAGX 由另一个团队开发。其所有者可在等待 2 天后升级资金池。您设定的最少数量仍会保护本次交易。
+FDV is the supply after burns × the token's price in its Reef BDAG pool | El FDV es el suministro tras las quemas × el precio del token en su pool de BDAG en Reef | O FDV é a oferta após as queimas × o preço do token no pool de BDAG da Reef | FDV 为销毁后的供应量 × 该代币在 Reef BDAG 资金池中的价格
+. Data from | . Datos de | . Dados da | 。数据来自
+Reef's public API | la API pública de Reef | API pública da Reef | Reef 公共 API
+, quoted in BDAG. | , en BDAG. | , em BDAG. | ，以 BDAG 计价。
+Reading Reef's pool data… | Leyendo los datos del pool de Reef… | Lendo os dados do pool da Reef… | 正在读取 Reef 资金池数据…
+Couldn't load pool data from Reef just now. | No se pudieron cargar los datos de Reef ahora. | Não foi possível carregar os dados da Reef agora. | 暂时无法从 Reef 加载资金池数据。
+No BDAG pool on Reef for this token yet. | Este token aún no tiene pool de BDAG en Reef. | Este token ainda não tem pool de BDAG na Reef. | 该代币在 Reef 上尚无 BDAG 资金池。
+Couldn't load recent trades from the RPC just now. | No se pudieron cargar las operaciones recientes ahora. | Não foi possível carregar as negociações recentes agora. | 暂时无法加载最近交易。
+via {a} · just now | en {a} · ahora mismo | via {a} · agora mesmo | 经由 {a} · 刚刚
+{a} d ago | hace {a} d | há {a} d | {a} 天前
+via {a} · {b} d ago | en {a} · hace {b} d | via {a} · há {b} d | 经由 {a} · {b} 天前
+{a} h ago | hace {a} h | há {a} h | {a} 小时前
+via {a} · {b} h ago | en {a} · hace {b} h | via {a} · há {b} h | 经由 {a} · {b} 小时前
+{a} min ago | hace {a} min | há {a} min | {a} 分钟前
+via {a} · {b} min ago | en {a} · hace {b} min | via {a} · há {b} min | 经由 {a} · {b} 分钟前
+Nodal is paused by its multisig. Trading is switched off until it's resumed. | Nodal está en pausa por decisión de su multifirma. No se puede operar hasta que se reactive. | A Nodal está pausada pela sua multisig. Não é possível negociar até ser reativada. | Nodal 已由其多签暂停。恢复之前无法交易。
+Nodal is paused right now. No trades can be made. | Nodal está en pausa ahora. No se puede operar. | A Nodal está pausada agora. Não é possível negociar. | Nodal 目前已暂停，无法交易。
+This trade is above Nodal's beta limit. The BDAG limit counts BDAG going in, coming out or passing through the route. | Esta operación supera el límite de la beta de Nodal. El límite cuenta el BDAG que entra, sale o pasa por la ruta. | Esta negociação passa do limite da beta da Nodal. O limite conta o BDAG que entra, sai ou passa pela rota. | 此交易超出 Nodal 测试版上限。该上限计算进入、流出或经过路径的 BDAG。
+## Seen while trading: a Handshake offer
+A Handshake offer can fill this | Una oferta de Handshake puede cubrir esto | Uma oferta da Handshake pode atender isto | 有一个 Handshake 报价可以成交
+A Handshake offer gives you about the same | Una oferta de Handshake te da más o menos lo mismo | Uma oferta da Handshake dá quase o mesmo | 某个 Handshake 报价给您的数量大致相同
+A Handshake offer gives you {a} more | Una oferta de Handshake te da un {a} más | Uma oferta da Handshake dá {a} a mais | 某个 Handshake 报价多给您 {a}
+A Handshake offer gives you {a} less | Una oferta de Handshake te da un {a} menos | Uma oferta da Handshake dá {a} a menos | 某个 Handshake 报价少给您 {a}
+Built by the same team as Nodal. | Del mismo equipo que Nodal. | Da mesma equipe da Nodal. | 与 Nodal 出自同一团队。
+See offer #{a} on Handshake ↗ | Ver la oferta n.º {a} en Handshake ↗ | Ver a oferta nº {a} na Handshake ↗ | 在 Handshake 上查看报价 #{a} ↗
+## Seen while trading: the token check
+(buying) | (compra) | (compra) | （买入）
+(selling) | (venta) | (venda) | （卖出）
+Plain token: only standard ERC-20 functions found | Token simple: solo tiene funciones ERC-20 estándar | Token simples: só tem funções ERC-20 padrão | 普通代币：仅有标准 ERC-20 函数
+No mint, pause, blocklist, fee or other admin functions found | No se encontraron funciones de emisión, pausa, bloqueo, comisión ni otras de administración | Nenhuma função de emissão, pausa, bloqueio, taxa ou outra de administração encontrada | 未发现增发、暂停、黑名单、收费或其他管理功能
+Made by {a}: standard verified token code | Creado por {a}: código estándar verificado | Criado por {a}: código padrão verificado | 由 {a} 创建：标准且已验证的代码
+Upgradeable contract: whoever controls the upgrade can change its code | Contrato actualizable: quien controle la actualización puede cambiar su código | Contrato atualizável: quem controla a atualização pode mudar o código | 可升级合约：控制升级权限的人可以更改其代码
+Upgradeable or not: couldn't check | Actualizable o no: no se pudo comprobar | Atualizável ou não: não foi possível verificar | 是否可升级：无法核实
+Proxy with hidden code: it runs another contract's code that can't be found, so nobody can check what it does | Proxy con código oculto: ejecuta el código de otro contrato que no se encuentra, así que nadie puede comprobar qué hace | Proxy com código oculto: executa o código de outro contrato que não foi encontrado, então ninguém pode conferir o que ele faz | 代码隐藏的代理合约：它运行另一份无法找到的合约代码，无人能核实其功能
+Admin powers: the verified code lists no functions, so they couldn't be checked | Poderes de administración: el código verificado no lista funciones, así que no se pudieron comprobar | Poderes de administração: o código verificado não lista funções, então não foi possível verificar | 管理权限：已验证的代码未列出函数，因此无法核实
+Owner renounced: owner-only functions ({a}) can't be used. Functions anyone can call aren't covered by this check | El dueño renunció: las funciones solo para el dueño ({a}) no se pueden usar. Las funciones que cualquiera puede usar no entran en este control | O dono renunciou: as funções só do dono ({a}) não podem ser usadas. Funções que qualquer pessoa pode usar não entram nesta verificação | 所有者已放弃权限：仅限所有者的函数（{a}）无法使用。任何人都能调用的函数不在此检查范围内
+Admin roles or upgrade controls ({a}): someone may still change the rules, even with owner renounced | Roles de administración o de actualización ({a}): alguien aún podría cambiar las reglas, aunque el dueño haya renunciado | Funções de administração ou atualização ({a}): alguém ainda pode mudar as regras, mesmo com o dono tendo renunciado | 管理角色或升级控制（{a}）：即使所有者已放弃权限，仍可能有人更改规则
+Admin roles or upgrade controls ({a}): someone may still change the rules | Roles de administración o de actualización ({a}): alguien aún podría cambiar las reglas | Funções de administração ou atualização ({a}): alguém ainda pode mudar as regras | 管理角色或升级控制（{a}）：仍可能有人更改规则
+Owner can call: {a} | El dueño puede usar: {a} | O dono pode usar: {a} | 所有者可调用：{a}
+Admin functions, check who can call them: {a} | Funciones de administración, revisa quién puede usarlas: {a} | Funções de administração, confira quem pode usá-las: {a} | 管理函数，请核实谁可以调用：{a}
+Source code: couldn't check just now | Código fuente: no se pudo comprobar ahora | Código-fonte: não foi possível verificar agora | 源代码：暂时无法核实
+Transfer tax: couldn't check | Impuesto por transferencia: no se pudo comprobar | Imposto de transferência: não foi possível verificar | 转账税：无法核实
+Fee setting with an unusual value ({a}): it may be a transfer tax, so test with a small amount | Ajuste de comisión con un valor raro ({a}): puede ser un impuesto por transferencia, prueba con poca cantidad | Configuração de taxa com valor incomum ({a}): pode ser um imposto de transferência, teste com um valor pequeno | 收费设置的数值异常（{a}）：可能是转账税，请先小额测试
+Transfer tax setting found ({a}): Nodal can't trade this token. It takes a cut of every transfer, so you could get less than your minimum | Tiene impuesto por transferencia ({a}): Nodal no puede operar con este token. Se queda una parte de cada transferencia y podrías recibir menos que tu mínimo | Tem imposto de transferência ({a}): a Nodal não pode negociar este token. Ele fica com parte de cada transferência e você poderia receber menos que o seu mínimo | 发现转账税设置（{a}）：Nodal 无法交易该代币。它会从每笔转账中抽成，您收到的可能低于最少数量
+LP {a}% locked or burned, first unlock {b} | LP {a}% bloqueado o quemado, primer desbloqueo: {b} | LP {a}% bloqueado ou queimado, primeiro desbloqueio: {b} | LP 已锁定或销毁 {a}%，首次解锁：{b}
+LP {a}% locked or burned | LP {a}% bloqueado o quemado | LP {a}% bloqueado ou queimado | LP 已锁定或销毁 {a}%
+Only {a}% of the LP locked or burned: the rest can be pulled | Solo el {a}% del LP está bloqueado o quemado: el resto se puede retirar | Só {a}% do LP está bloqueado ou queimado: o resto pode ser retirado | 仅 {a}% 的 LP 已锁定或销毁：其余部分可被撤走
+No BDAG pool on Reef, so no LP lock to check | Sin pool de BDAG en Reef, así que no hay bloqueo de LP que revisar | Sem pool de BDAG na Reef, então não há bloqueio de LP para verificar | Reef 上没有 BDAG 资金池，因此没有 LP 锁定可查
+Its pool is on {a}: {b}% of the LP locked or burned | Su pool está en {a}: {b}% del LP bloqueado o quemado | O pool está na {a}: {b}% do LP bloqueado ou queimado | 其资金池位于 {a}：{b}% 的 LP 已锁定或销毁
+Its pool is on {a}: couldn't check the LP lock just now | Su pool está en {a}: no se pudo revisar el bloqueo de LP ahora | O pool está na {a}: não foi possível verificar o bloqueio de LP agora | 其资金池位于 {a}：暂时无法核实 LP 锁定
+Its pool is on {a}: none of the LP is locked or burned, so the liquidity can be pulled | Su pool está en {a}: nada del LP está bloqueado ni quemado, así que la liquidez se puede retirar | O pool está na {a}: nada do LP está bloqueado ou queimado, então a liquidez pode ser retirada | 其资金池位于 {a}：LP 完全未锁定或销毁，流动性可被撤走
+Its pool is on {a}: only {b} of the LP is locked or burned, so the liquidity can be pulled | Su pool está en {a}: solo el {b} del LP está bloqueado o quemado, así que la liquidez se puede retirar | O pool está na {a}: só {b} do LP está bloqueado ou queimado, então a liquidez pode ser retirada | 其资金池位于 {a}：仅 {b} 的 LP 已锁定或销毁，流动性可被撤走
+LP lock: couldn't check just now (full report has it) | Bloqueo de LP: no se pudo revisar ahora (está en el informe completo) | Bloqueio de LP: não foi possível verificar agora (está no relatório completo) | LP 锁定：暂时无法核实（完整报告中有）
+Couldn't reach enough nodes to compare the pool | No hubo suficientes nodos para comparar el pool | Não houve nós suficientes para comparar o pool | 可用节点不足，无法比对资金池
+Nodes disagree on this pool ({a} of {b} match): wait before trading | Los nodos no coinciden en este pool ({a} de {b} iguales): espera antes de operar | Os nós discordam sobre este pool ({a} de {b} iguais): espere antes de negociar | 各节点对该资金池的数据不一致（{b} 个中 {a} 个相符）：请等待后再交易
+## Seen while trading: steps
+Approve {a} (one time)… | Aprueba {a} (una sola vez)… | Aprove {a} (uma única vez)… | 授权 {a}（仅一次）…
+Confirm in wallet to add liquidity… | Confirma en la billetera para añadir liquidez… | Confirme na carteira para adicionar liquidez… | 请在钱包中确认添加流动性…
+The pool is ready. Now confirm adding your liquidity… | El pool está listo. Ahora confirma que añades tu liquidez… | O pool está pronto. Agora confirme a adição da sua liquidez… | 资金池已就绪。现在请确认添加流动性…
+Enter a price | Escribe un precio | Digite um preço | 输入价格
+Post buy order | Publicar orden de compra | Publicar ordem de compra | 发布买单
+Post sell order | Publicar orden de venta | Publicar ordem de venda | 发布卖单
+Couldn't copy | No se pudo copiar | Não foi possível copiar | 无法复制
+Couldn't read the chain just now. Please try again in a moment. | No se pudo leer la cadena ahora. Inténtalo de nuevo en un momento. | Não foi possível ler a rede agora. Tente de novo em instantes. | 暂时无法读取链上数据，请稍后重试。
+Not an ERC-20 token at that address. | En esa dirección no hay un token ERC-20. | Não há um token ERC-20 nesse endereço. | 该地址不是 ERC-20 代币。
+No pools yet. Be the first to add liquidity. | Aún no hay pools. Sé el primero en añadir liquidez. | Ainda não há pools. Seja o primeiro a adicionar liquidez. | 尚无资金池。成为第一个添加流动性的人吧。
+No open Handshake offer needs this, so it's safe to revoke. | Ninguna oferta abierta de Handshake la necesita: puedes revocarla sin problema. | Nenhuma oferta aberta da Handshake precisa dela: pode revogar com segurança. | 没有公开的 Handshake 报价需要此授权，可以放心撤销。
+This approval may cover your open Handshake offers. Revoking it means they can't be filled, so cancel those offers first if you no longer want them. | Esta aprobación puede cubrir tus ofertas abiertas en Handshake. Si la revocas, no se podrán completar; cancélalas antes si ya no las quieres. | Esta aprovação pode cobrir suas ofertas abertas na Handshake. Se revogar, elas não poderão ser concluídas; cancele-as antes se não quiser mais. | 此授权可能关系到您在 Handshake 上的公开报价。撤销后这些报价将无法成交；如不再需要，请先取消报价。
+Reef Lock only needs this while you create a lock. If no lock is in progress, it's safe to revoke. | Reef Lock solo la necesita mientras creas un bloqueo. Si no hay ninguno en curso, puedes revocarla. | O Reef Lock só precisa dela enquanto você cria um bloqueio. Se não houver nenhum em andamento, pode revogar. | Reef Lock 仅在您创建锁定时需要此授权。如果没有正在进行的锁定，可以放心撤销。
+Nodal moved to a new router on {a}. The old one isn't used any more, so it's safe to revoke. | Nodal cambió de router el {a}. El anterior ya no se usa: puedes revocarla sin problema. | A Nodal mudou de router em {a}. O antigo não é mais usado: pode revogar com segurança. | Nodal 已于 {a} 更换新的 Router。旧的已不再使用，可以放心撤销。
+Stop my offers and revoke | Detener mis ofertas y revocar | Parar minhas ofertas e revogar | 停止我的报价并撤销
+## Nodal's Markets page
+Every pool Nodal can route through today, from Reef Terminal. Prices in BDAG, worked out from each pool's own trades on chain 1404. | Todos los pools que Nodal puede usar hoy, desde Reef Terminal. Precios en BDAG, calculados con las operaciones de cada pool en la cadena 1404. | Todos os pools que a Nodal pode usar hoje, do Reef Terminal. Preços em BDAG, calculados pelas negociações de cada pool na rede 1404. | Nodal 目前可路由的所有资金池，数据来自 Reef Terminal。价格以 BDAG 计，根据各资金池在 1404 链上的交易计算。
+Full terminal on Reef → | Terminal completa en Reef → | Terminal completo na Reef → | 在 Reef 查看完整终端 →
+Trending | Tendencia | Em alta | 热门
+New | Nuevos | Novos | 新上架
+Gainers | Subidas | Maiores altas | 涨幅榜
+Age | Antigüedad | Idade | 上线时间
+Price | Precio | Preço | 价格
+Vol | Vol. | Vol. | 成交量
+Buys / sells | Compras / ventas | Compras / vendas | 买 / 卖
+Liquidity | Liquidez | Liquidez | 流动性
+LP locked | LP bloqueado | LP bloqueado | LP 锁定
+Chart | Gráfico | Gráfico | 图表
+Volume and liquidity in BDAG. Change compares the latest pool price with the price at the start of the window. Data: Reef Terminal (reefdex.fyi, Terminal tab). | Volumen y liquidez en BDAG. El cambio compara el último precio del pool con el del inicio del periodo. Datos: Reef Terminal (reefdex.fyi). | Volume e liquidez em BDAG. A variação compara o último preço do pool com o do início do período. Dados: Reef Terminal (reefdex.fyi). | 成交量和流动性以 BDAG 计。涨跌为最新池内价格与时段起始价格之比。数据：Reef Terminal（reefdex.fyi）。
