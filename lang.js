@@ -22,10 +22,10 @@
   function picker() {
     var m = document.querySelector("#appMenu, .n-menu"); if (!m || m.querySelector(".lang-pick")) return;
     var d = document.createElement("div"); d.className = "mgrp n-mgrp lang-pick"; d.setAttribute("data-no-lang", "");
-    d.innerHTML = '<b>Language</b><div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 6px"></div>';
+    d.innerHTML = '<b>Language</b><div style="display:flex;flex-wrap:wrap;gap:5px;padding:4px var(--menu-pad,0px) 2px"></div>';
     Object.keys(NAMES).forEach(function (l) {
       var b = document.createElement("button"); b.type = "button"; b.textContent = NAMES[l]; b.lang = l; b.setAttribute("aria-pressed", String(l === lang));
-      b.style.cssText = "display:inline-block;width:auto;min-height:36px;margin:0;padding:6px 12px;border:1px solid " + (l === lang ? "currentColor" : "rgba(127,170,180,.4)") + ";border-radius:999px;background:none;color:inherit;font:" + (l === lang ? 600 : 500) + " 14px/1.2 'Instrument Sans',system-ui,sans-serif;cursor:pointer";
+      b.style.cssText = "display:inline-block;width:auto;min-height:36px;margin:0;padding:6px " + (innerWidth < 761 ? 9 : 12) + "px;border:1px solid " + (l === lang ? "currentColor" : "rgba(127,170,180,.4)") + ";border-radius:999px;background:none;color:inherit;font:" + (l === lang ? 600 : 500) + " 14px/1.2 'Instrument Sans',system-ui,sans-serif;cursor:pointer";
       b.addEventListener("click", function (e) { e.stopPropagation(); if (l !== lang) choose(l); }); d.lastChild.appendChild(b);
     });
     m.insertBefore(d, m.firstChild);

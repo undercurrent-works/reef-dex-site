@@ -77,7 +77,7 @@
   addEventListener("appinstalled", function () { ask = null; hide(true); });
   document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href$="#install"]'); if (a) { e.preventDefault(); open(); } });
   function menu() { // Reef's logo menu; Nodal's has the link already
-    var g = document.querySelector("#appMenu .mgrp"); if (!g || g.querySelector('[href="#install"]')) return;
+    var g = document.querySelector("#appMenu .mgrp:not(.lang-pick)"); if (!g || g.querySelector('[href="#install"]')) return;
     var a = document.createElement("a"); a.href = "#install"; a.textContent = C.link; g.appendChild(a);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", menu); else menu();

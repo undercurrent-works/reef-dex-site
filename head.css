@@ -51,6 +51,11 @@ header.rh::before{content:"";display:block;height:3px;background:linear-gradient
 .rh-menu .msoc{display:flex;gap:16px;padding-top:2px}
 .rh-menu .msoc a{color:var(--muted)}
 .rh-menu .msoc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* The menu on a computer (31 Dec 2026): wide, in columns, with the languages on one line. On a phone: two columns. */
+.rh-menu:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-content:start}
+.rh-menu .lang-pick,.rh-menu .msoc{grid-column:1/-1}.rh-menu .mgrp,.rh-menu .mcol>.mgrp:last-child{border-bottom:0;margin-bottom:0}.rh-menu .lang-pick{border-bottom:1px solid var(--line);margin-bottom:12px;padding-bottom:12px}
+.rh-menu .msoc{border-top:1px solid var(--line);margin-top:2px;padding-top:12px}.rh-menu .mgrp a{padding:6px 0;line-height:1.35}
+@media (min-width:761px){.rh-menu{width:min(860px,calc(100vw - 28px));padding:20px 22px}.rh-menu:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px}.rh-menu .mgrp a{padding:5px 0;font-size:14px}}
 .rh-tabs{display:flex;gap:4px;background:var(--raised);border-radius:12px;padding:4px}
 .rh-tabs a{padding:8px 13px;border-radius:9px;color:var(--muted);font:600 14px/1.5 "Instrument Sans",sans-serif;text-decoration:none;white-space:nowrap}
 .rh-tabs a:hover{color:var(--text)}

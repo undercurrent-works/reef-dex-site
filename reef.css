@@ -488,6 +488,11 @@ header.top{position:relative;z-index:50}
 .narrow.wide{max-width:1080px}
 #view-safety .safety{margin-top:22px}
 /* Pools: add/remove liquidity on the left (first on phones), list and Top 5 on the right */
+/* The menu on a computer (31 Dec 2026): wide, in columns, with the languages on one line. On a phone: two columns. */
+.appmenu:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-content:start}
+.appmenu .lang-pick,.appmenu .msoc{grid-column:1/-1}.appmenu .mgrp,.appmenu .mcol>.mgrp:last-child{border-bottom:0;margin-bottom:0}.appmenu .lang-pick{border-bottom:1px solid var(--line);margin-bottom:12px;padding-bottom:12px}
+.appmenu .msoc{border-top:1px solid var(--line);margin-top:2px;padding-top:12px}.appmenu .mgrp a{padding:6px 0;line-height:1.35}
+@media (min-width:761px){.appmenu{width:min(860px,calc(100vw - 28px));padding:20px 22px}.appmenu:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px}.appmenu .mgrp a{padding:5px 0;font-size:14px}}
 @media (max-width:760px){.appmenu{position:fixed;top:64px;left:10px;right:10px;width:auto}}
 
 /* ---------- App layout (27 Nov 2026): Swap / Pools / Launch / More, bottom bar on phones ---------- */
