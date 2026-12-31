@@ -542,8 +542,8 @@ A Handshake offer gives you {a} less | Una oferta de Handshake te da un {a} meno
 Built by the same team as Nodal. | Del mismo equipo que Nodal. | Da mesma equipe da Nodal. | 与 Nodal 出自同一团队。
 See offer #{a} on Handshake ↗ | Ver la oferta n.º {a} en Handshake ↗ | Ver a oferta nº {a} na Handshake ↗ | 在 Handshake 上查看报价 #{a} ↗
 ## Seen while trading: the token check
-(buying) | (compra) | (compra) | （买入）
-(selling) | (venta) | (venda) | （卖出）
+· {a} (buying) | · {a} (compra) | · {a} (compra) | · {a}（买入）
+· {a} (selling) | · {a} (venta) | · {a} (venda) | · {a}（卖出）
 Plain token: only standard ERC-20 functions found | Token simple: solo tiene funciones ERC-20 estándar | Token simples: só tem funções ERC-20 padrão | 普通代币：仅有标准 ERC-20 函数
 No mint, pause, blocklist, fee or other admin functions found | No se encontraron funciones de emisión, pausa, bloqueo, comisión ni otras de administración | Nenhuma função de emissão, pausa, bloqueio, taxa ou outra de administração encontrada | 未发现增发、暂停、黑名单、收费或其他管理功能
 Made by {a}: standard verified token code | Creado por {a}: código estándar verificado | Criado por {a}: código padrão verificado | 由 {a} 创建：标准且已验证的代码
@@ -601,3 +601,27 @@ Liquidity | Liquidez | Liquidez | 流动性
 LP locked | LP bloqueado | LP bloqueado | LP 锁定
 Chart | Gráfico | Gráfico | 图表
 Volume and liquidity in BDAG. Change compares the latest pool price with the price at the start of the window. Data: Reef Terminal (reefdex.fyi, Terminal tab). | Volumen y liquidez en BDAG. El cambio compara el último precio del pool con el del inicio del periodo. Datos: Reef Terminal (reefdex.fyi). | Volume e liquidez em BDAG. A variação compara o último preço do pool com o do início do período. Dados: Reef Terminal (reefdex.fyi). | 成交量和流动性以 BDAG 计。涨跌为最新池内价格与时段起始价格之比。数据：Reef Terminal（reefdex.fyi）。
+## Reef's swap details
+Fee | Comisión | Taxa | 费用
+Slippage | Deslizamiento | Slippage | 滑点
+of which | de la cual | da qual | 其中
+0.25% to liquidity providers, 0.05% to Reef's treasury | 0.25% para quienes aportan liquidez, 0.05% para la tesorería de Reef | 0.25% para quem fornece liquidez, 0.05% para a tesouraria da Reef | 0.25% 归流动性提供者，0.05% 归 Reef 金库
+1 hop | 1 salto | 1 salto | 1 跳
+{a} hops | {a} saltos | {a} saltos | {a} 跳
+If the price moves past this before your swap confirms, it cancels and nothing is spent but gas. | Si el precio pasa de aquí antes de confirmarse, el intercambio se cancela y solo gastas la comisión de red. | Se o preço passar disto antes da confirmação, a troca é cancelada e só a taxa de rede é gasta. | 如果在确认前价格超出此范围，兑换会取消，除网络费外没有任何花费。
+Full safety report → | Informe de seguridad completo → | Relatório de segurança completo → | 完整安全报告 →
+Full chart | Gráfico completo | Gráfico completo | 完整图表
+{a} price in BDAG | Precio de {a} en BDAG | Preço de {a} em BDAG | {a} 的 BDAG 价格
+Now {a} BDAG | Ahora {a} BDAG | Agora {a} BDAG | 现价 {a} BDAG
+Low {a} · High {b} | Mín. {a} · Máx. {b} | Mín. {a} · Máx. {b} | 最低 {a} · 最高 {b}
+{a} over {b} days | {a} en {b} días | {a} em {b} dias | {b} 天内 {a}
+{a} days ago | hace {a} días | há {a} dias | {a} 天前
+1 day ago | hace 1 día | há 1 dia | 1 天前
+{a} hours ago | hace {a} horas | há {a} horas | {a} 小时前
+{a} minutes ago | hace {a} minutos | há {a} minutos | {a} 分钟前
+Source code: the explorer didn't answer | Código fuente: el explorador no respondió | Código-fonte: o explorador não respondeu | 源代码：浏览器未响应
+Transfer tax setting found ({a}): selling through Reef will fail | Tiene impuesto por transferencia ({a}): vender en Reef fallará | Tem imposto de transferência ({a}): vender na Reef vai falhar | 发现转账税设置（{a}）：在 Reef 上卖出将会失败
+Most of this pool's LP isn't in a known lock: the holders can remove that liquidity | La mayor parte del LP de este pool no está en un bloqueo conocido: quienes lo tienen pueden retirar esa liquidez | A maior parte do LP deste pool não está em um bloqueio conhecido: quem o tem pode retirar essa liquidez | 该资金池的大部分 LP 不在已知锁定中：持有者可以撤走这些流动性
+Nobody has added liquidity to this pool yet, but someone sent it a speck of one token. That stops the first deposit, so the app corrects it first. You’ll confirm a few extra transactions in your wallet, and then add your liquidity at the price you set. They use less than 0.1% of your amounts | Nadie ha añadido liquidez aún, pero alguien envió una mínima cantidad de un token a este pool. Eso impide el primer depósito, así que la aplicación lo corrige antes. Confirmarás unas transacciones más y luego añadirás tu liquidez al precio que pongas. Usan menos del 0.1% de tus cantidades | Ninguém adicionou liquidez ainda, mas alguém enviou uma quantia mínima de um token para este pool. Isso impede o primeiro depósito, então o aplicativo corrige antes. Você confirmará algumas transações extras e depois adicionará sua liquidez ao preço que definir. Elas usam menos de 0.1% dos seus valores | 尚无人向该资金池添加流动性，但有人向其转入了极少量的某种代币，这会阻止首次存入，因此应用会先进行修正。您需要在钱包中多确认几笔交易，然后按您设定的价格添加流动性。这些交易占用的数量不到 0.1%
+Nobody has added liquidity to this pool yet, but someone sent it a speck of one token. That stops the first deposit, so the app corrects it first. You’ll confirm a few extra transactions in your wallet, and then add your liquidity at the price you set. They use less than 0.1% of your amounts. | Nadie ha añadido liquidez aún, pero alguien envió una mínima cantidad de un token a este pool. Eso impide el primer depósito, así que la aplicación lo corrige antes. Confirmarás unas transacciones más y luego añadirás tu liquidez al precio que pongas. Usan menos del 0.1% de tus cantidades. | Ninguém adicionou liquidez ainda, mas alguém enviou uma quantia mínima de um token para este pool. Isso impede o primeiro depósito, então o aplicativo corrige antes. Você confirmará algumas transações extras e depois adicionará sua liquidez ao preço que definir. Elas usam menos de 0.1% dos seus valores. | 尚无人向该资金池添加流动性，但有人向其转入了极少量的某种代币，这会阻止首次存入，因此应用会先进行修正。您需要在钱包中多确认几笔交易，然后按您设定的价格添加流动性。这些交易占用的数量不到 0.1%。
+Loading markets… | Cargando mercados… | Carregando mercados… | 正在加载市场…

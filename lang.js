@@ -70,7 +70,11 @@
   function run(first) { // first: the first text node of a run
     var list = [], n = first; while (n && n.nodeType === 3) { list.push(n); n = n.nextSibling; }
     var en = list.map(english), v = tr(en.join(""));
-    list.forEach(function (x, i) { if (v !== null) put(x, en[i], i ? GONE : v); else if (OUT.has(x)) put(x, en[i], en[i]); });
+    list.forEach(function (x, i) {
+      if (v !== null) return put(x, en[i], i ? GONE : v);
+      var one = list.length > 1 ? tr(en[i]) : null; // not known as a whole: maybe piece by piece, such as two sentences
+      if (one !== null) put(x, en[i], one); else if (OUT.has(x)) put(x, en[i], en[i]);
+    });
   }
   function el(e) {
     ATTR.forEach(function (a) {
