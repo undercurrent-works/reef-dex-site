@@ -4,6 +4,7 @@
 <script>if(/^www\./i.test(location.hostname)){location.replace(location.protocol+"//"+location.hostname.replace(/^www\./i,"")+location.pathname+location.search+location.hash);}</script>
 <meta charset="utf-8"><script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Reef"><script src="/install.js?v=1" defer></script>
 <title>Card Battle · Reef DEX</title>
 <link rel="canonical" href="https://reefdex.fyi/cards/battle/">
 <meta name="description" content="Play COOKED × NOCAP cards stat against stat. Free to play, no wagering.">
@@ -216,7 +217,7 @@ code{font-size:12px;background:var(--raised);padding:1px 5px;border-radius:6px;w
 </nav>
 
 <script src="/assets/vendor/ethers-6.17.0.umd.min.js"></script><script src="/assets/steady-reads.js?v=1"></script>
-<script src="/wallet.js?v=2"></script>
+<script src="/wallet.js?v=3"></script>
 <script>
 const CFG = { chainId: 1404, cards: "0xc30918566EE9dA799622E14B14133a21652e4062",
   rpcs: ["https://rpc.community.bdag-us.org", "https://rpc.bdagexplorer.com", "https://rpc.england.bdag-us.org"] };
