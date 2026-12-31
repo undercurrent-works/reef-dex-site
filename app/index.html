@@ -9,7 +9,7 @@
   if (location.hostname === "reefdex.pages.dev") location.replace("https://reefdex.fyi" + location.pathname + location.search + location.hash);
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Reef"><script src="/install.js?v=1" defer></script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Reef"><script src="/install.js?v=1" defer></script><script src="/lang.js?v=1" defer></script>
 <title>Reef DEX: swap and pool on BlockDAG (chain 1404)</title>
 <link rel="canonical" href="https://reefdex.fyi/app/">
 <meta name="description" content="Reef &mdash; a permissionless AMM DEX on BlockDAG (chain 1404). Swap, provide liquidity, create pools. Open-source, no gatekeeping.">
@@ -3608,7 +3608,7 @@ async function renderLpCard() {
   if (run === lpCardRun && bal !== null) { wb.hidden = !(bal > 0n) || !window.REEF_LP; wb.onclick = () => { const [t0, t1] = [a, b].map((t) => ({ at: wrapped(t).toLowerCase(), sym: isBdagTok(t) ? "BDAG" : t.symbol, dec: isBdagTok(t) ? 18 : Number(t.decimals), q: isBdagTok(t) ? 2 : t.symbol === "REEF" ? 1 : 0 })).sort((m, n) => (m.at < n.at ? -1 : 1)); REEF_LP.show($("#lpWorth"), who, pair, t0, t1, t0.q > t1.q ? 0 : 1); }; }
 }
 $("#lpAdd").addEventListener("click", async (e) => {
-  const btn = e.currentTarget, idle = "Add to wallet", say = (t) => { btn.textContent = t; setTimeout(() => { if (btn.textContent === t) btn.textContent = idle; }, 2500); };
+  const btn = e.currentTarget, idle = "Add to wallet", say = (t) => { const n = btn.dataset.n = String(Date.now()); btn.textContent = t; setTimeout(() => { if (btn.dataset.n === n) btn.textContent = idle; }, 2500); };
   try {
     // The wallet adds a token to the network it is on, so it has to be on BlockDAG first.
     if (Number(await WALLET.request({ method: "eth_chainId" })) !== 1404) return say("Switch to BlockDAG first");
