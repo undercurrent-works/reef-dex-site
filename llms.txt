@@ -9,6 +9,7 @@
 - [Developer API](https://reefdex.fyi/developers/): free read-only JSON at /api/v1/pairs, /api/v1/pairs/<token|pool>, /api/v1/tickers, /api/v1/reef/supply
 - [Reef Terminal](https://reefdex.fyi/app/#terminal): every Reef token live: price, 5m/1h/4h/24h change, volume, buys/sells, liquidity, FDV, LP locked. Trade history API at https://data.reefdex.fyi/api/terminal, /api/candles?pair=0x…&tf=1h, /api/trades?pair=0x…
 - [Alerts on Telegram](https://reefdex.fyi/alerts/): follow a token, a wallet or a price and get a message from @reefsonar_bot. Link that follows a token: https://t.me/reefsonar_bot?start=t_<token address>. Public channel with every big event: https://t.me/reefsonar
+- [Big Swell](https://reefdex.fyi/swell/): four-week REEF reward, 11 Jan to 8 Feb 2027, for trading and adding liquidity. Cards as JSON: https://data.reefdex.fyi/api/swell
 - [Reef Lock](https://reefdex.fyi/lock/): lock LP or tokens until a date
 
 ## For AI agents
