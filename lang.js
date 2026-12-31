@@ -1,11 +1,11 @@
 "use strict";
-/* Reef and Nodal in Spanish, Portuguese and Chinese (31 Dec 2026). Shared by both sites; the phrases are in /lang/*.json,
-   made from lang/strings.txt in Reef's repo.
+/* Reef, Nodal and Handshake in Spanish, Portuguese and Chinese (31 Dec 2026). Shared by the three sites; the phrases are in
+   /lang/*.json, made from lang/strings.txt in Reef's repo (Handshake adds its own).
    The pages are written in English and stay that way. This swaps the text people see, phrase by phrase, as it appears.
    What isn't in the list stays in English. Only text is ever changed, never HTML, and never what goes to a wallet.
    Numbers keep the English style (1,234.56), the same as in wallets, so an amount can't be read two ways. */
 (function () {
-  var NAMES = { en: "English", es: "Español", pt: "Português", zh: "简体中文" }, KEY = "lang", V = "1";
+  var NAMES = { en: "English", es: "Español", pt: "Português", zh: "简体中文" }, KEY = "lang", V = "2";
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
   var asked = (new URLSearchParams(location.search).get("lang") || "").slice(0, 2).toLowerCase(), saved = get(KEY), base = (navigator.language || "en").slice(0, 2).toLowerCase();
   if (NAMES[asked]) { set(KEY, asked); saved = asked; }
@@ -43,6 +43,7 @@
       var names = [], re = en.split(/(\{[a-z]\})/).map(function (p) { if (/^\{[a-z]\}$/.test(p)) { names.push(p); return "(.+?)"; } return p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("");
       rules.push({ re: new RegExp("^" + re + "$"), names: names, to: j[en], start: en.split("{")[0] });
     });
+    var size = function (r) { return r.re.source.length; }; rules.sort(function (x, y) { return size(y) - size(x); }); // the fullest phrase first: "via {a} · {b} d ago" before "{a} d ago"
   }
   function tr(s) { // the translation, or null
     var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), t = m[2].replace(/\s+/g, " ");
