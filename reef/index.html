@@ -145,6 +145,7 @@ dl.terms dt:last-of-type,dl.terms dd:last-of-type{border-bottom:0}
 
 /* airdrop tiers */
 .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (min-width:761px){#now .tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.tiers{grid-template-columns:minmax(0,1fr)}}
 .tier{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:16px}
 .tier .t{font:600 12px "Instrument Sans",sans-serif;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
@@ -243,7 +244,7 @@ footer a{text-decoration:underline}
       <a class="rh-beta" href="/app/#safety" title="Unaudited beta on an early-stage chain">Beta</a>
       <div class="rh-menu" id="appMenu" hidden>
         <div class="mgrp"><b>Tools</b>
-          <a href="/portfolio/">Portfolio</a><a href="/pay/">Get paid</a><a href="/app/#terminal">Terminal: every token, live</a><a href="/alerts/">Alerts on Telegram</a><a href="/app/#airdrop">REEF airdrop check</a><a href="/token/">Token safety reports</a><a href="/pairs/">Pair pages</a><a href="/lock/">Reef Lock</a><a href="/cards/">COOKED &times; NOCAP cards</a><a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>
+          <a href="/swell/">Big Swell: win REEF</a><a href="/portfolio/">Portfolio</a><a href="/pay/">Get paid</a><a href="/app/#terminal">Terminal: every token, live</a><a href="/alerts/">Alerts on Telegram</a><a href="/app/#airdrop">REEF airdrop check</a><a href="/token/">Token safety reports</a><a href="/pairs/">Pair pages</a><a href="/lock/">Reef Lock</a><a href="/cards/">COOKED &times; NOCAP cards</a><a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>
         </div>
         <div class="mgrp"><b>Resources</b>
           <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/roadmap/">Roadmap</a><a href="/scoreboard/">1404 scoreboard</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview (PDF)</a><a href="/reef/">REEF token</a><a href="/app/#partners">Partners</a>
@@ -299,6 +300,7 @@ footer a{text-decoration:underline}
       <div class="tier"><div class="t">Until 4 Feb 2027, 09:00</div><h3>Airdrop claim</h3><p>For the 20 wallets that qualified. <span id="lvDrop"></span>After that date, unclaimed REEF is burned. <a href="/app/#airdrop">Check and claim</a></p></div>
       <div class="tier"><div class="t">No deadline</div><h3>Presale claim</h3><p>If you bought in the presale, your REEF is waiting for you. <span id="lvPre"></span><a href="#claim">Claim below</a></p></div>
       <div class="tier"><div class="t">Until 11 Jan 2027, 09:00</div><h3>LP reward</h3><p>5,000 REEF shared between people who provide REEF/BDAG liquidity. Nothing to stake. <a href="/docs/#lp-reward">How it works</a></p></div>
+      <div class="tier"><div class="t">11 Jan to 8 Feb 2027</div><h3>Big Swell</h3><p>Trade, come back and add liquidity to fill your card. Up to 5,000 REEF in all. Not for US/UK persons. <a href="/swell/">Rules and your card</a></p></div>
     </div>
   </section>
 
@@ -473,7 +475,7 @@ footer a{text-decoration:underline}
       <p>Chain ID 1404 is currently used by two separate networks with different histories. REEF and Reef live on the <b>community-run network</b> (<code>rpc.community.bdag-us.org</code>, <code>explorer.east.bdag-us.org</code>). Reef's own site has an RPC status panel that cross-checks endpoints. If your wallet shows something different from this page, stop and check before signing.</p></details>
     <details><summary>Does REEF pay passive income?</summary>
       <p>No. Holding REEF pays nothing: no staking yield, no share of Reef's fees, no buybacks. REEF can't mint new tokens, so any &ldquo;yield&rdquo; would only be the project handing out its own supply, and we'd rather not pretend that's income.</p>
-      <p>The income that does exist on Reef comes from <b>providing liquidity</b>. Anyone who adds REEF and BDAG to the REEF/BDAG pool earns 0.25% of every trade through it, in proportion to their share, paid by the traders, not by the project. That is market income, it goes up and down with trading, and liquidity providers carry real risks (including impermanent loss if the price moves). On top of that, there's a one-off <a href="/docs/#lp-reward">REEF/BDAG LP reward</a>: 5,000 REEF shared among liquidity providers from 16 Nov 2026 to 11 Jan 2027, with nothing to stake.</p></details>
+      <p>The income that does exist on Reef comes from <b>providing liquidity</b>. Anyone who adds REEF and BDAG to the REEF/BDAG pool earns 0.25% of every trade through it, in proportion to their share, paid by the traders, not by the project. That is market income, it goes up and down with trading, and liquidity providers carry real risks (including impermanent loss if the price moves). On top of that, there's a time-limited <a href="/docs/#lp-reward">REEF/BDAG LP reward</a> (5,000 REEF shared among liquidity providers from 16 Nov 2026 to 11 Jan 2027), followed by <a href="/swell/">Big Swell</a> until 8 Feb 2027. Both have a fixed pot and nothing to stake.</p></details>
     <details><summary>So what is REEF for?</summary>
       <p>Today: thanking early users and testers (the airdrop), giving Reef its own pool, and as a <b>bond</b> on <a href="/launchpad/">Reef Launchpad</a> (beta), where a project launching a token puts up 1,000 REEF. Planned, not promised: more bonds across Reef, Nodal and Handshake &mdash; for example, a pool creator locking REEF for a &ldquo;bonded&rdquo; badge that is burned automatically if they pull the liquidity soon after launch. You put REEF at risk to be trusted; you don't get paid for holding it. Each of these would be a separate contract, published and tested before it goes live, and announced here.</p></details>
     <details><summary>The presale didn't sell out. What happened to the rest?</summary>

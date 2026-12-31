@@ -56,7 +56,7 @@
       <a class="betapill" href="/app/#safety" title="Unaudited beta on an early-stage chain">Beta</a>
       <div class="appmenu" id="appMenu" hidden>
         <div class="mgrp"><b>Tools</b>
-          <a href="/portfolio/">Portfolio</a><a href="/pay/">Get paid</a><a href="/app/#terminal">Terminal: every token, live</a><a href="/alerts/">Alerts on Telegram</a><a href="/app/#airdrop">REEF airdrop check</a><a href="/token/">Token safety reports</a><a href="/pairs/">Pair pages</a><a href="/lock/">Reef Lock</a><a href="/cards/">COOKED &times; NOCAP cards</a><a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>
+          <a href="/swell/">Big Swell: win REEF</a><a href="/portfolio/">Portfolio</a><a href="/pay/">Get paid</a><a href="/app/#terminal">Terminal: every token, live</a><a href="/alerts/">Alerts on Telegram</a><a href="/app/#airdrop">REEF airdrop check</a><a href="/token/">Token safety reports</a><a href="/pairs/">Pair pages</a><a href="/lock/">Reef Lock</a><a href="/cards/">COOKED &times; NOCAP cards</a><a href="https://cookedmeme.fyi" target="_blank" rel="noopener">The Kitchen</a>
         </div>
         <div class="mgrp"><b>Resources</b>
           <a href="/docs/">Documentation</a><a href="/security/">Security review &amp; tests</a><a href="/roadmap/">Roadmap</a><a href="/scoreboard/">1404 scoreboard</a><a href="/reefguard/">ReefGuard: bug bounties in SHARK</a><a href="/developers/">Developers &amp; embed widget</a><a href="/mcp/">Reef MCP for AI assistants</a><a href="/launch/">Free launch guide</a><a href="/overview.pdf" target="_blank" rel="noopener">Overview (PDF)</a><a href="/reef/">REEF token</a><a href="/app/#partners">Partners</a>
@@ -93,6 +93,11 @@
     <div class="ctas"><a class="btn alt" href="/portfolio/">Portfolio</a><a class="btn alt" href="/token/">Check a token</a><a class="btn alt" href="/docs/">How it works</a></div>
     <p class="netline" id="netLine"><span class="rpcdot"></span><span id="netTxt">Checking the BlockDAG network…</span> <a href="/app/?rpcs=1">See RPC status</a></p>
   </section>
+
+  <!-- Big Swell (11 Jan to 8 Feb 2027): hides itself a week after the end. -->
+  <a class="swellbar" id="swellBar" href="/swell/" hidden><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M1 27c5 0 7-6 11-6 3 0 3 4 7 4 6 0 8-14 14-14 5 0 5 12 14 14"/></svg><span><b>Big Swell</b><small id="swellTxt">Starts 11 January: fill your card, win REEF</small></span><i>See how &rarr;</i></a>
+  <style>.swellbar{display:flex;align-items:center;gap:14px;margin:18px 0 26px;padding:13px 17px;border:1px solid var(--line2);border-radius:16px;background:var(--card);color:var(--text);text-decoration:none}.swellbar[hidden]{display:none}.swellbar:hover{border-color:var(--polyp)}.swellbar svg{flex:none;width:46px;height:31px;fill:none;stroke:var(--polyp);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.swellbar span{flex:1;min-width:0}.swellbar b{display:block;font:700 18px/1.25 "Bricolage Grotesque",sans-serif;color:var(--head,var(--text))}.swellbar small{display:block;font-size:14px;line-height:1.4;color:var(--muted)}.swellbar i{font-style:normal;font-weight:600;font-size:14px;color:var(--link);white-space:nowrap}@media (max-width:460px){.swellbar i{display:none}}</style>
+  <script>(function(){var t=Date.now()/1e3,s=1799632800,e=1802052000;if(t>e+7*86400)return;document.getElementById("swellBar").hidden=false;if(t>=s)document.getElementById("swellTxt").textContent=t<e?"On until 8 February: fill your card, win REEF":"Finished. See the full cards"})();</script>
 
   <section class="sec reefstats" aria-label="REEF token">
     <div class="rshead"><h2>REEF</h2><span id="rPrice">&ndash;</span><small id="rUpd" hidden>updating&hellip;</small><a href="/reef/">About REEF &rarr;</a></div>
