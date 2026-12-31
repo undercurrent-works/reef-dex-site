@@ -3282,21 +3282,26 @@ function filterPools() {
 function renderPoolRows(rows) {
   const list = $("#poolList");
   if (!rows || !rows.some(Boolean)) return false;
-  const isPinned = (r) => r && [r.t0a, r.t1a].some((a) => a.toLowerCase() === AIRDROP_CFG.token.toLowerCase());
+  // Only REEF / BDAG is Reef's own pool. Anyone can pair their token with REEF, and that doesn't make it ours.
+  const isReef = (t) => !!t && !t.native && String(t.address || "").toLowerCase() === AIRDROP_CFG.token.toLowerCase();
+  const isPinned = (r) => !!r && isReef(r.t0) && isBdag(r.t1);
   poolRows = [];
   list.innerHTML = "";
   const names = rows.filter(Boolean).map((r) => r.t0);
-  // Biggest pools first; pools without BDAG go last. Reef's own pool stays at the top.
-  const size = (r) => (!r ? -2n : isBdag(r.t1) ? r.r1 : -1n);
+  // A token / REEF pool is worth what its REEF is worth in BDAG, at the REEF / BDAG pool's price.
+  const own = rows.find((r) => isPinned(r) && r.r0 > 0n);
+  const inBdag = (r) => (isBdag(r.t1) ? r.r1 : isReef(r.t1) && own ? (r.r1 * own.r1) / own.r0 : null);
+  // Biggest pools first; pools with neither BDAG nor REEF go last. Reef's own pool stays at the top.
+  const size = (r) => { if (!r) return -2n; const v = inBdag(r); return v === null ? -1n : v; };
   rows = [...rows].sort((a, b) => (isPinned(b) ? 1 : 0) - (isPinned(a) ? 1 : 0) || (size(b) > size(a) ? 1 : size(b) < size(a) ? -1 : 0));
   for (const row of rows) {
       if (!row) continue;
       const { addr, t0, t1, r0, r1, t0a, t1a } = row;
       const li = el("li");
-const hasBdag = isBdag(t1), twin = sharedName(t0, names);
+const half = inBdag(row), twin = sharedName(t0, names);
       li.className = "pl";
       const hue = tickerHue(t0.address || "0x0"), art = !t0.native && logoUrl(t0.address);
-      li.innerHTML = `<span class="pdot" data-token="${escHtml(t0.address || "")}"${art ? ` style="background-image:url('${art}')"` : ` style="background-image:radial-gradient(circle at 50% 22%,hsl(${hue} 85% 85%),hsl(${hue} 62% 48%) 62%,hsl(${hue} 70% 16%))"`}>${art ? "" : escHtml(String(t0.symbol || "?").slice(0, 1))}</span><div class="pair">${escHtml(t0.symbol)} / ${escHtml(t1.symbol)}${isPinned(row) ? ' <span class="pin">Reef\'s own token</span>' : ""}${twin ? ` <span class="twin" title="Another token on Reef has the same name. Check the address: ${escHtml(t0.address)}">${short(t0.address)}</span>` : ""}</div><div class="res">${fmtCompact(ethers.formatUnits(r0, t0.decimals))} ${escHtml(t0.symbol)} · ${fmtCompact(ethers.formatUnits(r1, t1.decimals))} ${escHtml(t1.symbol)}</div>${hasBdag ? `<div class="plq">${fmtCompact(ethers.formatUnits(r1 * 2n, 18))}<small>BDAG liquidity</small></div>` : ""}`;
+      li.innerHTML = `<span class="pdot" data-token="${escHtml(t0.address || "")}"${art ? ` style="background-image:url('${art}')"` : ` style="background-image:radial-gradient(circle at 50% 22%,hsl(${hue} 85% 85%),hsl(${hue} 62% 48%) 62%,hsl(${hue} 70% 16%))"`}>${art ? "" : escHtml(String(t0.symbol || "?").slice(0, 1))}</span><div class="pair">${escHtml(t0.symbol)} / ${escHtml(t1.symbol)}${isPinned(row) ? ' <span class="pin">Reef\'s own token</span>' : ""}${twin ? ` <span class="twin" title="Another token on Reef has the same name. Check the address: ${escHtml(t0.address)}">${short(t0.address)}</span>` : ""}</div><div class="res">${fmtCompact(ethers.formatUnits(r0, t0.decimals))} ${escHtml(t0.symbol)} · ${fmtCompact(ethers.formatUnits(r1, t1.decimals))} ${escHtml(t1.symbol)}</div>${half !== null ? `<div class="plq"${isBdag(t1) ? "" : ` title="Worked out from its REEF, at the REEF / BDAG pool's price"`}>${isBdag(t1) ? "" : "≈ "}${fmtCompact(ethers.formatUnits(half * 2n, 18))}<small>BDAG liquidity</small></div>` : ""}`;
       li.title = `Pool ${addr}`;
       li.onclick = () => selectPoolPair(t0, t1);
       list.appendChild(li);
@@ -3326,7 +3331,9 @@ async function loadPoolList() {
       let [t0, t1] = await Promise.all([tokenInfoWrappedOrLabel(t0a), tokenInfoWrappedOrLabel(t1a)]);
       let r0 = r[0], r1 = r[1];
       // Always list the token first and BDAG second (e.g. COOKED / BDAG), whatever the on-chain token order.
-      if (isBdag(t0) && !isBdag(t1)) { [t0, t1] = [t1, t0]; [r0, r1] = [r1, r0]; }
+      // Without BDAG, REEF goes second (e.g. GeeWiz / REEF).
+      const reefFirst = String(t0.address || "").toLowerCase() === AIRDROP_CFG.token.toLowerCase();
+      if (!isBdag(t1) && (isBdag(t0) || reefFirst)) { [t0, t1] = [t1, t0]; [r0, r1] = [r1, r0]; }
       return { addr, t0, t1, r0, r1, t0a, t1a };
     }));
     if (gen !== loadPoolList.gen) return;
