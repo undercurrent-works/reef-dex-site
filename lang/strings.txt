@@ -625,3 +625,38 @@ Most of this pool's LP isn't in a known lock: the holders can remove that liquid
 Nobody has added liquidity to this pool yet, but someone sent it a speck of one token. That stops the first deposit, so the app corrects it first. You’ll confirm a few extra transactions in your wallet, and then add your liquidity at the price you set. They use less than 0.1% of your amounts | Nadie ha añadido liquidez aún, pero alguien envió una mínima cantidad de un token a este pool. Eso impide el primer depósito, así que la aplicación lo corrige antes. Confirmarás unas transacciones más y luego añadirás tu liquidez al precio que pongas. Usan menos del 0.1% de tus cantidades | Ninguém adicionou liquidez ainda, mas alguém enviou uma quantia mínima de um token para este pool. Isso impede o primeiro depósito, então o aplicativo corrige antes. Você confirmará algumas transações extras e depois adicionará sua liquidez ao preço que definir. Elas usam menos de 0.1% dos seus valores | 尚无人向该资金池添加流动性，但有人向其转入了极少量的某种代币，这会阻止首次存入，因此应用会先进行修正。您需要在钱包中多确认几笔交易，然后按您设定的价格添加流动性。这些交易占用的数量不到 0.1%
 Nobody has added liquidity to this pool yet, but someone sent it a speck of one token. That stops the first deposit, so the app corrects it first. You’ll confirm a few extra transactions in your wallet, and then add your liquidity at the price you set. They use less than 0.1% of your amounts. | Nadie ha añadido liquidez aún, pero alguien envió una mínima cantidad de un token a este pool. Eso impide el primer depósito, así que la aplicación lo corrige antes. Confirmarás unas transacciones más y luego añadirás tu liquidez al precio que pongas. Usan menos del 0.1% de tus cantidades. | Ninguém adicionou liquidez ainda, mas alguém enviou uma quantia mínima de um token para este pool. Isso impede o primeiro depósito, então o aplicativo corrige antes. Você confirmará algumas transações extras e depois adicionará sua liquidez ao preço que definir. Elas usam menos de 0.1% dos seus valores. | 尚无人向该资金池添加流动性，但有人向其转入了极少量的某种代币，这会阻止首次存入，因此应用会先进行修正。您需要在钱包中多确认几笔交易，然后按您设定的价格添加流动性。这些交易占用的数量不到 0.1%。
 Loading markets… | Cargando mercados… | Carregando mercados… | 正在加载市场…
+## The app on your phone (install.js)
+Opens like an app | Se abre como una aplicación | Abre como um aplicativo | 像应用一样打开
+How | Cómo | Como | 如何添加
+{a} on your home screen | {a} en tu pantalla de inicio | {a} na sua tela inicial | 将 {a} 添加到主屏幕
+Install | Instalar | Instalar | 安装
+It opens in its own window, with its own icon. It takes almost no space. | Se abre en su propia ventana, con su propio icono. Casi no ocupa espacio. | Abre em sua própria janela, com seu próprio ícone. Quase não ocupa espaço. | 以独立窗口打开，有自己的图标，几乎不占空间。
+Your wallet stays in its own app. | Tu billetera sigue en su propia aplicación. | Sua carteira continua no aplicativo dela. | 您的钱包仍在它自己的应用中。
+When you connect, choose WalletConnect and approve there. | Al conectar, elige WalletConnect y aprueba allí. | Ao conectar, escolha WalletConnect e aprove lá. | 连接时，请选择 WalletConnect 并在钱包中批准。
+We're not in the App Store or on Google Play. | No estamos en la App Store ni en Google Play. | Não estamos na App Store nem no Google Play. | 我们不在 App Store 或 Google Play 上架。
+If you see a {a} app there, it isn't ours: don't use it. | Si ves allí una aplicación llamada {a}, no es nuestra: no la uses. | Se você vir lá um aplicativo chamado {a}, não é nosso: não use. | 如果您在那里看到名为 {a} 的应用，那不是我们的，请勿使用。
+In | En | No | 在
+, press the | , pulsa el botón | , toque no botão | 中，点按
+Share | Compartir | Compartilhar | 分享
+button (a square with an arrow pointing up). | (un cuadrado con una flecha hacia arriba). | (um quadrado com uma seta para cima). | 按钮（带向上箭头的方框）。
+Choose | Elige | Escolha | 选择
+Add to Home Screen | Añadir a pantalla de inicio | Adicionar à Tela de Início | 添加到主屏幕
+. You may need to scroll down. | . Puede que tengas que bajar. | . Talvez seja preciso rolar para baixo. | 。您可能需要向下滚动。
+Press | Pulsa | Toque em | 点按
+Open your browser's menu (three dots or lines). | Abre el menú de tu navegador (tres puntos o líneas). | Abra o menu do navegador (três pontos ou linhas). | 打开浏览器菜单（三个点或三条线）。
+Install app | Instalar aplicación | Instalar aplicativo | 安装应用
+or | o | ou | 或
+Add to Home screen | Añadir a pantalla de inicio | Adicionar à tela inicial | 添加到主屏幕
+On your phone, open | En tu teléfono, abre | No seu celular, abra | 在手机上打开
+, then choose | y luego elige | e depois escolha | ，然后选择
+in the menu. On a computer, Chrome and Edge can show an install button in the address bar. | en el menú. En un ordenador, Chrome y Edge pueden mostrar un botón para instalar en la barra de direcciones. | no menu. No computador, o Chrome e o Edge podem mostrar um botão de instalar na barra de endereço. | 。在电脑上，Chrome 和 Edge 的地址栏可能会显示安装按钮。
+You're inside a wallet's own browser, which can't add apps. Open | Estás en el navegador de una billetera, que no puede añadir aplicaciones. Abre | Você está no navegador de uma carteira, que não pode adicionar aplicativos. Abra | 您正在钱包自带的浏览器中，无法添加应用。请在 Safari 或 Chrome 中打开
+in Safari, then choose this again. | en Safari y vuelve a elegir esto. | no Safari e escolha isto de novo. | ，然后再次选择此项。
+in Chrome, then choose this again. | en Chrome y vuelve a elegir esto. | no Chrome e escolha isto de novo. | ，然后再次选择此项。
+## The menu in columns
+About Reef | Sobre Reef | Sobre a Reef | 关于 Reef
+For builders | Para desarrolladores | Para desenvolvedores | 面向开发者
+Risks & contracts | Riesgos y contratos | Riscos e contratos | 风险与合约
+Before you trade (FAQ) | Antes de operar (FAQ) | Antes de negociar (FAQ) | 交易前必读（FAQ）
+Developers & widget | Desarrolladores y widget | Desenvolvedores e widget | 开发者与组件
+Reef MCP for AI | Reef MCP para IA | Reef MCP para IA | 面向 AI 的 Reef MCP
