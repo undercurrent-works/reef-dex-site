@@ -316,15 +316,21 @@ function compact(n) {
 const pct = (x) => (x < 0.01 && x > 0 ? "<0.01" : x >= 10 ? x.toFixed(0) : x.toFixed(x >= 1 ? 1 : 2)) + "%";
 
 // ---- tiny JSON-RPC helper with fallbacks (no wallet, read-only) ----
+// A busy node refuses some reads. That is not an answer (least of all "this contract has no such function"), so ask the next node.
+const refused = (e) => !!e && (e.code === 429 || e.code === -32005 || e.code === -32029 || /rate limit|too many requests|request limit/i.test(e.message || ""));
 async function rpc(method, params) {
-  let last;
-  for (const url of RPCS) {
-    try {
-      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(6000) });
-      const j = await r.json();
-      if (j.error) return null; // the node answered (e.g. the function doesn't exist): don't ask the others
-      return j.result;
-    } catch (e) { last = e; } // network trouble: try the next node
+  let last, busy = false;
+  for (let round = 0; round < 2; round++) {
+    if (round) { if (!busy) break; await new Promise((ok) => setTimeout(ok, 700)); } // every node was busy: once more, a moment later
+    for (const url of RPCS) {
+      try {
+        const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(6000) });
+        const j = await r.json();
+        if (refused(j.error)) { busy = true; last = new Error("node busy"); continue; }
+        if (j.error) return null; // the node answered (e.g. the function doesn't exist): don't ask the others
+        return j.result;
+      } catch (e) { last = e; } // network trouble: try the next node
+    }
   }
   throw last || new Error("no RPC reachable");
 }
@@ -378,18 +384,21 @@ async function poolOf(token) {
 }
 // Several chain reads in one request. A read that reverts gives null; if no node answers at all, this throws.
 async function rpcBatch(calls) {
-  let last;
-  for (const url of RPCS) {
-    try {
-      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(calls.map(([method, params], id) => ({ jsonrpc: "2.0", id, method, params }))), signal: AbortSignal.timeout(8000) });
-      const j = await r.json(), out = Array(calls.length).fill(undefined);
-      if (!Array.isArray(j)) throw new Error("no batch answer");
-      for (const x of j) if (x && x.id in out) out[x.id] = x.error ? null : x.result;
-      if (out.includes(undefined)) throw new Error("batch cut short");
-      return out;
-    } catch (e) { last = e; }
+  const out = Array(calls.length).fill(undefined); let last, busy = false;
+  for (let round = 0; round < 2 && out.includes(undefined); round++) {
+    if (round) { if (!busy) break; await new Promise((ok) => setTimeout(ok, 700)); }
+    for (const url of RPCS) {
+      const left = [...out.keys()].filter((i) => out[i] === undefined); if (!left.length) break; // the next node is asked only for what's still missing
+      try {
+        const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(left.map((id) => ({ jsonrpc: "2.0", id, method: calls[id][0], params: calls[id][1] }))), signal: AbortSignal.timeout(8000) });
+        const j = await r.json();
+        if (!Array.isArray(j)) throw new Error("no batch answer");
+        for (const x of j) if (x && left.includes(x.id)) { if (refused(x.error)) busy = true; else out[x.id] = x.error ? null : x.result; }
+      } catch (e) { last = e; }
+    }
   }
-  throw last || new Error("no RPC reachable");
+  if (out.includes(undefined)) throw last || new Error("no RPC reachable");
+  return out;
 }
 const uint = (r) => (r && r.length === 66 ? BigInt(r) : null);
 
