@@ -685,3 +685,15 @@ How the contracts were checked | Cómo se revisaron los contratos | Como os cont
 Find a bug, earn SHARK | Encuentra un error y gana SHARK | Encontre um erro e ganhe SHARK | 发现漏洞，赢取 SHARK
 Free data API and pool widget | API de datos gratis y widget de pools | API de dados grátis e widget de pools | 免费数据 API 和资金池小组件
 Let an AI assistant read Reef | Deja que un asistente de IA lea Reef | Deixe um assistente de IA ler a Reef | 让 AI 助手读取 Reef 数据
+
+## Nodal's menu, the short lines (its src/App.jsx)
+How Nodal finds your price | Cómo encuentra Nodal tu precio | Como o Nodal encontra seu preço | Nodal 如何为您找到价格
+Read this before you trade | Léelo antes de operar | Leia antes de negociar | 交易前请先阅读
+Nodal in a few pages | Nodal en pocas páginas | Nodal em poucas páginas | 几页看懂 Nodal
+The raw results of automatic tests | Los resultados de las pruebas automáticas | Os resultados dos testes automáticos | 自动测试的原始结果
+Tell us privately, by email | Avísanos en privado, por correo | Avise em particular, por e-mail | 通过邮件私下告诉我们
+Free API, and a swap box for your site | API gratis y una caja de intercambio para tu web | API grátis e uma caixa de troca para seu site | 免费 API 和可嵌入网站的兑换框
+Get your pools into Nodal's search | Incluye tus pools en la búsqueda de Nodal | Inclua seus pools na busca do Nodal | 让 Nodal 搜索您的资金池
+Which network nodes answer now | Qué nodos de la red responden ahora | Quais nós da rede respondem agora | 查看目前可用的网络节点
+Swap, add liquidity, launch a token | Intercambia, aporta liquidez, lanza un token | Troque, adicione liquidez, lance um token | 兑换、提供流动性、发行代币
+Trade with one person at a set price | Opera con una persona a un precio fijo | Negocie com uma pessoa a um preço fixo | 与一个人按固定价格交易
