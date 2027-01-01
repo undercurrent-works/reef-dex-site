@@ -41,8 +41,10 @@
   function start() {
     var menu = document.getElementById("appMenu"); if (!menu) return;
     var css = document.createElement("style");
-    css.textContent = "#appMenu .mgrp a.mi{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:9px;align-items:start;color:var(--text)}" +
-      "#appMenu .mi svg{width:18px;height:18px;margin-top:1px;fill:none;stroke:var(--link);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#appMenu .mi small{display:none}@media (max-width:760px){#appMenu{max-height:calc(100vh - 142px);max-height:calc(100dvh - 142px)}}" +
+    // its own colour, for dark and light: not every page has the same colour names
+    css.textContent = "#appMenu{--mi:#7fd0f7}@media (prefers-color-scheme:light){:root:not([data-theme='dark']) #appMenu{--mi:#0a5f88}}:root[data-theme='light'] #appMenu{--mi:#0a5f88}" +
+      "#appMenu .mgrp a.mi{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:9px;align-items:start;color:var(--text)}" +
+      "#appMenu .mi svg{width:18px;height:18px;margin-top:1px;fill:none;stroke:var(--mi);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#appMenu .mi small{display:none}@media (max-width:760px){#appMenu{max-height:calc(100vh - 142px);max-height:calc(100dvh - 142px)}}" +
       "@media (min-width:761px){#appMenu{width:min(1040px,calc(100vw - 28px))}#appMenu .mgrp a.mi{margin:0 -8px;padding:6px 8px;border-radius:10px;font-weight:500}#appMenu .mgrp a.mi:hover{background:var(--raised)}" +
       "#appMenu .mgrp b{margin-bottom:6px}}@media (min-width:960px){#appMenu .mi small{display:block;grid-column:2;font-size:12.5px;line-height:1.35;font-weight:400;color:var(--muted)}}";
     document.head.appendChild(css); dress(menu);
