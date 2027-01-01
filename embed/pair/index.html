@@ -11,8 +11,8 @@
 :root[data-theme="light"]{--head:var(--text)}
 h1,h2,h3,h4{color:var(--head)}
 
-:root{--bg:#0e1f24;--text:#e7f3f5;--muted:#a6c4ca;--line:rgba(150,210,225,.18);--tide:#0a71a1;--coral:#e79bab}
-:root[data-theme="light"]{--bg:#f5fcfd;--text:#0b1f24;--muted:#2a464d;--line:rgba(6,40,46,.16);--coral:#9c2f4a}
+:root{--bg:#0e1f24;--text:#e7f3f5;--muted:#a6c4ca;--line:rgba(150,210,225,.18);--tide:#0a71a1;--coral:#e79bab;--warn:#e8b86a}
+:root[data-theme="light"]{--bg:#f5fcfd;--text:#0b1f24;--muted:#2a464d;--line:rgba(6,40,46,.16);--coral:#9c2f4a;--warn:#7a5000}
 *{box-sizing:border-box}html,body{margin:0;background:transparent}
 body{font:400 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
 .w{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;max-width:420px}
@@ -21,7 +21,7 @@ body{font:400 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(-
 .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.v{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .btn{display:block;text-align:center;background:var(--tide);color:#fff;text-decoration:none;font-weight:600;padding:9px;border-radius:10px}
-.f{font-size:11px;color:var(--muted);margin-top:8px}
+.f{font-size:11px;color:var(--muted);margin-top:8px}.f.w2{color:var(--warn)}.old .v{color:var(--muted);opacity:.7}
 </style></head><body>
 <div class="w" id="w"><div class="h"><b id="t">Reef pool</b><a href="https://reefdex.fyi/" target="_blank" rel="noopener">reef.dex ↗</a></div>
 <div class="g"><div><div class="k">Pool price</div><div class="v" id="p">…</div></div><div><div class="k">Depth</div><div class="v" id="d">…</div></div><div><div class="k">24h volume</div><div class="v" id="vol">…</div></div></div>
@@ -32,13 +32,28 @@ body{font:400 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(-
   var q = new URLSearchParams(location.search), t = (q.get("t") || "reef").trim();
   if (q.get("theme") === "light") document.documentElement.setAttribute("data-theme", "light");
   var n = function (x, d) { return Number(x).toLocaleString("en-US", { maximumFractionDigits: d }); };
-  fetch("/api/v1/pairs/" + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (j) {
-    if (j.error) throw new Error(j.error);
-    document.getElementById("t").textContent = j.symbol + " / BDAG";
-    document.getElementById("p").textContent = n(j.priceBDAG, j.priceBDAG < 1 ? 8 : 4) + " BDAG";
-    document.getElementById("d").textContent = n(j.reserveBDAG, 0) + " BDAG";
-    document.getElementById("vol").textContent = n(j.volume24hBDAG, 0) + " BDAG";
-    var s = document.getElementById("s"); s.href = j.swap; s.textContent = "Swap " + j.symbol + " on Reef";
-  }).catch(function () { document.getElementById("f").textContent = "Couldn't load this pool just now."; });
+  var $ = function (id) { return document.getElementById(id); }, EVERY = 120000, RETRY = 30000, OLD = 600000, at = 0, next = 0, busy = false;
+  var clock = function (ms) { return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); };
+  function foot(text, warn) { $("f").textContent = text; $("f").className = warn ? "f w2" : "f"; $("w").classList.toggle("old", !!(warn && at)); }
+  // Figures that couldn't be refreshed, or are over ten minutes old, say so and are dimmed.
+  function old() { foot("From " + clock(at) + ", couldn't be updated. Reef itself shows the current price.", true); }
+  function load() {
+    if (busy) return; busy = true; next = Date.now() + EVERY;
+    fetch("/api/v1/pairs/" + encodeURIComponent(t), { signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.error) throw new Error(j.error);
+      $("t").textContent = j.symbol + " / BDAG";
+      $("p").textContent = n(j.priceBDAG, j.priceBDAG < 1 ? 8 : 4) + " BDAG";
+      $("d").textContent = n(j.reserveBDAG, 0) + " BDAG";
+      $("vol").textContent = n(j.volume24hBDAG, 0) + " BDAG";
+      var s = $("s"); s.href = j.swap; s.textContent = "Swap " + j.symbol + " on Reef";
+      at = Date.parse(j.updated) || Date.now();
+      if (Date.now() - at > OLD) old(); else foot("Updated " + clock(at) + ", chain 1404. Not a price feed or advice.");
+    }).catch(function () { next = Date.now() + RETRY; if (at) old(); else foot("Couldn't load this pool just now. Trying again.", true); }).then(function () { busy = false; });
+  }
+  // A new read every two minutes, only while someone can see the card.
+  var seen = true;
+  function tick() { if (at && Date.now() - at > OLD) old(); if (seen && !document.hidden && Date.now() >= next) load(); }
+  if (typeof IntersectionObserver !== "undefined") new IntersectionObserver(function (e) { seen = e[0].isIntersecting; tick(); }).observe(document.body);
+  document.addEventListener("visibilitychange", tick); setInterval(tick, 5000); load();
 })();
 </script></body></html>

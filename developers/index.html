@@ -124,7 +124,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:7px 6px;
 <p class="note"><code>priceBDAG</code> is the rate in that pool's reserves right now, not a market price feed; a real swap gets a worse rate as it gets larger. <code>fdvBDAG</code> is the supply after burns × <code>priceBDAG</code>, and <code>liquidityBDAG</code> is both sides of the pool valued in BDAG; when FDV is far above liquidity, treat it as a rough guide. Amounts are decimal strings so they don't lose precision. Responses allow any origin (CORS), so you can call them from a browser. Please cache on your side too and don't poll more than once a minute.</p>
 
 <h2>Pool widget</h2>
-<p>Paste this where you want the card. Change <code>t=</code> to your token's address; add <code>&amp;theme=light</code> for light pages.</p>
+<p>Paste this where you want the card. Change <code>t=</code> to your token's address; add <code>&amp;theme=light</code> for light pages. It reads the pool again every two minutes and shows the time; if it can&rsquo;t, the figures are dimmed and it says how old they are.</p>
 <pre tabindex="0">&lt;iframe src="https://reefdex.fyi/embed/pair/?t=reef" width="420" height="170" style="border:0;max-width:100%" loading="lazy" title="REEF on Reef"&gt;&lt;/iframe&gt;</pre>
 <div class="box"><iframe src="/embed/pair/?t=reef" width="420" height="170" style="border:0;max-width:100%" loading="lazy" title="REEF on Reef"></iframe></div>
 
