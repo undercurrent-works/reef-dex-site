@@ -496,7 +496,8 @@ header.top{position:relative;z-index:50}
 @media (max-width:760px){.appmenu{position:fixed;top:64px;left:10px;right:10px;width:auto}}
 
 /* ---------- App layout (27 Nov 2026): Swap / Pools / Launch / More, bottom bar on phones ---------- */
-nav.tabs a{color:var(--muted);font:600 14px "Instrument Sans",sans-serif;padding:8px 14px;border-radius:9px;text-decoration:none}
+nav.tabs a{color:var(--muted);font:600 14px "Instrument Sans",sans-serif;padding:8px 14px;border-radius:9px;text-decoration:none;white-space:nowrap}
+nav.tabs a{line-height:20px}nav.tabs button,.rpcbtn,.wallet,.betapill{white-space:nowrap} /* Chinese has no spaces, so a word would break over two lines */
 nav.tabs a.on{background:var(--card);color:var(--text);box-shadow:0 0 0 1px var(--coral-soft),0 0 14px -6px var(--coral-soft)}
 nav.tabs a:hover{color:var(--text)}
 .betapill{font:700 10.5px "Instrument Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--coral-text);border:1px solid var(--coral-soft);border-radius:999px;padding:3px 8px;text-decoration:none;white-space:nowrap}
