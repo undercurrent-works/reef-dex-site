@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Reef"><script src="/install.js?v=2" defer></script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Reef"><script src="/install.js?v=2" defer></script><script src="/menu.js?v=1" defer></script>
 <title>1404 scoreboard: real use on chain 1404</title>
 <meta name="description" content="How chain 1404 is actually used, day by day: transactions, wallets, Reef trades, fees and new pools. Read from the chain, no prices.">
 <link rel="canonical" href="https://reefdex.fyi/scoreboard/">
@@ -161,6 +161,8 @@ footer p{margin:0 0 6px}
 .days th,.days td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line,rgba(127,127,127,.2))}
 .days th:first-child,.days td:first-child{text-align:left}
 .days th{font-weight:600;color:var(--muted)}
+.pt tbody tr{background:linear-gradient(90deg,var(--glow1),var(--glow1)) no-repeat left/var(--s,0) 100%}.pt td a{font-weight:600;color:var(--text);text-decoration:none}.pt td a:hover{color:var(--link);text-decoration:underline}
+.pt .pw{font:600 11px/1 "Instrument Sans",sans-serif;color:var(--amber);margin-left:8px;border:1px solid currentColor;border-radius:99px;padding:3px 7px}
 .sbnote{font-size:13.5px;color:var(--muted);margin:8px 0 0}
 @media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.days .opt{display:none}}
 </style>
@@ -211,7 +213,7 @@ footer p{margin:0 0 6px}
       <li><a href="#about">What this is</a></li>
       <li><a href="#chain">Chain 1404</a></li>
       <li><a href="#reef">Reef this week</a></li>
-      <li><a href="#daily">Day by day</a></li>
+      <li id="tocPairs" hidden><a href="#pairs">Most traded pairs</a></li><li><a href="#daily">Day by day</a></li>
       <li><a href="#method">How it's counted</a></li>
     </ol>
   </nav>
@@ -245,6 +247,15 @@ footer p{margin:0 0 6px}
       <p class="sbnote">Last 7 days, compared with the 7 days before. All time: <span id="allTime">&ndash;</span>.</p>
     </section>
 
+    <section id="pairs" hidden>
+      <h2>Most traded pairs</h2>
+      <p class="sbnote">Last 30 days, by BDAG traded. Every pair is against BDAG. A high place here isn&rsquo;t advice: look at how many wallets traded it, and check the token first.</p>
+      <table class="days pt">
+        <thead><tr><th>Pair</th><th>Wallets</th><th>Swaps</th><th>BDAG traded</th><th class="opt">Share</th></tr></thead>
+        <tbody id="pairRows"></tbody>
+      </table>
+    </section>
+
     <section id="daily">
       <h2>Day by day</h2>
       <p class="sbnote">Wallets trading on Reef each day (UTC), last 30 days. Today is still filling in.</p>
@@ -260,7 +271,7 @@ footer p{margin:0 0 6px}
       <h2>How it&rsquo;s counted</h2>
       <ul>
         <li><b>Chain 1404</b> figures come from the BlockDAG explorer. When the explorer is more than about half an hour behind the chain, this page says so, because its counts aren&rsquo;t today&rsquo;s.</li>
-        <li><b>Reef</b> figures come from every swap on Reef&rsquo;s pools, read from the chain by Reef Sonar. Volume is the BDAG side of each swap; fees are Reef&rsquo;s 0.30% of that. A wallet counts once per day however many times it trades.</li>
+        <li><b>Reef</b> figures come from every swap on Reef&rsquo;s pools, read from the chain by Reef Sonar. Volume is the BDAG side of each swap; fees are Reef&rsquo;s 0.30% of that. A wallet counts once per day however many times it trades. Every swap counts, our own included.</li>
         <li><b>No prices</b>, on purpose: this is about real activity. Prices are on the <a href="/terminal/">Terminal</a>.</li>
         <li><b>Other apps:</b> the scoreboard is meant to cover every app on 1404, counted the same way. If you run one, <a href="https://github.com/undercurrent-works/benjiprojects1404-services/issues" target="_blank" rel="noopener">open an issue</a> with your contract addresses and we&rsquo;ll add it.</li>
         <li>The data is open: <a href="https://data.reefdex.fyi/api/scoreboard" target="_blank" rel="noopener">data.reefdex.fyi/api/scoreboard</a>. The code is in the <a href="https://github.com/undercurrent-works/benjiprojects1404-services/tree/main/reef-sonar" target="_blank" rel="noopener">Reef Sonar repo</a>.</li>
@@ -279,6 +290,20 @@ footer p{margin:0 0 6px}
     var p = (a / b - 1) * 100; if (Math.abs(p) < 0.5) return "&middot; same as last week";
     return '<span class="' + (p > 0 ? "up" : "down") + '">' + (p > 0 ? "&#9650; " : "&#9660; ") + nf.format(Math.round(Math.abs(p))) + "%</span>";
   };
+  // Names come from the Terminal's list, so the BDAG/CTEST test pool is left out here too. They are other people's text: never put in as HTML.
+  var cell = function (tr, v, c) { var td = document.createElement("td"); if (c) td.className = c; if (v.nodeType) td.appendChild(v); else td.textContent = v; tr.appendChild(td); };
+  function pairs(rows, pools) {
+    var P = {}; pools.forEach(function (p) { P[p.pair] = p; });
+    rows = rows.filter(function (r) { return P[r.pair]; }); var all = rows.reduce(function (a, r) { return a + r.volumeBDAG; }, 0); if (!all) return;
+    rows.slice(0, 10).forEach(function (r) {
+      var p = P[r.pair], tr = document.createElement("tr"), a = document.createElement("a"), sh = r.volumeBDAG / all * 100;
+      a.href = "/token/?a=" + p.token; a.textContent = String(p.symbol).slice(0, 16); a.title = String(p.name || p.symbol).slice(0, 60) + " " + p.token;
+      var box = document.createElement("span"); box.appendChild(a); if (p.warning) { var w = document.createElement("i"); w.className = "pw"; w.textContent = "warning"; w.title = "Open the token's safety report"; box.appendChild(w); }
+      cell(tr, box); cell(tr, nf.format(r.traders)); cell(tr, nf.format(r.swaps)); cell(tr, big(r.volumeBDAG)); cell(tr, sh < 0.1 ? "<0.1%" : nf1.format(sh) + "%", "opt");
+      tr.style.setProperty("--s", sh.toFixed(1) + "%"); $("pairRows").appendChild(tr);
+    });
+    $("pairs").hidden = $("tocPairs").hidden = false;
+  }
   fetch("https://data.reefdex.fyi/api/scoreboard?days=30").then(function (r) { return r.json(); }).then(function (s) {
     if (!s.reef) throw new Error("no data");
     $("updated").textContent = "Updated " + new Date(s.updated * 1000).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) + ".";
@@ -305,6 +330,7 @@ footer p{margin:0 0 6px}
     $("chart").innerHTML = svg; $("axFrom").textContent = d[0].day.slice(5); $("axTo").textContent = "today";
     $("rows").innerHTML = d.slice().reverse().filter(function (x, i) { return i < 14; }).map(function (x) {
       return "<tr><td>" + x.day + "</td><td>" + nf.format(x.swaps) + "</td><td>" + nf.format(x.traders) + "</td><td>" + big(x.volumeBDAG) + '</td><td class="opt">' + big(x.feesBDAG) + '</td><td class="opt">' + x.newPools + "</td></tr>"; }).join("");
+    if (s.reef.pairs && s.reef.pairs.rows.length) fetch("https://data.reefdex.fyi/api/terminal").then(function (r) { return r.json(); }).then(function (t) { pairs(s.reef.pairs.rows, t.pools || []); }).catch(function () {});
   }).catch(function () { $("updated").textContent = "The scoreboard data isn't available right now. Try again in a minute."; });
 })();
 </script>
