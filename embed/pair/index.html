@@ -26,19 +26,19 @@ body{font:400 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(-
 <div class="w" id="w"><div class="h"><b id="t">Reef pool</b><a href="https://reefdex.fyi/" target="_blank" rel="noopener">reef.dex ↗</a></div>
 <div class="g"><div><div class="k">Pool price</div><div class="v" id="p">…</div></div><div><div class="k">Depth</div><div class="v" id="d">…</div></div><div><div class="k">24h volume</div><div class="v" id="vol">…</div></div></div>
 <a class="btn" id="s" href="https://reefdex.fyi/" target="_blank" rel="noopener">Swap on Reef</a>
-<div class="f" id="f">Live from BlockDAG chain 1404. Not a price feed or advice.</div></div>
+<div class="f" id="f">Reading the pool from chain 1404…</div></div>
 <script>
 (function () {
   var q = new URLSearchParams(location.search), t = (q.get("t") || "reef").trim();
   if (q.get("theme") === "light") document.documentElement.setAttribute("data-theme", "light");
   var n = function (x, d) { return Number(x).toLocaleString("en-US", { maximumFractionDigits: d }); };
-  var $ = function (id) { return document.getElementById(id); }, EVERY = 120000, RETRY = 30000, OLD = 600000, at = 0, next = 0, busy = false;
+  var $ = function (id) { return document.getElementById(id); }, EVERY = 120000, RETRY = 30000, OLD = 600000, at = 0, next = 0, busy = false, fetching = false;
   var clock = function (ms) { return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); };
   function foot(text, warn) { $("f").textContent = text; $("f").className = warn ? "f w2" : "f"; $("w").classList.toggle("old", !!(warn && at)); }
   // Figures that couldn't be refreshed, or are over ten minutes old, say so and are dimmed.
   function old() { foot("From " + clock(at) + ", couldn't be updated. Reef itself shows the current price.", true); }
   function load() {
-    if (busy) return; busy = true; next = Date.now() + EVERY;
+    if (busy) return; busy = true; fetching = false; next = Date.now() + EVERY;
     fetch("/api/v1/pairs/" + encodeURIComponent(t), { signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined }).then(function (r) { return r.json(); }).then(function (j) {
       if (j.error) throw new Error(j.error);
       $("t").textContent = j.symbol + " / BDAG";
@@ -47,12 +47,14 @@ body{font:400 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(-
       $("vol").textContent = n(j.volume24hBDAG, 0) + " BDAG";
       var s = $("s"); s.href = j.swap; s.textContent = "Swap " + j.symbol + " on Reef";
       at = Date.parse(j.updated) || Date.now();
-      if (Date.now() - at > OLD) old(); else foot("Updated " + clock(at) + ", chain 1404. Not a price feed or advice.");
+      // After a quiet spell Reef hands out its last stored answer (up to 30 minutes old) and reads a new one: say so, and come back for it.
+      var late = Date.now() - at; if (late > EVERY * 1.5) next = Date.now() + 35000;
+      if (late > OLD) { fetching = true; foot("From " + clock(at) + ". Getting the current figures…", true); } else foot("Updated " + clock(at) + ", chain 1404. Not a price feed or advice.");
     }).catch(function () { next = Date.now() + RETRY; if (at) old(); else foot("Couldn't load this pool just now. Trying again.", true); }).then(function () { busy = false; });
   }
   // A new read every two minutes, only while someone can see the card.
   var seen = true;
-  function tick() { if (at && Date.now() - at > OLD) old(); if (seen && !document.hidden && Date.now() >= next) load(); }
+  function tick() { if (at && !fetching && !busy && Date.now() - at > OLD) old(); if (seen && !document.hidden && Date.now() >= next) load(); }
   if (typeof IntersectionObserver !== "undefined") new IntersectionObserver(function (e) { seen = e[0].isIntersecting; tick(); }).observe(document.body);
   document.addEventListener("visibilitychange", tick); setInterval(tick, 5000); load();
 })();
