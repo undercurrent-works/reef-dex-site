@@ -660,3 +660,28 @@ Risks & contracts | Riesgos y contratos | Riscos e contratos | 风险与合约
 Before you trade (FAQ) | Antes de operar (FAQ) | Antes de negociar (FAQ) | 交易前必读（FAQ）
 Developers & widget | Desarrolladores y widget | Desenvolvedores e widget | 开发者与组件
 Reef MCP for AI | Reef MCP para IA | Reef MCP para IA | 面向 AI 的 Reef MCP
+
+## The menu's short lines (menu.js)
+What any wallet holds on Reef | Lo que tiene cualquier billetera en Reef | O que qualquer carteira tem na Reef | 查看任何钱包在 Reef 上的资产
+Payment links and invoices | Enlaces de pago y facturas | Links de pagamento e faturas | 收款链接和发票
+Price, wallet and token messages | Avisos de precio, billetera y tokens | Avisos de preço, carteira e tokens | 价格、钱包和代币提醒
+See if your wallet has a claim | Mira si tu billetera puede reclamar | Veja se sua carteira pode resgatar | 查看您的钱包能否领取
+Fill your card by trading | Completa tu tarjeta operando | Complete seu cartão negociando | 通过交易填满您的卡片
+Check a token before you buy | Revisa un token antes de comprar | Verifique um token antes de comprar | 购买前先检查代币
+Every pool: price and liquidity | Todos los pools: precio y liquidez | Todos os pools: preço e liquidez | 所有资金池：价格和流动性
+Make your own token, step by step | Crea tu propio token, paso a paso | Crie seu próprio token, passo a passo | 一步步创建您自己的代币
+Lock liquidity until a date you choose | Bloquea liquidez hasta la fecha que elijas | Bloqueie liquidez até a data que escolher | 将流动性锁定到您选择的日期
+Launch and trade new tokens | Lanza y opera tokens nuevos | Lance e negocie novos tokens | 发行和交易新代币
+Every card adds to the pools | Cada carta suma a los pools | Cada carta soma aos pools | 每张卡都为资金池注入流动性
+How swaps, pools and fees work | Cómo funcionan los intercambios, pools y comisiones | Como funcionam trocas, pools e taxas | 兑换、资金池和手续费如何运作
+Price, supply and burns | Precio, suministro y quemas | Preço, oferta e queimas | 价格、供应量和销毁
+What's done and what's next | Lo hecho y lo que viene | O que foi feito e o que vem | 已完成的和接下来的
+Real use of the chain, day by day | Uso real de la red, día a día | Uso real da rede, dia a dia | 每日真实链上使用情况
+Projects we work with | Proyectos con los que trabajamos | Projetos com que trabalhamos | 与我们合作的项目
+Reef in a few pages | Reef en pocas páginas | Reef em poucas páginas | 几页看懂 Reef
+Read this before you use Reef | Léelo antes de usar Reef | Leia antes de usar a Reef | 使用 Reef 前请先阅读
+Short answers for beginners | Respuestas cortas para empezar | Respostas curtas para iniciantes | 新手简明问答
+How the contracts were checked | Cómo se revisaron los contratos | Como os contratos foram verificados | 合约是如何检查的
+Find a bug, earn SHARK | Encuentra un error y gana SHARK | Encontre um erro e ganhe SHARK | 发现漏洞，赢取 SHARK
+Free data API and pool widget | API de datos gratis y widget de pools | API de dados grátis e widget de pools | 免费数据 API 和资金池小组件
+Let an AI assistant read Reef | Deja que un asistente de IA lea Reef | Deixe um assistente de IA ler a Reef | 让 AI 助手读取 Reef 数据
