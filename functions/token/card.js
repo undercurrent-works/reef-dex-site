@@ -16,7 +16,7 @@ async function logoOf(token) { // 404 for a token without a logo: it gets a colo
 
 export async function onRequestGet({ request, env, waitUntil }) {
   const url = new URL(request.url), token = tokenOf(url);
-  const usual = () => new Response(null, { status: 302, headers: { location: "/assets/og-image.jpg?v=5", "cache-control": "public, max-age=60" } });
+  const usual = () => new Response(null, { status: 302, headers: { location: "/assets/og-image.jpg?v=6", "cache-control": "public, max-age=60" } });
   if (!token) return usual();
   const store = typeof caches !== "undefined" ? caches.default : null, key = new Request(`https://reefdex.fyi/token/card/${token}`);
   const hit = store && (await store.match(key).catch(() => null));
