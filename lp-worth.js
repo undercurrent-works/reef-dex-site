@@ -111,7 +111,7 @@
   /* t0, t1: { sym, dec }. q as above. */
   function view(r, t0, t1, q) {
     var Q = q ? t1 : t0, S = esc(Q.sym), v = function (x) { return num(x, Q.dec) + " " + S; }, same = Math.abs(r.pct) < 0.01, up = r.diff > 0n, top = r.pool > r.hold ? r.pool : r.hold;
-    var abs = r.diff < 0n ? -r.diff : r.diff, w = function (x) { return (top > 0n ? Number(x * 1000n / top) / 10 : 0).toFixed(1) + "%"; }, both = function (a, b) { return num(a, t0.dec) + "&nbsp;" + esc(t0.sym) + "&nbsp;+ " + num(b, t1.dec) + "&nbsp;" + esc(t1.sym); };
+    var abs = r.diff < 0n ? -r.diff : r.diff, w = function (x) { return (top > 0n ? Number(x * 1000n / top) / 10 : 0).toFixed(1) + "%"; }, both = function (a, b) { return num(a, t0.dec) + "&nbsp;" + esc(t0.sym) + " +&nbsp;" + num(b, t1.dec) + "&nbsp;" + esc(t1.sym); };
     var head = same ? "About the same as holding" : up ? "Better off by " + v(abs) : "Holding would be " + v(abs) + " better";
     return '<div class="lpw" data-up="' + (same ? "same" : up) + '"><b class="lpw-h">' + head + (same ? "" : " <span>(" + (up ? "+" : "−") + Math.abs(r.pct).toFixed(Math.abs(r.pct) < 1 ? 2 : 1) + "%)</span>") + "</b>" +
       '<div class="lpw-b"><span>In the pool now</span><i><u style="width:' + w(r.pool) + '"></u></i><b>' + v(r.pool) + '</b></div><div class="lpw-b hold"><span>If you\'d just held</span><i><u style="width:' + w(r.hold) + '"></u></i><b>' + v(r.hold) + "</b></div>" +
@@ -121,7 +121,7 @@
   }
   var CSS = ".lpw{margin:8px 0 6px;color:var(--text);padding:14px;border:1px solid var(--line2);border-radius:13px;background:var(--raised);font-size:14px;line-height:1.45;white-space:normal;text-align:left}.lpw-h{display:block;font-size:17px;font-weight:600;margin-bottom:10px;color:var(--text)}.lpw-h span{font-weight:500;color:var(--muted)}" +
     ".lpw-b{display:grid;grid-template-columns:128px minmax(30px,1fr) auto;gap:10px;align-items:center;margin:6px 0}.lpw-b span{color:var(--muted)}.lpw-b b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.lpw-b i{display:block;height:10px;border-radius:5px;background:var(--line)}.lpw-b u{display:block;height:100%;border-radius:5px;background:#2a93c2}.lpw-b.hold u{background:#7d98a0}" +
-    ".lpw dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 10px;font-size:13.5px}.lpw dt{color:var(--muted)}.lpw dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.lpw small{display:block;color:var(--muted);font-size:12.5px}@media (max-width:480px){.lpw-b{grid-template-columns:1fr auto;gap:2px 10px}.lpw-b i{grid-column:1/-1;grid-row:2}}";
+    ".lpw dl{display:grid;grid-template-columns:auto minmax(min(130px,52%),1fr);gap:4px 14px;margin:12px 0 10px;font-size:13.5px}.lpw dt{color:var(--muted)}.lpw dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.lpw small{display:block;color:var(--muted);font-size:12.5px}@media (max-width:480px){.lpw-b{grid-template-columns:1fr auto;gap:2px 10px}.lpw-b i{grid-column:1/-1;grid-row:2}}";
   function style() { if (typeof document !== "undefined" && !document.getElementById("lpw-css")) { var s = document.createElement("style"); s.id = "lpw-css"; s.textContent = CSS; document.head.appendChild(s); } }
   /* Fills el with the answer, or says plainly that it couldn't be worked out. */
   async function show(el, who, pair, t0, t1, q) {
