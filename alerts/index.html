@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Reef"><script src="/install.js?v=2" defer></script><script src="/menu.js?v=2" defer></script>
 <title>Alerts on Telegram, Reef</title>
-<meta name="description" content="Follow a token, your own wallet or a price on Reef, and get a Telegram message when something happens. Free, reads the chain only, BlockDAG chain 1404.">
+<meta name="description" content="Follow a token, your own wallet or a price on Reef, or add the bot to your project's group, and get a Telegram message when something happens. Free, reads the chain only, BlockDAG chain 1404.">
 <link rel="canonical" href="https://reefdex.fyi/alerts/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://reefdex.fyi/alerts/"><meta property="og:title" content="Your own alerts from Reef"><meta property="og:description" content="Follow a token, your wallet or a price, and get a Telegram message when something happens. Free."><meta property="og:image" content="https://reefdex.fyi/assets/alerts-page.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Reef: your own alerts on Telegram, with three example messages"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Your own alerts from Reef"><meta name="twitter:description" content="Follow a token, your wallet or a price, and get a Telegram message when something happens."><meta name="twitter:image" content="https://reefdex.fyi/assets/alerts-page.jpg?v=1">
 <link rel="icon" href="/favicon.ico?v=3" sizes="any"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
@@ -143,9 +143,18 @@ footer a{color:var(--muted)}
     <p class="hint err" id="walNote" aria-live="polite"></p>
   </section>
 
+  <section class="panel" aria-labelledby="hGrp" id="group">
+    <h2 id="hGrp">Your project's group</h2>
+    <p class="about">Run a token's Telegram group? Add the bot and it posts there: trades, price moves of 5% or more, liquidity pulled, locks and OTC offers, and a short summary every Monday. Free, one token for each group.</p>
+    <label for="gtok">Token</label>
+    <select id="gtok"><option value="">Loading Reef's tokens…</option></select>
+    <a class="btn primary go" id="goGrp" target="_blank" rel="noopener" aria-disabled="true">Add it to a group</a>
+    <p class="hint">Only the group's admins can choose or change the token, with <code>/sonar</code>. The bot answers only that and ignores the rest of the chat.</p>
+  </section>
+
   <section class="panel scan" id="scan" hidden>
     <div class="qr" id="qr"></div>
-    <div><b id="scanWhat"></b><p class="about">Telegram on your phone? Scan this with its camera, then press Start.</p></div>
+    <div><b id="scanWhat"></b><p class="about" id="scanHow">Telegram on your phone? Scan this with its camera, then press Start.</p></div>
   </section>
 
   <h2>What you get</h2>
@@ -159,7 +168,7 @@ footer a{color:var(--muted)}
   <h2>Good to know</h2>
   <ul class="know">
     <li><b>It only reads the chain.</b> The bot is <a href="https://t.me/reefsonar_bot" target="_blank" rel="noopener">@reefsonar_bot</a>. It never asks for a password, a recovery phrase or a signature, and it never writes to you first.</li>
-    <li><b>What's kept:</b> your chat's number and what you follow. Not your name, your phone number or your messages. Send <code>/stop</code>, or block the bot, and it's deleted.</li>
+    <li><b>What's kept:</b> your chat's number and what you follow. Not your name, your phone number or your messages. Send <code>/stop</code>, or block the bot, and it's deleted. For a group: its number and its token, until the bot is removed.</li>
     <li><b>One message a minute at most</b>, with everything that happened in it.</li>
     <li><b>A message can come late or not at all</b> when the network or Telegram has trouble, so don't count on one for a trade.</li>
     <li><b>Everything big, for everyone:</b> the public channel <a href="https://t.me/reefsonar" target="_blank" rel="noopener">Reef Sonar</a> posts new pools, big swaps, price crashes and pulled liquidity.</li>
@@ -193,6 +202,10 @@ function drawToken() {
   set($("goPx"), code.length <= 64 && code, "Tell me");
   n.textContent = !p ? "" : typed && !x ? "A number, like 200 or 0.0005." : x && p.price ? `A message when ${p.symbol} goes ${x > p.price ? "above" : "below"} ${compact(x)} BDAG. It's ${compact(p.price)} now.` : p.price ? `${p.symbol} is at ${compact(p.price)} BDAG now.` : "";
 }
+function drawGroup() { // opens Telegram's own "choose a group", with the token already picked
+  const p = list.find((x) => x.token === $("gtok").value); set($("goGrp"), p && "t_" + p.token, p ? `Add ${p.symbol} alerts to a group` : "Add it to a group");
+  if (p) $("goGrp").href = BOT.replace("?start=", "?startgroup=") + "t_" + p.token;
+}
 function drawWallet() {
   const a = $("addr").value.trim(), ok = /^0x[0-9a-fA-F]{40}$/.test(a);
   set($("goWal"), ok && "w_" + a.toLowerCase(), ok ? `Follow ${short(a)} on Telegram` : "Follow it on Telegram");
@@ -203,21 +216,21 @@ async function load() {
     const j = await fetch("/api/v1/pairs", { signal: AbortSignal.timeout(12000) }).then((r) => r.json());
     list = (j.pairs || []).filter((p) => /^0x[0-9a-fA-F]{40}$/.test(p.token)).map((p) => ({ token: p.token.toLowerCase(), symbol: String(p.symbol || "?").slice(0, 20), price: Number(p.priceBDAG) || 0, pool: Number(p.liquidityBDAG) || 0 })).sort((a, b) => b.pool - a.pool);
     if (!list.length) throw 0;
-    $("tok").replaceChildren(...list.map((p) => new Option(`${p.symbol} (${short(p.token)})`, p.token)));
-    const want = (from.get("a") || "").toLowerCase(); if (list.some((p) => p.token === want)) $("tok").value = want;
-  } catch { $("tok").replaceChildren(new Option("Couldn't load the list. Send the token's name to the bot instead.", "")); }
-  drawToken();
+    for (const s of ["tok", "gtok"]) $(s).replaceChildren(...list.map((p) => new Option(`${p.symbol} (${short(p.token)})`, p.token)));
+    const want = (from.get("a") || "").toLowerCase(); if (list.some((p) => p.token === want)) $("tok").value = $("gtok").value = want;
+  } catch { $("tok").replaceChildren(new Option("Couldn't load the list. Send the token's name to the bot instead.", "")); $("gtok").replaceChildren(new Option("Couldn't load the list. Add the bot and send /sonar and the name.", "")); }
+  drawToken(); drawGroup(); if (from.has("group")) $("group").scrollIntoView();
 }
 // On a computer the wallet is here and Telegram is often on the phone: the same link as a picture to scan.
 document.addEventListener("click", (e) => {
-  const a = e.target.closest("#goTok,#goPx,#goWal"); if (!a) return;
-  if (!a.href) { e.preventDefault(); (a.id === "goWal" ? $("addr") : a.id === "goPx" ? $("px") : $("tok")).focus(); return; }
+  const a = e.target.closest("#goTok,#goPx,#goWal,#goGrp"); if (!a) return;
+  if (!a.href) { e.preventDefault(); (a.id === "goWal" ? $("addr") : a.id === "goPx" ? $("px") : a.id === "goGrp" ? $("gtok") : $("tok")).focus(); return; }
   if (!matchMedia("(pointer:fine) and (min-width:641px)").matches) return;
   const q = qrcode(0, "M"); q.addData(a.href); q.make();
   a.closest(".panel").after($("scan"));
-  $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); $("scanWhat").textContent = a.id === "goPx" ? `${token().symbol} at ${$("px").value.trim()} BDAG` : a.textContent.replace(" on Telegram", ""); $("scan").hidden = false;
+  $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); $("scanWhat").textContent = a.id === "goPx" ? `${token().symbol} at ${$("px").value.trim()} BDAG` : a.textContent.replace(" on Telegram", ""); $("scanHow").textContent = `Telegram on your phone? Scan this with its camera, then ${a.id === "goGrp" ? "choose the group" : "press Start"}.`; $("scan").hidden = false;
 });
-$("tok").addEventListener("change", drawToken); $("px").addEventListener("input", drawToken); $("addr").addEventListener("input", drawWallet);
+$("tok").addEventListener("change", drawToken); $("gtok").addEventListener("change", drawGroup); $("px").addEventListener("input", drawToken); $("addr").addEventListener("input", drawWallet);
 $("walletBtn").onclick = async () => {
   try { const a = await WALLET.request({ method: "eth_requestAccounts" }); if (a && a[0]) { $("addr").value = a[0]; drawWallet(); } }
   catch { $("walNote").textContent = "The wallet didn't share an address. You can paste it instead."; }
