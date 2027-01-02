@@ -87,6 +87,14 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 #lpBody .amt,#lpBody a{white-space:nowrap}
 #lpBody tr:has(+.lpwrow) td{border-bottom:0}
 .addlp{margin-top:6px}
+.lbl{display:none}
+/* A phone is too narrow for three columns: each position becomes a card, one part under another. */
+@media (max-width:640px){
+  #lpTable thead{display:none} #lpTable,#lpTable tbody,#lpTable tr,#lpTable td{display:block}
+  #lpTable td{padding:7px 4px;border-bottom:0} #lpTable tr:not(:last-child):not(:has(+.lpwrow)){border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
+  #lpTable td.pname,#lpTable td.num{display:flex;justify-content:space-between;align-items:flex-start;gap:12px} #lpTable .pname .addlp{margin-top:0;white-space:nowrap}
+  #lpTable .lbl{display:block;text-align:left;color:var(--muted)}
+}
 tr:last-child td{border-bottom:0}
 .faint{color:var(--muted)}
 .stat{font:800 30px "Bricolage Grotesque",sans-serif;margin:2px 0 0}
@@ -151,7 +159,7 @@ footer a{color:var(--muted)}
     <p class="note">The chain has no "list my tokens" call, so this checks every token that has a pool on Reef. Anyone can make a token with any name: check the contract address.</p>
 
     <h2>Liquidity positions</h2>
-    <div class="tablewrap panel" style="padding:6px 10px"><table><thead><tr><th>Pool</th><th class="num">LP tokens and share</th><th class="num">Your part of the pool</th></tr></thead><tbody id="lpBody"></tbody></table></div>
+    <div class="tablewrap panel" style="padding:6px 10px"><table id="lpTable"><thead><tr><th>Pool</th><th class="num">LP tokens and share</th><th class="num">Your part of the pool</th></tr></thead><tbody id="lpBody"></tbody></table></div>
     <p class="note">LP tokens (REEF-LP, 18 decimals) are what you receive when you add liquidity, and what you hand back to withdraw it. Wallets show every one of them as REEF-LP, so go by the address under the pool name: each pool has its own LP token contract. "Add to wallet" shows that balance in MetaMask and similar wallets. Only LP tokens held by this address count here: liquidity locked in a lock contract belongs to the lock, so it shows under the lock's address instead.</p>
 
     <div class="row"><a class="btn" id="historyLink">Recent transfers in Reef Pay</a><a class="btn" id="explorerLink" target="_blank" rel="noopener">Address on the explorer</a></div>
@@ -159,7 +167,7 @@ footer a{color:var(--muted)}
   </div>
 </main>
 <script src="/assets/vendor/ethers-6.17.0.umd.min.js"></script><script src="/assets/steady-reads.js?v=1"></script>
-<script src="/wallet.js?v=3"></script><script src="/lp-worth.js?v=3"></script>
+<script src="/wallet.js?v=3"></script><script src="/lp-worth.js?v=5"></script>
 <script>
 "use strict";
 const CFG = { chainId: 1404, explorer: "https://explorer.east.bdag-us.org", factory: "0x9603042044b6B1A1637c508F731ba01219142239", wbdag: "0x62ba5c4f067989a7f6644488c875bea69bfa1fba", reef: "0xb7a1e198767bf0fd4c1c3805b9757369e1c3f416",
@@ -253,9 +261,9 @@ async function lookUp(input) {
       const pct = Number(m.b * 1000000n / m.ts) / 10000;
       const add = WALLET.canWatch() ? `<div><button class="btn small addlp" data-pair="${m.x.addr}" data-tokens="${m.x.i0.addr},${m.x.i1.addr}">Add to wallet</button></div>` : "";
       const copy = `<div><button class="btn small addlp copylp" data-pair="${m.x.addr}">Copy address</button></div>`;
-      return `<tr><td>${esc(m.x.i0.sym)} / ${esc(m.x.i1.sym)}<div>${link(m.x.addr)}</div>${copy}</td>
-        <td class="num"><span class="amt">${fmtLp(m.b)} REEF-LP</span><div class="faint lpof">${pct < 0.01 ? "<0.01" : pct.toFixed(2)}% of the pool's <span class="amt">${fmtLp(m.ts)}</span></div>${add}</td>
-        <td class="num"><span class="amt">${fmt(m.r0 * m.b / m.ts, m.x.i0.dec)} ${esc(m.x.i0.sym)}</span><br><span class="amt">${fmt(m.r1 * m.b / m.ts, m.x.i1.dec)} ${esc(m.x.i1.sym)}</span></td></tr><tr class="lpwrow"><td colspan="3"><div data-worth="${m.x.addr}"></div></td></tr>`;
+      return `<tr><td class="pname"><div>${esc(m.x.i0.sym)} / ${esc(m.x.i1.sym)}<div>${link(m.x.addr)}</div></div>${copy}</td>
+        <td class="num"><span class="lbl">LP tokens and share</span><div><span class="amt">${fmtLp(m.b)} REEF-LP</span><div class="faint lpof">${pct < 0.01 ? "<0.01" : pct.toFixed(2)}% of the pool's <span class="amt">${fmtLp(m.ts)}</span></div>${add}</div></td>
+        <td class="num"><span class="lbl">Your part of the pool</span><div><span class="amt">${fmt(m.r0 * m.b / m.ts, m.x.i0.dec)} ${esc(m.x.i0.sym)}</span><br><span class="amt">${fmt(m.r1 * m.b / m.ts, m.x.i1.dec)} ${esc(m.x.i1.sym)}</span></div></td></tr><tr class="lpwrow"><td colspan="3"><div data-worth="${m.x.addr}"></div></td></tr>`;
     }).join("") : `<tr><td colspan="3" class="faint">No Reef liquidity held by this address.</td></tr>`;
 
     // Each position against simply holding the two tokens, two at a time. BDAG prices it, or REEF in a pool without BDAG.
