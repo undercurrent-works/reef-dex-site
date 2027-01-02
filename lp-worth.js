@@ -111,7 +111,7 @@
   /* t0, t1: { sym, dec }. q as above. */
   function view(r, t0, t1, q) {
     var Q = q ? t1 : t0, S = esc(Q.sym), v = function (x) { return num(x, Q.dec) + " " + S; }, same = Math.abs(r.pct) < 0.01, up = r.diff > 0n, top = r.pool > r.hold ? r.pool : r.hold;
-    var abs = r.diff < 0n ? -r.diff : r.diff, w = function (x) { return (top > 0n ? Number(x * 1000n / top) / 10 : 0).toFixed(1) + "%"; }, both = function (a, b) { return num(a, t0.dec) + " " + esc(t0.sym) + " + " + num(b, t1.dec) + " " + esc(t1.sym); };
+    var abs = r.diff < 0n ? -r.diff : r.diff, w = function (x) { return (top > 0n ? Number(x * 1000n / top) / 10 : 0).toFixed(1) + "%"; }, both = function (a, b) { return num(a, t0.dec) + "&nbsp;" + esc(t0.sym) + "&nbsp;+ " + num(b, t1.dec) + "&nbsp;" + esc(t1.sym); };
     var head = same ? "About the same as holding" : up ? "Better off by " + v(abs) : "Holding would be " + v(abs) + " better";
     return '<div class="lpw" data-up="' + (same ? "same" : up) + '"><b class="lpw-h">' + head + (same ? "" : " <span>(" + (up ? "+" : "−") + Math.abs(r.pct).toFixed(Math.abs(r.pct) < 1 ? 2 : 1) + "%)</span>") + "</b>" +
       '<div class="lpw-b"><span>In the pool now</span><i><u style="width:' + w(r.pool) + '"></u></i><b>' + v(r.pool) + '</b></div><div class="lpw-b hold"><span>If you\'d just held</span><i><u style="width:' + w(r.hold) + '"></u></i><b>' + v(r.hold) + "</b></div>" +
